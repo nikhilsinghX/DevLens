@@ -1,6 +1,14 @@
-# DevLens • Milestone 01
+# DevLens • Milestone 02
 
-DevLens helps students understand Python projects. This first working slice reads a bundled file, extracts its structure and displays real counts. It needs no keys, database login, GitHub access or model download.
+DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+## Import a repository
+
+Open the web app, enter a public https://github.com/owner/repo URL and select **Import repository**. Choose a file to inspect its contents. Open skipped entries to see what was excluded. The importer needs network access. Optional GITHUB_TOKEN is read from the API environment only.
+
+Local single-worker prototype. Retains three runs in RAM until restart, one active job at a time. Supports Python, Markdown, text and TOML up to 250 KB each, 200 files and 5 MB total. No remote code is executed. Secret filtering is best effort. Keep the service on localhost.
+
+[Lesson 02 — request flow, source walkthrough, limits, PowerShell example and tests](docs/learning-notes/02-ingestion.md)
 
 ## Run locally in Windows PowerShell
 
@@ -46,4 +54,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are three passing tests, clean lint and type checks, and a successful build. FastAPI's test client currently warns about its HTTPX adapter. This is a future compatibility issue to handle when updating the test dependencies.
+Expected results are 32 passing tests, clean lint and type checks, and a successful build. FastAPI's test client currently warns about its HTTPX adapter. This is a future compatibility issue to handle when updating the test dependencies.
