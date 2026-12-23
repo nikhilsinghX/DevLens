@@ -1,6 +1,12 @@
-# DevLens • Milestone 03
+# DevLens • Milestone 04
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+## Reopen a saved analysis
+
+Open **Analysis history** and choose a snapshot. Its original revision, metrics, file contents and Python reports load from local PostgreSQL without another GitHub request. In-progress imports remain in memory. Stored snapshots have no automatic expiry. Keep the local database and passwords private.
+
+[Lesson 04 — database setup, schema, transaction walkthrough, SQL exercise and tests](docs/learning-notes/04-postgresql.md)
 
 ## Explore Python structure
 
@@ -12,7 +18,7 @@ The decision score starts at one per callable and counts explicit branches and s
 
 Open the web app, enter a public https://github.com/owner/repo URL and select **Import repository**. Choose a file to inspect its contents. Open skipped entries to see what was excluded. The importer needs network access. Optional GITHUB_TOKEN is read from the API environment only.
 
-Local single-worker prototype. Retains three runs in RAM until restart, one active job at a time. Supports Python, Markdown, text and TOML up to 250 KB each, 200 files and 5 MB total. No remote code is executed. Secret filtering is best effort. Keep the service on localhost.
+Local single-worker prototype. Stores completed imports and failure records in PostgreSQL. One active job at a time. Supports Python, Markdown, text and TOML up to 250 KB each, 200 files and 5 MB total. No remote code is executed. Secret filtering is best effort. Keep the service on localhost.
 
 [Lesson 02 — request flow, source walkthrough, limits, PowerShell example and tests](docs/learning-notes/02-ingestion.md)
 
@@ -20,10 +26,13 @@ Local single-worker prototype. Retains three runs in RAM until restart, one acti
 
 Open this DevLens folder in VS Code. Use Terminal > New Terminal twice. Both terminals start in the folder containing this README. Install dependencies first on a fresh checkout.
 
+On a fresh checkout, complete the dependency and database setup below first. The database uses local port 55432.
+
 **Terminal A — API**
 
 ```powershell
 Set-Location backend
+.\.venv\Scripts\python.exe local_db.py start
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
@@ -38,11 +47,14 @@ Open [DevLens](http://127.0.0.1:3000), [interactive API documentation](http://12
 
 ## Recreate dependencies on a fresh checkout
 
-Install Python 3.13, uv, Git and Node 24 with npm. From this folder run the commands below.
+Install PostgreSQL 18 binaries, Python 3.13, uv, Git and Node 24 with npm. Set PG_BIN if PostgreSQL is outside its standard Windows installation folder. From this folder run the commands below.
 
 ```powershell
 Set-Location backend
 uv sync --locked
+.\.venv\Scripts\python.exe local_db.py setup
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m alembic -x test=1 upgrade head
 Set-Location ../frontend
 npm.cmd ci --ignore-scripts
 ```
@@ -60,4 +72,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 47 passing tests, clean lint and type checks, and a successful build. FastAPI's test client currently warns about its HTTPX adapter. This is a future compatibility issue to handle when updating the test dependencies.
+Expected results are 55 passing tests, clean lint and type checks, and a successful build. FastAPI's test client currently warns about its HTTPX adapter. This is a future compatibility issue to handle when updating the test dependencies.
