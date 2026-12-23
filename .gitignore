@@ -1,0 +1,20 @@
+**/.env*
+!**/.env.example
+.venv/
+node_modules/
+.next/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+research/results/*
+!research/results/.gitkeep
+.ipynb_checkpoints/
+.vscode/
+
+# Personal study materials
+/docs/DevLens.md
+/docs/DevLens.pdf
+/docs/learning-notes/01-environment.md

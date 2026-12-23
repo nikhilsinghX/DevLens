@@ -1,0 +1,11 @@
+[project]
+name = "devlens-api"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = ["fastapi", "uvicorn", "pydantic", "httpx", "sqlalchemy", "alembic", "psycopg[binary]", "pgvector", "networkx"]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
