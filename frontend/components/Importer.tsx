@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { History } from "./History";
 import { Metrics, Structure, type OpenFile, type Summary } from "./Structure";
 type Run = {
   summary?:Summary;
@@ -33,6 +34,22 @@ export default function Importer() {
   const [error, setError] = useState("");
   const [file, setFile] = useState<OpenFile>();
 
+  const [version,setVersion] = useState(0);
+
+  async function reopen(id:string) {
+    setBusy(true);
+    setError("");
+    setFile(undefined);
+    setRun(undefined);
+    try {
+      setRun(await request("analysis/"+id+"/status"));
+    } catch {
+      setError("Unable to reopen snapshot. Check PostgreSQL and refresh history.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const url = new FormData(event.currentTarget).get("url");
@@ -47,7 +64,7 @@ export default function Importer() {
       for (;;) {
         const next:Run = await request("analysis/" + job.analysis_id + "/status");
         setRun(next);
-        if (next.status === "ready" || next.status === "failed") break;
+        if (next.status === "ready" || next.status === "failed") { setVersion(v=>v+1); break; }
         await new Promise(resolve => setTimeout(resolve, 1000));
       }
     } catch (e) {
@@ -80,7 +97,8 @@ export default function Importer() {
         className="min-w-0 grow rounded-lg border border-slate-700 bg-slate-900 p-3"/>
       <button disabled={busy} className="bg-violet-600 rounded-lg px-5 py-3 disabled:opacity-50">Import repository →</button>
     </form>
-    <p className="text-sm text-slate-400">Python, Markdown, TXT and TOML · Up to 200 files and 5 MB · Temporary local session</p>
+    <p className="text-sm text-slate-400">Python, Markdown, TXT and TOML · Up to 200 files and 5 MB · Saved in local PostgreSQL</p>
+    <History key={version} active={run?.analysis_id} busy={busy} reopen={reopen}/>
     <div aria-live="polite" className="my-4 text-teal-200">
       {run ? [run.status, run.repository, run.branch, run.commit?.slice(0,8)].filter(Boolean).join(" · ") : busy && "Submitting…"}
       {run?.status==="analyzing" && run.summary && <div>{run.summary.parsed+run.summary.errors} / {run.summary.python_files} Python files checked</div>}
