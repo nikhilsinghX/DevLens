@@ -4,8 +4,10 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from app.analyzers.python_source import describe
+from app.api.v1.repositories import router
 
-app = FastAPI(title="DevLens", version="0.1.0")
+app = FastAPI(title="DevLens", version="0.2.0")
+app.include_router(router)
 SAMPLE = Path(__file__).parent / "samples" / "features.py"
 
 
