@@ -1,16 +1,52 @@
+import asyncio
 from uuid import uuid4
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
+from sqlalchemy.exc import SQLAlchemyError
 
+from app.database import snapshots
 from app.services.ingestion import Submission, execute
 
 router = APIRouter(prefix="/api/v1")
-# One local worker. Only finished snapshots can be evicted.
+# Progress is process-local. On commit, reads move to PostgreSQL.
 runs: dict[str, tuple[dict, list[str]]] = {}
+
+
+def read_db(operation, *args):
+    try:
+        return operation(*args)
+    except (SQLAlchemyError, OSError, ValueError, KeyError) as exc:
+        raise HTTPException(
+            503, "Database unavailable. Check the local server and migrations."
+        ) from exc
+
+
+async def process(run, sources):
+    await execute(run, sources)
+    key = run["analysis_id"]
+    final = run.copy()
+    run["status"] = "saving"
+    try:
+        await asyncio.to_thread(snapshots.save, final, sources)
+    except (SQLAlchemyError, OSError, ValueError, KeyError):
+        runs[key] = (
+            {
+                "analysis_id": key,
+                "repository": run["repository"],
+                "status": "failed",
+                "error": "Snapshot could not be saved. Check PostgreSQL and retry.",
+                "files": [],
+                "skipped": [],
+            },
+            [],
+        )
+    else:
+        runs.pop(key, None)
 
 
 @router.post("/repositories", status_code=202)
 async def submit(body: Submission, tasks: BackgroundTasks):
+    await asyncio.to_thread(read_db, snapshots.health)
     if any(r["status"] not in ("ready", "failed") for r, _ in runs.values()):
         raise HTTPException(409, "Another import is running. Try again shortly.")
     if len(runs) >= 3:
@@ -26,26 +62,45 @@ async def submit(body: Submission, tasks: BackgroundTasks):
     }
     sources: list[str] = []
     runs[key] = run, sources
-    tasks.add_task(execute, run, sources)
+    tasks.add_task(process, run, sources)
     return {"analysis_id": key, "status": "queued"}
+
+
+@router.get("/database")
+def database():
+    return read_db(snapshots.health)
+
+
+@router.get("/repositories")
+def history(limit: int = Query(10, ge=1, le=100), offset: int = Query(0, ge=0)):
+    return read_db(snapshots.history, limit, offset)
 
 
 @router.get("/analysis/{key}/status")
 async def status(key: str):
-    if key not in runs:
-        raise HTTPException(404, "Run expired. Import again.")
-    return {k: v for k, v in runs[key][0].items() if k != "_reports"}
+    if key in runs:
+        return {k: v for k, v in runs[key][0].items() if k != "_reports"}
+    state = await asyncio.to_thread(read_db, snapshots.status, key)
+    if state is None:
+        raise HTTPException(404, "Unknown analysis.")
+    return state
 
 
 @router.get("/analysis/{key}/files/{index}")
 async def source(key: str, index: int, structure: bool = False):
-    if key not in runs:
-        raise HTTPException(404, "Run expired.")
-    run, sources = runs[key]
-    if run["status"] != "ready":
-        raise HTTPException(409, "Snapshot unavailable.")
-    if not 0 <= index < len(sources):
+    if not 0 <= index < 200:
         raise HTTPException(404, "Unknown file.")
-    if structure:
-        return {"source": sources[index], "report": run["_reports"].get(index)}
-    return {"source": sources[index]}
+    if key in runs:
+        run, sources = runs[key]
+        if run["status"] != "ready":
+            raise HTTPException(409, "Snapshot unavailable.")
+        if index >= len(sources):
+            raise HTTPException(404, "Unknown file.")
+        result = {"source": sources[index]}
+        if structure:
+            result["report"] = run["_reports"].get(index)
+        return result
+    result = await asyncio.to_thread(read_db, snapshots.source, key, index, structure)
+    if result is None:
+        raise HTTPException(404, "Unknown file.")
+    return result

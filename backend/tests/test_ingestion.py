@@ -88,7 +88,7 @@ def run(transport):
     return state, sources
 
 
-def test_routes(monkeypatch):
+def test_routes(monkeypatch, test_db):
     async def fixture(state, sources):
         await ing.execute(state, sources, mock([entry(), entry(".env")]))
 
