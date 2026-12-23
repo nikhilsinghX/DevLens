@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 
+import { Metrics, Structure, type OpenFile, type Summary } from "./Structure";
 type Run = {
+  summary?:Summary;
   analysis_id: string;
   repository: string;
   status: string;
@@ -12,7 +14,7 @@ type Run = {
   selected?: number;
   processed: number;
   error?: string;
-  files: {id:number; path:string; lines:number; bytes:number}[];
+  files: {id:number; path:string; lines:number; bytes:number; analysis?:string}[];
   skipped: {path:string; reason:string}[];
 };
 
@@ -29,7 +31,7 @@ export default function Importer() {
   const [run, setRun] = useState<Run>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [file, setFile] = useState<{path:string; source:string}>();
+  const [file, setFile] = useState<OpenFile>();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,8 +62,8 @@ export default function Importer() {
     setBusy(true);
     setError("");
     try {
-      const data = await request("analysis/" + run.analysis_id + "/files/" + id);
-      setFile({path,source:data.source});
+      const data = await request("analysis/" + run.analysis_id + "/files/" + id + "?structure=true");
+      setFile({path,source:data.source,report:data.report});
     } catch {
       setError("Could not load this file. Import the repository again.");
     } finally {
@@ -81,20 +83,22 @@ export default function Importer() {
     <p className="text-sm text-slate-400">Python, Markdown, TXT and TOML · Up to 200 files and 5 MB · Temporary local session</p>
     <div aria-live="polite" className="my-4 text-teal-200">
       {run ? [run.status, run.repository, run.branch, run.commit?.slice(0,8)].filter(Boolean).join(" · ") : busy && "Submitting…"}
+      {run?.status==="analyzing" && run.summary && <div>{run.summary.parsed+run.summary.errors} / {run.summary.python_files} Python files checked</div>}
       {run?.status==="downloading" && <div>{run.processed} / {run.selected} files checked</div>}
     </div>
     {(error || run?.error) && <p role="alert" className="text-rose-300">{error || run?.error}</p>}
     {run?.status==="ready" && <>
       <h2 className="font-semibold">{run.total} entries · {run.files.length} imported · {run.skipped.length} skipped</h2>
+      {run.summary && <Metrics summary={run.summary} />}
       <div className="grid md:grid-cols-[2fr_3fr] my-4 border border-slate-700 rounded-xl overflow-hidden">
         <div className="bg-slate-900 max-h-96 overflow-auto">
           {run.files.length===0 && <p className="p-4">No eligible files.</p>}
           {run.files.map(x=><button disabled={busy} key={x.id} onClick={()=>open(x.id,x.path)}
             className="block text-left w-full p-3 break-all hover:bg-slate-800 aria-pressed:bg-violet-950"
-            aria-pressed={file?.path===x.path}>{x.path}<small className="block text-slate-400">{x.lines} lines · {x.bytes} bytes</small></button>)}
+            aria-pressed={file?.path===x.path}>{x.path}<small className="block text-slate-400">{x.lines} lines · {x.bytes} bytes{x.analysis==="error" && " · Analysis error"}</small></button>)}
         </div>
-        <div className="p-4 min-w-0 overflow-auto max-h-96">
-          {file ? <><p className="text-violet-300 break-all">{file.path}</p><pre className="text-sm mt-3">{file.source || "(Empty file)"}</pre></> : "Choose a file to read its source."}
+        <div className="p-4 min-w-0">
+          {file ? <Structure key={file.path} file={file} /> : "Choose a file to read its source."}
         </div>
       </div>
       <details><summary>Skipped entries ({run.skipped.length})</summary>

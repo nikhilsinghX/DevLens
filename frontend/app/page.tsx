@@ -1,8 +1,9 @@
 import Importer from "../components/Importer";
-import { ScanSearch, FileCode2 } from "lucide-react";
+import { Structure, type OpenFile } from "../components/Structure";
+import { ScanSearch } from "lucide-react";
 
 export const dynamic = "force-dynamic";
-type Sample = {source:string; lines:number; functions:string[]; classes:number};
+type Sample = Omit<OpenFile, "path"> & { lines:number; functions:string[]; classes:number};
 
 async function loadSample(): Promise<Sample | null> {
   try {
@@ -32,9 +33,8 @@ export default async function Home() {
               <div className="text-slate-400 text-sm">{label}</div><strong className="text-2xl">{value}</strong>
             </div>)}
         </div>
-        <div className="rounded-xl border border-slate-800 overflow-hidden">
-          <div className="p-4 flex gap-3 bg-slate-900"><FileCode2 size={20}/>features.py</div>
-          <pre className="p-5 text-teal-200 leading-7">{sample.source}</pre>
+        <div className="rounded-xl border border-slate-800 p-4">
+          <Structure file={{...sample, path:"features.py"}} />
         </div>
         <p className="mt-5 text-slate-300">Functions found · {sample.functions.join(", ")}</p>
       </section>}
