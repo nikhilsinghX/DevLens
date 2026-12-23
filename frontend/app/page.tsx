@@ -1,3 +1,4 @@
+import Importer from "../components/Importer";
 import { ScanSearch, FileCode2 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -20,9 +21,9 @@ export default async function Home() {
     <header className="flex items-center gap-3 border-b border-slate-800 pb-6">
       <ScanSearch className="text-violet-400"/><strong className="text-xl">DevLens</strong>
       <span className="ml-auto text-sm text-teal-300">{sample ? "● API connected" : "API unavailable"}</span>
-    </header>
+    </header><Importer />
     <p className="mt-12 mb-2 tracking-widest text-xs text-violet-300">LOCAL WORKSPACE / PYTHON</p>
-    <h1 className="text-4xl font-semibold tracking-tight">Sample analysis</h1>
+    <h2 className="text-4xl font-semibold tracking-tight">Sample analysis</h2>
     {!sample ? <p className="mt-6">Start FastAPI on port 8000, then reload this page.</p> :
       <section>
         <div className="grid grid-cols-3 gap-3 my-7">
