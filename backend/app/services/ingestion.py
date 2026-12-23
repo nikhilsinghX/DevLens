@@ -8,6 +8,8 @@ from urllib.parse import quote
 import httpx
 from pydantic import BaseModel, Field, field_validator
 
+from app.services.analysis import analyze_snapshot
+
 MAX_FILES, MAX_FILE, MAX_TOTAL = 200, 250_000, 5_000_000
 IGNORE = {
     ".git",
@@ -172,6 +174,7 @@ async def ingest(run, sources, transport=None):
                     }
                 )
             run["processed"] += 1
+        await analyze_snapshot(run, sources)
         run["status"] = "ready"
 
 
@@ -188,5 +191,6 @@ async def execute(run, sources, transport=None):
         message = "GitHub connection failed. Check network access."
     except Exception:  # noqa: BLE001 - finalize the job without exposing response data
         message = "Unexpected import failure. Check the repository and retry."
+    run.pop("_reports", None)
     sources.clear()
     run.update(status="failed", error=message, files=[])

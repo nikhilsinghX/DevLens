@@ -34,11 +34,11 @@ async def submit(body: Submission, tasks: BackgroundTasks):
 async def status(key: str):
     if key not in runs:
         raise HTTPException(404, "Run expired. Import again.")
-    return runs[key][0]
+    return {k: v for k, v in runs[key][0].items() if k != "_reports"}
 
 
 @router.get("/analysis/{key}/files/{index}")
-async def source(key: str, index: int):
+async def source(key: str, index: int, structure: bool = False):
     if key not in runs:
         raise HTTPException(404, "Run expired.")
     run, sources = runs[key]
@@ -46,4 +46,6 @@ async def source(key: str, index: int):
         raise HTTPException(409, "Snapshot unavailable.")
     if not 0 <= index < len(sources):
         raise HTTPException(404, "Unknown file.")
+    if structure:
+        return {"source": sources[index], "report": run["_reports"].get(index)}
     return {"source": sources[index]}
