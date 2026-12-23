@@ -1,6 +1,12 @@
-# DevLens • Milestone 02
+# DevLens • Milestone 03
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+## Explore Python structure
+
+Select a Python file after import to browse definitions, signatures, inheritance, imports, main guards and docstrings. Click a definition to highlight its source lines. The bundled example also works offline. Syntax errors appear per file. Summary counts cover successfully parsed Python files only.
+
+The decision score starts at one per callable and counts explicit branches and short-circuit operators. It is a project-defined metric. [Lesson 03 explains the algorithm, limits, API, tests and worked examples](docs/learning-notes/03-static-analysis.md).
 
 ## Import a repository
 
@@ -54,4 +60,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 32 passing tests, clean lint and type checks, and a successful build. FastAPI's test client currently warns about its HTTPX adapter. This is a future compatibility issue to handle when updating the test dependencies.
+Expected results are 47 passing tests, clean lint and type checks, and a successful build. FastAPI's test client currently warns about its HTTPX adapter. This is a future compatibility issue to handle when updating the test dependencies.
