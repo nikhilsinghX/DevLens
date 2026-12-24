@@ -171,7 +171,16 @@ class Focus(BaseModel):
     previous: str = Field(min_length=1, max_length=500)
 
 
+@router.get("/runtime")
+def runtime():
+    return {
+        "default": rag.DEFAULT,
+        "installed": [s for s in rag.MODELS if rag.weights(s).is_file()],
+    }
+
+
 class Question(BaseModel):
+    size: Literal["1.5b", "0.5b"] | None = None
     focus: Focus | None = None
     model_config = ConfigDict(str_strip_whitespace=True)
     query: str = Field(min_length=1, max_length=500)
@@ -207,6 +216,8 @@ def ask_repository(key: str, body: Question):
             }
         hits = result["items"]
     try:
+        if body.size:
+            return rag.answer(query, hits, focused=bool(focus), size=body.size)
         return rag.answer(query, hits, focused=bool(focus))
     except (ValueError, RuntimeError, OSError, ImportError) as exc:
         raise HTTPException(

@@ -68,3 +68,19 @@ def test_focus(monkeypatch, test_db):
     assert ask(run_id=uuid4().hex).status_code == 409
     assert ask(ordinal=99).status_code == 404
     assert ask(content="untrusted").status_code == 422
+
+
+def test_model_choice(monkeypatch):
+    from app.api.v1 import repositories
+
+    client = TestClient(app)
+    monkeypatch.setattr(
+        repositories, "vector_search", lambda *a: {"remaining": 0, "items": []}
+    )
+    monkeypatch.setattr(rag, "answer", lambda *a, **kw: kw)
+    url = "/api/v1/analysis/test/ask"
+    assert client.get("/api/v1/runtime").json()["default"] in rag.MODELS
+    assert (
+        client.post(url, json={"query": "why", "size": "0.5b"}).json()["size"] == "0.5b"
+    )
+    assert client.post(url, json={"query": "why", "size": "other"}).status_code == 422

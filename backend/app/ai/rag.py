@@ -12,26 +12,45 @@ import httpx
 
 from app.ai.structured import decode, grammar
 
-NAME = "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf"
-REV = "f86cb2c1fa58255f8052cc32aeede1b7482d4361"
-SHA = "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046"
-SMALL = os.getenv("DEVLENS_MODEL", "1.5b") == "0.5b"
-if SMALL:
-    NAME = "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"
-    REV = "ebb2015119c907b064c512bf053e945850b5875f"
-    SHA = "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32"
-PATH = Path(__file__).resolve().parents[3] / ".local" / "rag" / NAME
+MODELS = {
+    "1.5b": (
+        "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+        "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    ),
+    "0.5b": (
+        "ebb2015119c907b064c512bf053e945850b5875f",
+        "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32",
+    ),
+}
+DEFAULT = "0.5b" if os.getenv("DEVLENS_MODEL") == "0.5b" else "1.5b"
+
+
+def weights(size):
+    if size not in MODELS:
+        raise ValueError("Unsupported model")
+    return (
+        Path(__file__).resolve().parents[3]
+        / ".local"
+        / "rag"
+        / f"qwen2.5-coder-{size}-instruct-q4_k_m.gguf"
+    )
+
+
+PATH = weights(DEFAULT)
+NAME = PATH.name
+REV, SHA = MODELS[DEFAULT]
+SMALL = DEFAULT == "0.5b"
 LOCK = Lock()
 CONTEXT = 2048
 OUTPUT = 180
 UNKNOWN = "I couldn't find enough evidence in this snapshot. Try a function name or a more specific question."
 
 
-def valid(path):
+def valid(path, digest=SHA):
     if not path.is_file():
         return False
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest() == SHA
+        return hashlib.file_digest(stream, "sha256").hexdigest() == digest
 
 
 def setup():
@@ -52,13 +71,13 @@ def setup():
 
 
 @lru_cache(maxsize=1)
-def model():
+def model(size=DEFAULT):
     from llama_cpp import Llama
 
-    if not valid(PATH):
+    if not valid(weights(size), MODELS[size][1]):
         raise ValueError("Run python -m app.ai.rag")
     return Llama(
-        model_path=str(PATH),
+        model_path=str(weights(size)),
         n_ctx=CONTEXT,
         n_batch=128,
         n_threads=4,
@@ -144,12 +163,12 @@ def rank(query, hits):
     )
 
 
-def answer(query, hits, *, focused=False):
+def answer(query, hits, *, focused=False, size=None):
     candidates = hits if focused else rank(query, hits)
     if not candidates:
         return dict(validate("", []), reason="no_candidates")
     with LOCK:
-        llm = model()
+        llm = model(size) if size else model()
         items = pack(llm, query, candidates)
         if not items:
             return dict(validate("", []), reason="context_limit")
@@ -171,10 +190,15 @@ def answer(query, hits, *, focused=False):
                 decode(text, items) if complete else (None, "output_limit")
             )
             if response:
-                return dict(response, attempts=attempt + 1, model=NAME)
+                return dict(
+                    response, attempts=attempt + 1, model=weights(size or DEFAULT).name
+                )
             if reason == "model_abstained" or attempt or len(items) == 1:
                 return dict(
-                    validate("", []), reason=reason, attempts=attempt + 1, model=NAME
+                    validate("", []),
+                    reason=reason,
+                    attempts=attempt + 1,
+                    model=weights(size or DEFAULT).name,
                 )
             # Retry malformed output once with less context. Keep the citation checks.
             items = items[:1]
