@@ -6,6 +6,7 @@ from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from app.database.chunks import store
 from app.database.connection import connect
 from app.models.snapshot import File, ImportRecord, Metric, Repository, Run, Symbol
 
@@ -81,6 +82,15 @@ def save(state, sources):
                 )
             )
         db.flush()
+        for i, source in enumerate(sources):
+            store(
+                db,
+                key,
+                i,
+                state["files"][i]["path"],
+                source,
+                state.get("_reports", {}).get(i),
+            )
         for i, report in state.get("_reports", {}).items():
             for field, model in (("symbols", Symbol), ("imports", ImportRecord)):
                 rows = [

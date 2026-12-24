@@ -1,11 +1,12 @@
 import asyncio
+from typing import Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.analyzers.dependencies import build_graph
-from app.database import snapshots
+from app.database import chunks, snapshots
 from app.services.ingestion import Submission, execute
 
 router = APIRouter(prefix="/api/v1")
@@ -117,3 +118,19 @@ def graph(key: str):
     if state != "ready":
         raise HTTPException(409, "Snapshot unavailable.")
     return build_graph(files, imports)
+
+
+@router.get("/analysis/{key}/files/{index}/chunks")
+def file_chunks(
+    key: str, index: int, strategy: Literal["structure", "fixed"] = "structure"
+):
+    if key in runs:
+        raise HTTPException(409, "Snapshot unavailable.")
+    if not 0 <= index < 200:
+        raise HTTPException(404, "Unknown file.")
+    result = read_db(chunks.read, read_db(snapshots.engine), key, index, strategy)
+    if result is None:
+        raise HTTPException(404, "Unknown file.")
+    if not result["complete"]:
+        raise HTTPException(409, "Chunk backfill required.")
+    return result

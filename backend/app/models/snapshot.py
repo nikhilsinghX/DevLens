@@ -67,3 +67,10 @@ class Symbol(Record, Base):
 class ImportRecord(Record, Base):
     __tablename__ = "imports"
     __table_args__ = (file_key(),)
+
+
+class Chunk(Record, Base):
+    __tablename__ = "code_chunks"
+    __table_args__ = (file_key(),)
+    strategy: Mapped[str] = mapped_column(primary_key=True)
+    version: Mapped[str] = mapped_column(primary_key=True)
