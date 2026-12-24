@@ -43,3 +43,40 @@ See [the learning notes](learning-notes/) for the implementation and tests behin
 Live Preview is the only new top-level screen planned. Preview, Inspect, Setup and Logs share that screen. Health belongs in Overview and architecture extends the graph. Setup instructions must remain available when execution is unsupported.
 
 Start with static sites and selected React/Vite configurations. Full-stack execution depends on separate validation of service isolation, database provisioning and cost. Never supply platform credentials to imported code. Track completion by verified deliverables. Milestone counts do not estimate effort.
+
+## Approved application structure
+
+Keep these 13 sidebar entries in the order shown for v1.0. Architecture replaces Dependencies. Indented items are sections or tabs within their parent screen.
+
+~~~text
+WORKSPACE
+  Dashboard
+  Import Repository
+  History
+
+REPOSITORY
+  Overview
+    Repository Summary
+    Health Analytics
+    Reading Order
+  Live Preview
+    Preview
+    Inspect
+    Setup
+    Logs
+  Code Explorer
+  Architecture
+    Dependency Graph
+    Module Relationships
+    Execution Flow
+  Compare
+
+INTELLIGENCE
+  Code Review
+  Search
+  AI Assistant
+  Evaluation
+
+PREFERENCES
+  Settings
+~~~
