@@ -57,20 +57,34 @@ const path = require("node:path");
       if (await banner.isVisible()) {
         if (process.env.DEVLENS_CAPTURE)
           await p.screenshot({
-            path: path.join(process.env.DEVLENS_CAPTURE, "comparison-" + width + ".png"),
+            path: path.join(
+              process.env.DEVLENS_CAPTURE,
+              "comparison-" + width + ".png",
+            ),
             fullPage: true,
           });
         const download = async (name) => {
           const event = p.waitForEvent("download");
           await button(name).click();
-          return require("node:fs").readFileSync(await (await event).path(), "utf8");
+          return require("node:fs").readFileSync(
+            await (await event).path(),
+            "utf8",
+          );
         };
         const report = JSON.parse(await download("JSON"));
-        assert.equal(report.base.id, await p.getByLabel("Base snapshot").inputValue());
+        assert.equal(
+          report.base.id,
+          await p.getByLabel("Base snapshot").inputValue(),
+        );
         assert.ok((await download("Report")).includes("METRICS"));
         await p.getByLabel("File change").selectOption("modified");
-        assert.equal(await p.locator("td.modified").count(), report.counts.modified || 0);
-        await p.getByLabel("Filter comparison paths").fill("unlikely-path-does-not-exist");
+        assert.equal(
+          await p.locator("td.modified").count(),
+          report.counts.modified || 0,
+        );
+        await p
+          .getByLabel("Filter comparison paths")
+          .fill("unlikely-path-does-not-exist");
         assert.equal(await p.locator("td.modified").count(), 0);
         for (const name of ["Quality", "Dependencies"]) {
           await p.locator(".switches").getByRole("button", { name }).click();
@@ -83,6 +97,45 @@ const path = require("node:path");
         assert.equal(reverse.target.id, report.base.id);
         assert.deepEqual(reverse.edges.removed, report.edges.added);
         assert.equal(reverse.counts.removed || 0, report.counts.added || 0);
+      }
+      await goto("Code review");
+      await p.locator(".reviewHint").waitFor();
+      await check("Code review");
+      if (process.env.DEVLENS_CAPTURE)
+        await p.screenshot({
+          path: path.join(
+            process.env.DEVLENS_CAPTURE,
+            "review-" + width + ".png",
+          ),
+        });
+      const exportReview = async (name) => {
+        const event = p.waitForEvent("download");
+        await button(name).click();
+        return require("node:fs").readFileSync(
+          await (await event).path(),
+          "utf8",
+        );
+      };
+      const review = JSON.parse(await exportReview("JSON"));
+      assert.ok((await exportReview("Report")).includes(review.repository));
+      if (review.findings.length) {
+        const first = review.findings[0];
+        await p.getByLabel("Review rule").selectOption(first.rule);
+        await p.getByLabel("Search findings").fill(first.path);
+        assert.ok(
+          (await p.locator(".finding").first().innerText()).includes(
+            first.evidence,
+          ),
+        );
+        if (width === 1440 && process.env.DEVLENS_TEST_AI && first.name) {
+          await button("Explain with AI").first().click();
+          await p.locator(".reviewAI").first().waitFor({ timeout: 180000 });
+          const msg = await p.locator(".reviewAI").first().innerText();
+          console.log(msg.slice(0, 200));
+          assert.match(msg, /Lines |Insufficient evidence/);
+        }
+        await p.locator(".sourceLink").first().click();
+        await p.getByLabel("Chunk explorer").waitFor();
       }
       await goto("Dependencies");
       await p.getByLabel("Graph view").waitFor();
