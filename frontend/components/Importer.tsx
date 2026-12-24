@@ -16,6 +16,7 @@ import { VectorSearch } from "./VectorSearch";
 import { ChunkExplorer } from "./ChunkExplorer";
 import { Metrics, Structure, type OpenFile, type Summary } from "./Structure";
 import {
+  GitCompareArrows,
   LayoutDashboard,
   FolderPlus,
   History as HistoryIcon,
@@ -35,6 +36,7 @@ import {
   Plus,
   ArrowRight,
 } from "lucide-react";
+import { Comparison } from "./Comparison";
 import { Dashboard } from "./Dashboard";
 import { Evaluation } from "./Evaluation";
 export type Run = {
@@ -79,6 +81,7 @@ const navigation = [
   ["Import", FolderPlus],
   ["History", HistoryIcon],
   ["Overview", ChartNoAxesColumn],
+  ["Compare", GitCompareArrows],
   ["Code explorer", Files],
   ["Dependencies", Workflow],
   ["Search", Search],
@@ -89,8 +92,8 @@ const navigation = [
 const groups: Record<number, string> = {
   0: "Workspace",
   3: "Repository",
-  6: "Intelligence",
-  9: "Preferences",
+  7: "Intelligence",
+  10: "Preferences",
 };
 const slug = (s: string) => s.toLowerCase().replaceAll(" ", "-");
 
@@ -293,6 +296,7 @@ export default function Importer({
   const repoViews = [
     "Dashboard",
     "Overview",
+    "Compare",
     "Code explorer",
     "Dependencies",
     "AI assistant",
@@ -367,7 +371,7 @@ export default function Importer({
         <div className="local">
           <HardDrive />
           <span>
-            Local workspace<small>DevLens v0.11</small>
+            Local workspace<small>DevLens v0.12</small>
           </span>
         </div>
       </aside>
@@ -541,6 +545,13 @@ export default function Importer({
                   run={run}
                   go={go}
                   open={open}
+                />
+              )}
+              {view === "Compare" && (
+                <Comparison
+                  key={run.analysis_id}
+                  id={run.analysis_id}
+                  go={go}
                 />
               )}
               {view === "Overview" && (

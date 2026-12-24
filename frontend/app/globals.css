@@ -812,3 +812,178 @@ input::placeholder {
     gap: 16px;
   }
 }
+.comparePair,
+.compareBanner,
+.compareTools,
+.switches,
+.changeLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.comparePair {
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  align-items: end;
+}
+.comparePair label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--soft);
+}
+.comparePair select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  color: #f1f3fc;
+}
+.comparePair button {
+  height: 42px;
+}
+.compareBanner {
+  margin: 20px 0;
+}
+.compareBanner b {
+  margin-right: auto;
+  font-weight: 550;
+}
+.compareBanner > svg {
+  color: var(--accent);
+}
+.evolution {
+  padding: 0 20px 14px;
+  overflow-wrap: anywhere;
+}
+.switches {
+  border-bottom: 1px solid var(--rule);
+  gap: 18px;
+}
+.switches button {
+  padding: 15px 0;
+  color: var(--soft);
+  font-weight: 600;
+  border-bottom: 2px solid transparent;
+}
+.switches button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.compareTools {
+  padding-top: 15px;
+}
+.compareTools input {
+  flex: 1;
+  min-width: 135px;
+}
+.compareScroll {
+  overflow: auto;
+  max-height: 390px;
+  margin-top: 14px;
+}
+.compareScroll table {
+  width: 100%;
+  font-size: 13px;
+}
+.compareScroll th,
+.compareScroll td {
+  text-align: right;
+  border-bottom: 1px solid var(--rule);
+  padding: 11px 10px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.compareScroll th {
+  color: var(--soft);
+  position: sticky;
+  top: 0;
+  background: #202537;
+  font-weight: 550;
+}
+.compareScroll :is(td, th):first-child {
+  text-align: left;
+  white-space: normal;
+  min-width: 160px;
+}
+.evolution .added {
+  color: #53d5bc;
+}
+.evolution .removed {
+  color: #fda4af;
+}
+.evolution .modified {
+  color: #ffbc81;
+}
+.evolution p,
+.evolution summary {
+  color: var(--soft);
+  font-size: 13px;
+  margin: 12px 0;
+}
+.evolution summary {
+  color: var(--accent);
+}
+.evolution h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 17px;
+}
+.changeLine {
+  padding: 10px 0;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+}
+.trendList {
+  max-height: 340px;
+  overflow: auto;
+}
+.trendBar {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 90px 1fr 60px;
+  gap: 14px;
+  margin: 13px 0;
+}
+.trendBar small {
+  display: block;
+}
+.trendBar b {
+  text-align: right;
+  font-weight: 500;
+}
+.trendBar > div {
+  height: 13px;
+  background: #24293b;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.trendBar > div > div {
+  height: 100%;
+}
+@media (max-width: 700px) {
+  .comparePair {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 12px;
+  }
+  .comparePair button {
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: center;
+    transform: rotate(90deg);
+  }
+  .evolution {
+    padding: 0 12px 12px;
+  }
+  .switches {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .compareBanner b {
+    width: 80%;
+  }
+  .compareTools input {
+    flex-basis: 100%;
+  }
+}

@@ -50,6 +50,40 @@ const path = require("node:path");
       await goto("Overview");
       await p.getByLabel("Python analysis").waitFor();
       await check("Overview");
+      await goto("Compare");
+      const banner = p.locator(".compareBanner");
+      await banner.or(p.getByText("One more snapshot needed")).waitFor();
+      await check("Compare");
+      if (await banner.isVisible()) {
+        if (process.env.DEVLENS_CAPTURE)
+          await p.screenshot({
+            path: path.join(process.env.DEVLENS_CAPTURE, "comparison-" + width + ".png"),
+            fullPage: true,
+          });
+        const download = async (name) => {
+          const event = p.waitForEvent("download");
+          await button(name).click();
+          return require("node:fs").readFileSync(await (await event).path(), "utf8");
+        };
+        const report = JSON.parse(await download("JSON"));
+        assert.equal(report.base.id, await p.getByLabel("Base snapshot").inputValue());
+        assert.ok((await download("Report")).includes("METRICS"));
+        await p.getByLabel("File change").selectOption("modified");
+        assert.equal(await p.locator("td.modified").count(), report.counts.modified || 0);
+        await p.getByLabel("Filter comparison paths").fill("unlikely-path-does-not-exist");
+        assert.equal(await p.locator("td.modified").count(), 0);
+        for (const name of ["Quality", "Dependencies"]) {
+          await p.locator(".switches").getByRole("button", { name }).click();
+          await check("Compare " + name);
+        }
+        await p.getByLabel("Trend metric").selectOption("coverage");
+        await button("Swap snapshots").click();
+        await banner.waitFor();
+        const reverse = JSON.parse(await download("JSON"));
+        assert.equal(reverse.target.id, report.base.id);
+        assert.deepEqual(reverse.edges.removed, report.edges.added);
+        assert.equal(reverse.counts.removed || 0, report.counts.added || 0);
+      }
       await goto("Dependencies");
       await p.getByLabel("Graph view").waitFor();
       await check("Dependencies");

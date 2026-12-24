@@ -3,6 +3,14 @@ export default {
   async rewrites() {
     return [
       {
+        source: "/api/v1/analysis/:id/evolution",
+        destination: "http://127.0.0.1:8000/api/v1/analysis/:id/evolution",
+      },
+      {
+        source: "/api/v1/analysis/:id/compare/:base",
+        destination: "http://127.0.0.1:8000/api/v1/analysis/:id/compare/:base",
+      },
+      {
         source: "/api/v1/runtime",
         destination: "http://127.0.0.1:8000/api/v1/runtime",
       },
