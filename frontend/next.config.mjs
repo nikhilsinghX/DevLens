@@ -2,13 +2,39 @@ export default {
   experimental: { proxyTimeout: 180000 },
   async rewrites() {
     return [
-      {source: "/api/v1/repositories", destination: "http://127.0.0.1:8000/api/v1/repositories"},
-      {source: "/api/v1/analysis/:id/ask", destination: "http://127.0.0.1:8000/api/v1/analysis/:id/ask"},
-      {source: "/api/v1/analysis/:id/search", destination: "http://127.0.0.1:8000/api/v1/analysis/:id/search"},
-      {source: "/api/v1/analysis/:id/graph", destination: "http://127.0.0.1:8000/api/v1/analysis/:id/graph"},
-      {source: "/api/v1/analysis/:id/status", destination: "http://127.0.0.1:8000/api/v1/analysis/:id/status"},
-      {source: "/api/v1/analysis/:id/files/:index/chunks", destination: "http://127.0.0.1:8000/api/v1/analysis/:id/files/:index/chunks"},
-      {source: "/api/v1/analysis/:id/files/:index", destination: "http://127.0.0.1:8000/api/v1/analysis/:id/files/:index"},
+      {
+        source: "/api/v1/runtime",
+        destination: "http://127.0.0.1:8000/api/v1/runtime",
+      },
+      {
+        source: "/api/v1/repositories",
+        destination: "http://127.0.0.1:8000/api/v1/repositories",
+      },
+      {
+        source: "/api/v1/analysis/:id/ask",
+        destination: "http://127.0.0.1:8000/api/v1/analysis/:id/ask",
+      },
+      {
+        source: "/api/v1/analysis/:id/search",
+        destination: "http://127.0.0.1:8000/api/v1/analysis/:id/search",
+      },
+      {
+        source: "/api/v1/analysis/:id/graph",
+        destination: "http://127.0.0.1:8000/api/v1/analysis/:id/graph",
+      },
+      {
+        source: "/api/v1/analysis/:id/status",
+        destination: "http://127.0.0.1:8000/api/v1/analysis/:id/status",
+      },
+      {
+        source: "/api/v1/analysis/:id/files/:index/chunks",
+        destination:
+          "http://127.0.0.1:8000/api/v1/analysis/:id/files/:index/chunks",
+      },
+      {
+        source: "/api/v1/analysis/:id/files/:index",
+        destination: "http://127.0.0.1:8000/api/v1/analysis/:id/files/:index",
+      },
     ];
   },
 };
