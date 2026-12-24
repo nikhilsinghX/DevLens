@@ -1,6 +1,14 @@
-# DevLens • Milestone 07
+# DevLens • Milestone 08
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+## Ask this repository
+
+Open a ready snapshot, ask about a function, expand the evidence and select a citation to highlight the original code. MiniLM retrieves passages and Qwen2.5-Coder generates a single-turn answer locally. Check the source before relying on it. The model can make mistakes or decline a question even when relevant code exists.
+
+The locked generation runtime targets Windows x64 with Python 3.13. Setup downloads about 1.12 GB of model weights into .local/rag. Other platforms need a compatible llama-cpp-python runtime. The automated suite uses controlled generation. Run the live example in the lesson to test the actual weights.
+
+[Lesson 08 — retrieval, context selection, local generation and citations](docs/learning-notes/08-rag-repository-intelligence.md)
 
 ## Search a snapshot
 
@@ -73,6 +81,7 @@ Install PostgreSQL 18 binaries, Python 3.13, uv, Git and Node 24 with npm. Set P
 Set-Location backend
 uv sync --locked
 .\.venv\Scripts\python.exe -m app.ai.embeddings
+.\.venv\Scripts\python.exe -m app.ai.rag
 .\.venv\Scripts\python.exe -m app.ai.chunking
 .\.venv\Scripts\python.exe local_db.py setup
 .\.venv\Scripts\python.exe -m alembic upgrade head
@@ -95,4 +104,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 90 passing tests, clean lint and type checks, and a successful build.
+Expected results are 103 passing tests, clean lint and type checks, and a successful build.
