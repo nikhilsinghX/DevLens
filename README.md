@@ -1,6 +1,8 @@
-# DevLens • Milestone 12
+# DevLens • Milestone 13
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+Open Code review to inspect prioritized Python findings, jump to source, request a local AI explanation and export TXT or JSON. [Lesson 13](docs/learning-notes/13-code-review.md) · [Desktop](docs/review-desktop.png) · [Mobile](docs/review-mobile.png)
 
 Open Compare to review two saved imports of one repository. Inspect file changes, docstring coverage, complexity and dependency cycles, then export TXT or JSON. [Lesson 12](docs/learning-notes/12-repository-comparison.md) · [Desktop](docs/comparison-desktop.png) · [Mobile](docs/comparison-mobile.png)
 
@@ -8,7 +10,7 @@ Open Compare to review two saved imports of one repository. Inspect file changes
 
 [Lesson 11 — dashboard design, navigation, local models and testing](docs/learning-notes/11-workspace.md) · [Mobile preview](docs/dashboard-mobile.png)
 
-Select Import to analyze a repository or History to reopen a snapshot. Ctrl+K opens Search. Settings changes the assistant model and source text size. Evaluation displays saved benchmark runs. With the app running and a ready Python snapshot containing local imports, run npm.cmd run smoke from frontend to check all eleven views in Edge.
+Select Import to analyze a repository or History to reopen a snapshot. Ctrl+K opens Search. Settings changes the assistant model and source text size. Evaluation displays saved benchmark runs. With the app running and a ready Python snapshot containing local imports, run npm.cmd run smoke from frontend to check all twelve views in Edge.
 
 [Lesson 10 — structured decoding, citation checks, conversation memory and model comparison](docs/learning-notes/10-generation-reliability.md) · [1.5B run](docs/learning-notes/10-large.json) · [0.5B run](docs/learning-notes/10-small.json)
 
@@ -120,4 +122,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 128 passing tests, clean lint and type checks, and a successful build.
+Expected results are 132 passing tests, clean lint and type checks, and a successful build.
