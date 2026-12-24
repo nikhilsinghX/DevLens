@@ -4,11 +4,12 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Hit = {
   path:string; position:number; ordinal:number; start:number; end:number;
-  content:string; score:number; qualified:string | null;
+  content:string; score:number; ranking?:number; matched?:string[]; symbol_match?:boolean; qualified:string | null;
 };
 type Props = {id:string; busy:boolean; open:(id:number,path:string,span:Hit)=>void};
 
 export function VectorSearch({id,busy,open}:Props) {
+  const [mode,setMode] = useState("hybrid");
   const [hits,setHits] = useState<Hit[]>([]);
   const [message,setMessage] = useState("");
   const [pending,setPending] = useState(false);
@@ -28,7 +29,7 @@ export function VectorSearch({id,busy,open}:Props) {
       while (!controller.signal.aborted) {
         const response = await fetch("/api/v1/analysis/"+id+"/search", {
           method:"POST", headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({query}), signal:controller.signal
+          body:JSON.stringify({query,mode}), signal:controller.signal
         });
         const data = await response.json();
         if (!response.ok) throw new Error(typeof data.detail==="string" ? data.detail : "Search failed.");
@@ -37,7 +38,7 @@ export function VectorSearch({id,busy,open}:Props) {
           continue;
         }
         setHits(data.items);
-        setMessage(data.total ? data.items.length+" matches from "+data.total+" chunks · cosine similarity" : "No searchable chunks.");
+        setMessage(data.total ? data.items.length+" matches from "+data.total+" chunks · "+(mode==="hybrid" ? "hybrid ranking" : "cosine similarity") : "No searchable chunks.");
         break;
       }
     } catch (error) {
@@ -50,6 +51,12 @@ export function VectorSearch({id,busy,open}:Props) {
     <h2 className="font-semibold">Semantic search <small className="text-teal-300"> · Local MiniLM</small></h2>
     <p className="text-sm text-slate-400">Describe the code you need. First search indexes this snapshot on your CPU.</p>
     <form className="flex flex-wrap gap-3 my-3" onSubmit={submit}>
+      <select aria-label="Retrieval mode" disabled={pending} value={mode}
+        onChange={e=>{setMode(e.target.value);setHits([]);setMessage("");}}
+        className="rounded-lg bg-slate-800 px-3">
+        <option value="hybrid">Hybrid · meaning + keywords</option>
+        <option value="semantic">Semantic only</option>
+      </select>
       <input name="query" aria-label="Search code" required maxLength={500} disabled={pending}
         placeholder="Where are Python functions parsed?" className="flex-1 min-w-0 bg-slate-950 p-3 rounded-lg"/>
       {pending ? <button type="button" onClick={()=>active.current?.abort()}>Stop</button> :
@@ -59,8 +66,12 @@ export function VectorSearch({id,busy,open}:Props) {
     {hits.map(hit=><button key={hit.position+":"+hit.ordinal} disabled={busy}
       className="block w-full text-left mt-3 p-3 rounded-lg bg-slate-950 hover:ring-1 ring-violet-400"
       onClick={()=>open(hit.position,hit.path,hit)}>
-      <span className="float-right text-teal-300">{hit.score.toFixed(3)}</span>
+      <span className="float-right text-teal-300">{hit.ranking===undefined ? "Cosine " : "Rank score "}{(hit.ranking??hit.score).toFixed(3)}</span>
       <span className="break-all">{hit.path} · L{hit.start}–{hit.end} {hit.qualified}</span>
+      {hit.ranking!==undefined && <small className="block text-violet-300 break-words">
+        Cosine {hit.score.toFixed(3)} {hit.symbol_match && " · exact symbol"}
+        {!!hit.matched?.length && " · terms: "+hit.matched.slice(0,6).join(", ")}
+      </small>}
       <code className="block truncate text-xs text-slate-400">{hit.content.trim().slice(0,180)}</code>
     </button>)}
   </section>;
