@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import DependencyGraph from "./DependencyGraph";
 import { History } from "./History";
 import { Metrics, Structure, type OpenFile, type Summary } from "./Structure";
 type Run = {
@@ -32,7 +33,7 @@ export default function Importer() {
   const [run, setRun] = useState<Run>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [file, setFile] = useState<OpenFile>();
+  const [file, setFile] = useState<OpenFile & {span?:{start:number; end:number}}>();
 
   const [version,setVersion] = useState(0);
 
@@ -74,13 +75,13 @@ export default function Importer() {
     }
   }
 
-  async function open(id:number, path:string) {
+  async function open(id:number, path:string, span?:{start:number;end:number}) {
     if (!run) return;
     setBusy(true);
     setError("");
     try {
       const data = await request("analysis/" + run.analysis_id + "/files/" + id + "?structure=true");
-      setFile({path,source:data.source,report:data.report});
+      setFile({path,source:data.source,report:data.report,span});
     } catch {
       setError("Could not load this file. Import the repository again.");
     } finally {
@@ -108,6 +109,7 @@ export default function Importer() {
     {run?.status==="ready" && <>
       <h2 className="font-semibold">{run.total} entries · {run.files.length} imported · {run.skipped.length} skipped</h2>
       {run.summary && <Metrics summary={run.summary} />}
+      <DependencyGraph key={run.analysis_id} id={run.analysis_id} busy={busy} open={open} />
       <div className="grid md:grid-cols-[2fr_3fr] my-4 border border-slate-700 rounded-xl overflow-hidden">
         <div className="bg-slate-900 max-h-96 overflow-auto">
           {run.files.length===0 && <p className="p-4">No eligible files.</p>}
@@ -116,7 +118,7 @@ export default function Importer() {
             aria-pressed={file?.path===x.path}>{x.path}<small className="block text-slate-400">{x.lines} lines · {x.bytes} bytes{x.analysis==="error" && " · Analysis error"}</small></button>)}
         </div>
         <div className="p-4 min-w-0">
-          {file ? <Structure key={file.path} file={file} /> : "Choose a file to read its source."}
+          {file ? <Structure key={file.path} file={file} initial={file.span} /> : "Choose a file to read its source."}
         </div>
       </div>
       <details><summary>Skipped entries ({run.skipped.length})</summary>

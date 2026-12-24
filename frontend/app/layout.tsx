@@ -1,3 +1,4 @@
+import "@xyflow/react/dist/style.css";
 import "./globals.css";
 export const metadata = { title: "DevLens | Local workspace" };
 

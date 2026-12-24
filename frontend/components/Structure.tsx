@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type Summary = {
   python_files:number; parsed:number; errors:number; classes:number;
@@ -38,10 +38,11 @@ function signature(d:Definition) {
     : "("+d.parameters+")"+(d.returns ? " → "+d.returns : ""));
 }
 
-export function Structure({file}:{file:OpenFile}) {
+export function Structure({file,initial}:{file:OpenFile;initial?:Span}) {
   const r=file.report;
   const [range,select]=useState<Span>();
   const source=useRef<HTMLPreElement>(null);
+  useEffect(()=>{if(initial) jump(initial); else select(undefined);},[initial]);
   function jump(span:Span) {
     select(span);
     source.current?.children[span.start-1]?.scrollIntoView({block:"nearest"});
