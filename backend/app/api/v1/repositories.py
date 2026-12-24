@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.ai import rag
-from app.analyzers import evolution
+from app.analyzers import evolution, review
 from app.analyzers.dependencies import build_graph
 from app.database import chunks, snapshots
 from app.database.search import search
@@ -248,4 +248,16 @@ def comparison(key: str, base: str):
         raise HTTPException(
             422, "Select two different snapshots of the same repository."
         )
+    return result
+
+
+@router.get("/analysis/{key}/review")
+def code_review(key: str):
+    if key in runs:
+        raise HTTPException(409, "Wait for analysis to finish.")
+    result = read_db(review.review, key)
+    if result is None:
+        raise HTTPException(404, "Unknown analysis.")
+    if result == "pending":
+        raise HTTPException(409, "Choose a ready snapshot.")
     return result
