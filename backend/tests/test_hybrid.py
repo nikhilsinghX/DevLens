@@ -100,7 +100,14 @@ def test_generic_word_cannot_override_gate():
 def test_retry(monkeypatch, first_text, attempts, status):
     from app.ai import rag
 
-    outputs = iter([first_text, "Definition [1]"])
+    outputs = iter(
+        [
+            '{"answer":"UNKNOWN","sources":[]}'
+            if first_text == "UNKNOWN"
+            else first_text,
+            '{"answer":"A definition","sources":[1]}',
+        ]
+    )
 
     class Fake:
         def tokenize(self, data, **kwargs):

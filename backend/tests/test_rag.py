@@ -26,7 +26,14 @@ class Fake:
 
     def create_completion(self, tokens, **kwargs):
         assert b"return n * 2" in bytes(tokens)
-        return {"choices": [{"text": "It doubles n. [1]", "finish_reason": "stop"}]}
+        return {
+            "choices": [
+                {
+                    "text": '{"answer":"It doubles n.","sources":[1]}',
+                    "finish_reason": "stop",
+                }
+            ]
+        }
 
 
 @pytest.mark.parametrize(
