@@ -1,6 +1,12 @@
-# DevLens • Milestone 05
+# DevLens • Milestone 06
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+## Compare code chunks
+
+Open a snapshot and select a file. Use **Chunk explorer** to compare code-aware and fixed windows, inspect overlap and jump to source lines. Both use cl100k_base with up to 384 tokens per window and 32 tokens of overlap. First setup downloads tokenizer data. Run the backfill once for existing snapshots.
+
+[Lesson 06 — code-aware chunking, worked example, storage, API and evaluation](docs/learning-notes/06-code-aware-chunking.md)
 
 ## Explore the dependency graph
 
@@ -60,8 +66,10 @@ Install PostgreSQL 18 binaries, Python 3.13, uv, Git and Node 24 with npm. Set P
 ```powershell
 Set-Location backend
 uv sync --locked
+.\.venv\Scripts\python.exe -m app.ai.chunking
 .\.venv\Scripts\python.exe local_db.py setup
 .\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m app.database.chunks
 .\.venv\Scripts\python.exe -m alembic -x test=1 upgrade head
 Set-Location ../frontend
 npm.cmd ci --ignore-scripts
@@ -80,4 +88,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 66 passing tests, clean lint and type checks, and a successful build. FastAPI's test client currently warns about its HTTPX adapter. This is a future compatibility issue to handle when updating the test dependencies.
+Expected results are 81 passing tests, clean lint and type checks, and a successful build. FastAPI's test client currently warns about its HTTPX adapter. This is a future compatibility issue to handle when updating the test dependencies.
