@@ -163,22 +163,51 @@ def vector_search(key: str, body: SearchRequest):
     return result
 
 
+class Focus(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    run_id: str = Field(min_length=1, max_length=100)
+    position: int = Field(ge=0, lt=200)
+    ordinal: int = Field(ge=0)
+    previous: str = Field(min_length=1, max_length=500)
+
+
 class Question(BaseModel):
+    focus: Focus | None = None
     model_config = ConfigDict(str_strip_whitespace=True)
     query: str = Field(min_length=1, max_length=500)
 
 
 @router.post("/analysis/{key}/ask")
 def ask_repository(key: str, body: Question):
-    result = vector_search(key, SearchRequest(query=body.query, limit=8, mode="hybrid"))
-    if result["remaining"]:
-        return {
-            "status": "indexing",
-            "remaining": result["remaining"],
-            "total": result["total"],
-        }
+    focus = body.focus
+    query = body.query
+    if focus:
+        if focus.run_id != key:
+            raise HTTPException(409, "Choose a source from this snapshot.")
+        file = file_chunks(key, focus.position)
+        passage = next(
+            (
+                x
+                for x in file["items"]
+                if x["ordinal"] == focus.ordinal and not x["blank"]
+            ),
+            None,
+        )
+        if passage is None:
+            raise HTTPException(404, "Unknown passage.")
+        hits = [dict(passage, path=file["path"], position=focus.position)]
+        query = f"Previous question for context only: {focus.previous}\nFollow-up about this passage: {body.query}"
+    else:
+        result = vector_search(key, SearchRequest(query=query, limit=8, mode="hybrid"))
+        if result["remaining"]:
+            return {
+                "status": "indexing",
+                "remaining": result["remaining"],
+                "total": result["total"],
+            }
+        hits = result["items"]
     try:
-        return rag.answer(body.query, result["items"])
+        return rag.answer(query, hits, focused=bool(focus))
     except (ValueError, RuntimeError, OSError, ImportError) as exc:
         raise HTTPException(
             503,
