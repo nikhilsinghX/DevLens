@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import DependencyGraph from "./DependencyGraph";
 import { History } from "./History";
+import { VectorSearch } from "./VectorSearch";
 import { ChunkExplorer } from './ChunkExplorer';
 import { Metrics, Structure, type OpenFile, type Summary } from "./Structure";
 type Run = {
@@ -110,6 +111,7 @@ export default function Importer() {
     {run?.status==="ready" && <>
       <h2 className="font-semibold">{run.total} entries · {run.files.length} imported · {run.skipped.length} skipped</h2>
       {run.summary && <Metrics summary={run.summary} />}
+      <VectorSearch key={"search:"+run.analysis_id} id={run.analysis_id} busy={busy} open={open}/>
       <DependencyGraph key={run.analysis_id} id={run.analysis_id} busy={busy} open={open} />
       <div className="grid md:grid-cols-[2fr_3fr] my-4 border border-slate-700 rounded-xl overflow-hidden">
         <div className="bg-slate-900 max-h-96 overflow-auto">

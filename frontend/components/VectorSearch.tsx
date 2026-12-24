@@ -1,0 +1,67 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+
+type Hit = {
+  path:string; position:number; ordinal:number; start:number; end:number;
+  content:string; score:number; qualified:string | null;
+};
+type Props = {id:string; busy:boolean; open:(id:number,path:string,span:Hit)=>void};
+
+export function VectorSearch({id,busy,open}:Props) {
+  const [hits,setHits] = useState<Hit[]>([]);
+  const [message,setMessage] = useState("");
+  const [pending,setPending] = useState(false);
+  const active = useRef<AbortController | null>(null);
+  useEffect(()=>()=>active.current?.abort(),[]);
+
+  async function submit(event:FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = String(new FormData(event.currentTarget).get("query")).trim();
+    if (!query || pending) return;
+    const controller = new AbortController();
+    active.current = controller;
+    setPending(true);
+    setHits([]);
+    setMessage("Checking local embeddings…");
+    try {
+      while (!controller.signal.aborted) {
+        const response = await fetch("/api/v1/analysis/"+id+"/search", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({query}), signal:controller.signal
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(typeof data.detail==="string" ? data.detail : "Search failed.");
+        if (data.remaining) {
+          setMessage("Indexing locally · "+(data.total-data.remaining)+" / "+data.total);
+          continue;
+        }
+        setHits(data.items);
+        setMessage(data.total ? data.items.length+" matches from "+data.total+" chunks · cosine similarity" : "No searchable chunks.");
+        break;
+      }
+    } catch (error) {
+      setMessage(controller.signal.aborted ? "Stopped. Saved batches will be reused." :
+        error instanceof Error ? error.message : "Search unavailable.");
+    } finally { setPending(false); }
+  }
+
+  return <section aria-label="Semantic search" className="my-5 p-5 rounded-xl bg-slate-900 border border-slate-700">
+    <h2 className="font-semibold">Semantic search <small className="text-teal-300"> · Local MiniLM</small></h2>
+    <p className="text-sm text-slate-400">Describe the code you need. First search indexes this snapshot on your CPU.</p>
+    <form className="flex flex-wrap gap-3 my-3" onSubmit={submit}>
+      <input name="query" aria-label="Search code" required maxLength={500} disabled={pending}
+        placeholder="Where are Python functions parsed?" className="flex-1 min-w-0 bg-slate-950 p-3 rounded-lg"/>
+      {pending ? <button type="button" onClick={()=>active.current?.abort()}>Stop</button> :
+        <button type="submit" className="bg-violet-700 px-4 rounded-lg">Search</button>}
+    </form>
+    <p role="status" className="text-sm text-slate-400">{message}</p>
+    {hits.map(hit=><button key={hit.position+":"+hit.ordinal} disabled={busy}
+      className="block w-full text-left mt-3 p-3 rounded-lg bg-slate-950 hover:ring-1 ring-violet-400"
+      onClick={()=>open(hit.position,hit.path,hit)}>
+      <span className="float-right text-teal-300">{hit.score.toFixed(3)}</span>
+      <span className="break-all">{hit.path} · L{hit.start}–{hit.end} {hit.qualified}</span>
+      <code className="block truncate text-xs text-slate-400">{hit.content.trim().slice(0,180)}</code>
+    </button>)}
+  </section>;
+}
