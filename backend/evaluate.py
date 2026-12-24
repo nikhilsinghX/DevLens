@@ -45,6 +45,12 @@ CASES = [
     ("How do I make strawberry sorbet?", None, None),
     ("What are the lunar landing coordinates of Apollo 11?", None, None),
     ("How does the repository process Stripe refunds?", None, None),
+    ("What does module_path do with __init__.py?", "analyzers/dependencies.py", 10),
+    (
+        "Which encoding method handles literal special tokens in tokens()?",
+        "ai/chunking.py",
+        28,
+    ),
 ]
 
 
@@ -107,13 +113,18 @@ def run(generate=False):
             key=lambda x: -x["score"],
         )
         combined = hybrid(query, dense)
-        row = {"question": query, "path": path, "line": line}
+        row = {
+            "split": "extra" if index >= 15 else "original",
+            "question": query,
+            "path": path,
+            "line": line,
+        }
         for name, hits in (("semantic", dense), ("hybrid", combined)):
             ranked = rag.rank(query, hits[:8])
             row[name] = first(hits[:5], path, line) if path else None
             row[name + "_gate"] = bool(ranked)
             row[name + "_context"] = first(ranked[:3], path, line) if path else None
-        if generate and index in (0, 6, 9, 12, 13, 14):
+        if generate and index in (0, 6, 9, 12, 13, 14, 15, 16):
             start = perf_counter()
             result = rag.answer(query, combined[:8])
             row.update(
@@ -129,7 +140,7 @@ def run(generate=False):
             )
         rows.append(row)
         print(index + 1, row.get("status", ""), flush=True)
-    positives = [r for r in rows if r["path"]]
+    positives = [r for r in rows[:15] if r["path"]]
     summary = {
         mode: metrics([r[mode] for r in positives]) for mode in ("semantic", "hybrid")
     }
@@ -143,6 +154,7 @@ def run(generate=False):
     return {
         "revision": REV,
         "model": MODEL,
+        "generator": rag.NAME if generate else None,
         "passages": len(items),
         "summary": summary,
         "cases": rows,

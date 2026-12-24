@@ -1,16 +1,18 @@
-# DevLens • Milestone 09
+# DevLens • Milestone 10
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
 
+[Lesson 10 — structured decoding, citation checks, conversation memory and model comparison](docs/learning-notes/10-generation-reliability.md) · [1.5B run](docs/learning-notes/10-large.json) · [0.5B run](docs/learning-notes/10-small.json)
+
 ## Compare retrieval and evaluate answers
 
-Try the same function name in Hybrid and Semantic only. Hybrid combines MiniLM, BM25 and exact symbol matches. Ask this repository uses hybrid retrieval. On twelve labeled backend questions, the first result hit the expected source in nine hybrid searches and seven semantic searches. Only one of three live answerable prompts produced a citation covering its target. Inspect the evidence.
+Try the same function name in Hybrid and Semantic only. Hybrid combines MiniLM, BM25 and exact symbol matches. Ask this repository uses hybrid retrieval. On twelve labeled backend questions, the first result hit the expected source in nine hybrid searches and seven semantic searches. In Milestone 09, one of three live answerable prompts produced a citation covering its target. Inspect the evidence.
 
 [Lesson 09 — reproduce the evaluation](docs/learning-notes/09-rag-evaluation.md) · [Per-question results](docs/learning-notes/09-evaluation.json)
 
 ## Ask this repository
 
-Open a ready snapshot, ask about a function, expand the evidence and select a citation to highlight the original code. MiniLM retrieves passages and Qwen2.5-Coder generates a single-turn answer locally. Check the source before relying on it. The model can make mistakes or decline a question even when relevant code exists.
+Open a ready snapshot, ask about a function, expand the evidence and select a citation to highlight the original code. MiniLM retrieves passages and Qwen2.5-Coder generates a structured answer locally. Select **Ask about this passage** for a focused follow-up. This browser keeps up to eight turns and cited excerpts per snapshot in local storage. Use **Clear history** to remove them. Check the source before relying on it. The model can make mistakes or decline a question even when relevant code exists.
 
 The locked generation runtime targets Windows x64 with Python 3.13. Setup downloads about 1.12 GB of model weights into .local/rag. Other platforms need a compatible llama-cpp-python runtime. The automated suite uses controlled generation. Run the live example in the lesson to test the actual weights.
 
@@ -110,4 +112,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 112 passing tests, clean lint and type checks, and a successful build.
+Expected results are 123 passing tests, clean lint and type checks, and a successful build.

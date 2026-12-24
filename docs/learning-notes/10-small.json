@@ -1,0 +1,328 @@
+{
+  "revision": "93bcea9b0408b1622935cd092c62162561c862b9",
+  "model": "all-MiniLM-L6-v2/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/quint8-mean-v1",
+  "generator": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+  "passages": 116,
+  "summary": {
+    "semantic": {
+      "hit@1": 0.5833333333333334,
+      "hit@5": 0.9166666666666666,
+      "mrr@5": 0.7041666666666666,
+      "candidate_hit@3": 0.9166666666666666,
+      "negative_gate_rejections": 3
+    },
+    "hybrid": {
+      "hit@1": 0.75,
+      "hit@5": 1.0,
+      "mrr@5": 0.85,
+      "candidate_hit@3": 0.9166666666666666,
+      "negative_gate_rejections": 3
+    }
+  },
+  "cases": [
+    {
+      "split": "original",
+      "question": "How does is_main_guard recognize the Python entry point?",
+      "path": "backend/app/analyzers/structure.py",
+      "line": 38,
+      "semantic": 2,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1,
+      "status": "answered",
+      "reason": null,
+      "attempts": 1,
+      "answer": "is_main_guard recognizes the Python entry point by checking if the test object is an instance of ast.Compare and if the number of elements in the comparison is exactly 1 and the first element is an Eq. [1] [2] [3]",
+      "cited": [
+        [
+          "backend/app/analyzers/structure.py",
+          38,
+          56
+        ],
+        [
+          "backend/app/analyzers/structure.py",
+          131,
+          151
+        ],
+        [
+          "backend/app/analyzers/python_source.py",
+          1,
+          5
+        ]
+      ],
+      "anchor_cited": true,
+      "seconds": 18.39
+    },
+    {
+      "split": "original",
+      "question": "How does skip_reason exclude repository entries?",
+      "path": "backend/app/services/ingestion.py",
+      "line": 50,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1
+    },
+    {
+      "split": "original",
+      "question": "What does graph_inputs read from PostgreSQL?",
+      "path": "backend/app/database/snapshots.py",
+      "line": 171,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1
+    },
+    {
+      "split": "original",
+      "question": "What does module_index do?",
+      "path": "backend/app/analyzers/dependencies.py",
+      "line": 15,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1
+    },
+    {
+      "split": "original",
+      "question": "Where does analyze_snapshot aggregate metrics?",
+      "path": "backend/app/services/analysis.py",
+      "line": 32,
+      "semantic": 4,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1
+    },
+    {
+      "split": "original",
+      "question": "How does build_graph construct dependencies?",
+      "path": "backend/app/analyzers/dependencies.py",
+      "line": 79,
+      "semantic": 5,
+      "semantic_gate": true,
+      "semantic_context": 2,
+      "hybrid": 2,
+      "hybrid_gate": true,
+      "hybrid_context": 2
+    },
+    {
+      "split": "original",
+      "question": "Where is the PageRank damping factor defined?",
+      "path": "backend/app/analyzers/dependencies.py",
+      "line": 63,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1,
+      "status": "answered",
+      "reason": null,
+      "attempts": 2,
+      "answer": "PageRank damping factor defined in the `ranks` function of the `analyzers/dependencies.py` file. [1]",
+      "cited": [
+        [
+          "backend/app/analyzers/dependencies.py",
+          58,
+          76
+        ]
+      ],
+      "anchor_cited": true,
+      "seconds": 12.71
+    },
+    {
+      "split": "original",
+      "question": "How are model files checked against their SHA256 digests?",
+      "path": "backend/app/ai/embeddings.py",
+      "line": 24,
+      "semantic": 2,
+      "semantic_gate": true,
+      "semantic_context": 2,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1
+    },
+    {
+      "split": "original",
+      "question": "Where are token vectors normalized into unit length embeddings?",
+      "path": "backend/app/ai/embeddings.py",
+      "line": 54,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1
+    },
+    {
+      "split": "original",
+      "question": "How are numbered citations checked for invalid IDs?",
+      "path": "backend/app/ai/rag.py",
+      "line": 94,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1,
+      "status": "answered",
+      "reason": null,
+      "attempts": 1,
+      "answer": "Invalid IDs are checked by ensuring that the list of IDs is unique and that the text contains only valid numbers. If any of these conditions are not met, the function returns an error message indicating that the number of IDs is insufficient or that the text contains invalid numbers. If all conditions are met, the function returns an answer message indicating that the text is answered with the text itself. [1]",
+      "cited": [
+        [
+          "backend/app/ai/rag.py",
+          94,
+          107
+        ]
+      ],
+      "anchor_cited": true,
+      "seconds": 16.55
+    },
+    {
+      "split": "original",
+      "question": "Where is the prompt token budget enforced?",
+      "path": "backend/app/ai/rag.py",
+      "line": 80,
+      "semantic": null,
+      "semantic_gate": false,
+      "semantic_context": null,
+      "hybrid": 5,
+      "hybrid_gate": false,
+      "hybrid_context": null
+    },
+    {
+      "split": "original",
+      "question": "Where are long passages divided with overlapping tokens?",
+      "path": "backend/app/ai/chunking.py",
+      "line": 93,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 2,
+      "hybrid": 2,
+      "hybrid_gate": true,
+      "hybrid_context": 2
+    },
+    {
+      "split": "original",
+      "question": "How do I make strawberry sorbet?",
+      "path": null,
+      "line": null,
+      "semantic": null,
+      "semantic_gate": false,
+      "semantic_context": null,
+      "hybrid": null,
+      "hybrid_gate": false,
+      "hybrid_context": null,
+      "status": "insufficient",
+      "reason": "no_candidates",
+      "attempts": 0,
+      "answer": "I couldn't find enough evidence in this snapshot. Try a function name or a more specific question.",
+      "cited": [],
+      "anchor_cited": null,
+      "seconds": 0.0
+    },
+    {
+      "split": "original",
+      "question": "What are the lunar landing coordinates of Apollo 11?",
+      "path": null,
+      "line": null,
+      "semantic": null,
+      "semantic_gate": false,
+      "semantic_context": null,
+      "hybrid": null,
+      "hybrid_gate": false,
+      "hybrid_context": null,
+      "status": "insufficient",
+      "reason": "no_candidates",
+      "attempts": 0,
+      "answer": "I couldn't find enough evidence in this snapshot. Try a function name or a more specific question.",
+      "cited": [],
+      "anchor_cited": null,
+      "seconds": 0.0
+    },
+    {
+      "split": "original",
+      "question": "How does the repository process Stripe refunds?",
+      "path": null,
+      "line": null,
+      "semantic": null,
+      "semantic_gate": false,
+      "semantic_context": null,
+      "hybrid": null,
+      "hybrid_gate": false,
+      "hybrid_context": null,
+      "status": "insufficient",
+      "reason": "no_candidates",
+      "attempts": 0,
+      "answer": "I couldn't find enough evidence in this snapshot. Try a function name or a more specific question.",
+      "cited": [],
+      "anchor_cited": null,
+      "seconds": 0.0
+    },
+    {
+      "split": "extra",
+      "question": "What does module_path do with __init__.py?",
+      "path": "backend/app/analyzers/dependencies.py",
+      "line": 10,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1,
+      "status": "answered",
+      "reason": null,
+      "attempts": 1,
+      "answer": "module_path does not modify __init__.py [1] [2] [3]",
+      "cited": [
+        [
+          "backend/app/analyzers/dependencies.py",
+          10,
+          12
+        ],
+        [
+          "backend/app/analyzers/structure.py",
+          13,
+          14
+        ],
+        [
+          "backend/app/analyzers/structure.py",
+          60,
+          63
+        ]
+      ],
+      "anchor_cited": true,
+      "seconds": 5.26
+    },
+    {
+      "split": "extra",
+      "question": "Which encoding method handles literal special tokens in tokens()?",
+      "path": "backend/app/ai/chunking.py",
+      "line": 28,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1,
+      "status": "insufficient",
+      "reason": "format",
+      "attempts": 2,
+      "answer": "I couldn't find enough evidence in this snapshot. Try a function name or a more specific question.",
+      "cited": [],
+      "anchor_cited": false,
+      "seconds": 7.83
+    }
+  ]
+}
