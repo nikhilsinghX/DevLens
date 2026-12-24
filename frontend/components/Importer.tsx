@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 
 import DependencyGraph from "./DependencyGraph";
 import { History } from "./History";
+import { ChunkExplorer } from './ChunkExplorer';
 import { Metrics, Structure, type OpenFile, type Summary } from "./Structure";
 type Run = {
   summary?:Summary;
@@ -33,7 +34,7 @@ export default function Importer() {
   const [run, setRun] = useState<Run>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [file, setFile] = useState<OpenFile & {span?:{start:number; end:number}}>();
+  const [file, setFile] = useState<OpenFile & {id:number;span?:{start:number; end:number}}>();
 
   const [version,setVersion] = useState(0);
 
@@ -81,7 +82,7 @@ export default function Importer() {
     setError("");
     try {
       const data = await request("analysis/" + run.analysis_id + "/files/" + id + "?structure=true");
-      setFile({path,source:data.source,report:data.report,span});
+      setFile({id,path,source:data.source,report:data.report,span});
     } catch {
       setError("Could not load this file. Import the repository again.");
     } finally {
@@ -118,7 +119,7 @@ export default function Importer() {
             aria-pressed={file?.path===x.path}>{x.path}<small className="block text-slate-400">{x.lines} lines · {x.bytes} bytes{x.analysis==="error" && " · Analysis error"}</small></button>)}
         </div>
         <div className="p-4 min-w-0">
-          {file ? <Structure key={file.path} file={file} initial={file.span} /> : "Choose a file to read its source."}
+          {file ? <><ChunkExplorer key={run.analysis_id+":"+file.id} run={run.analysis_id} index={file.id} highlight={span=>setFile({...file,span})}/><Structure key={file.path} file={file} initial={file.span} /></> : "Choose a file to read its source."}
         </div>
       </div>
       <details><summary>Skipped entries ({run.skipped.length})</summary>
