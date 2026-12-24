@@ -1,6 +1,12 @@
-# DevLens • Milestone 10
+# DevLens • Milestone 11
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+![DevLens repository dashboard](docs/dashboard-desktop.png)
+
+[Lesson 11 — dashboard design, navigation, local models and testing](docs/learning-notes/11-workspace.md) · [Mobile preview](docs/dashboard-mobile.png)
+
+Select Import to analyze a repository or History to reopen a snapshot. Ctrl+K opens Search. Settings changes the assistant model and source text size. Evaluation displays saved benchmark runs. With the app running and a ready Python snapshot containing local imports, run npm.cmd run smoke from frontend to check all ten views in Edge.
 
 [Lesson 10 — structured decoding, citation checks, conversation memory and model comparison](docs/learning-notes/10-generation-reliability.md) · [1.5B run](docs/learning-notes/10-large.json) · [0.5B run](docs/learning-notes/10-small.json)
 
@@ -52,7 +58,7 @@ The decision score starts at one per callable and counts explicit branches and s
 
 ## Import a repository
 
-Open the web app, enter a public https://github.com/owner/repo URL and select **Import repository**. Choose a file to inspect its contents. Open skipped entries to see what was excluded. The importer needs network access. Optional GITHUB_TOKEN is read from the API environment only.
+Open Import, enter a public https://github.com/owner/repo URL and select **Start analysis**. Choose a file in Code explorer to inspect its contents. Open Overview to see skipped paths. The importer needs network access. Optional GITHUB_TOKEN is read from the API environment only.
 
 Local single-worker prototype. Stores completed imports and failure records in PostgreSQL. One active job at a time. Supports Python, Markdown, text and TOML up to 250 KB each, 200 files and 5 MB total. No remote code is executed. Secret filtering is best effort. Keep the service on localhost.
 
@@ -112,4 +118,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 123 passing tests, clean lint and type checks, and a successful build.
+Expected results are 124 passing tests, clean lint and type checks, and a successful build.
