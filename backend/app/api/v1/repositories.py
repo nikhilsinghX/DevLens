@@ -4,6 +4,7 @@ from uuid import uuid4
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.analyzers.dependencies import build_graph
 from app.database import snapshots
 from app.services.ingestion import Submission, execute
 
@@ -104,3 +105,15 @@ async def source(key: str, index: int, structure: bool = False):
     if result is None:
         raise HTTPException(404, "Unknown file.")
     return result
+
+
+@router.get("/analysis/{key}/graph")
+def graph(key: str):
+    if key in runs:
+        raise HTTPException(409, "Snapshot unavailable.")
+    state, files, imports = read_db(snapshots.graph_inputs, key)
+    if state is None:
+        raise HTTPException(404, "Unknown analysis.")
+    if state != "ready":
+        raise HTTPException(409, "Snapshot unavailable.")
+    return build_graph(files, imports)

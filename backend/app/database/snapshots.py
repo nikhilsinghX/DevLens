@@ -156,3 +156,22 @@ def source(key, index, structure):
                     report[field] = list(db.scalars(query))
             result["report"] = report
         return result
+
+
+def graph_inputs(key):
+    """Only metadata and import declarations. Never load the source column."""
+    with Session(engine()) as db:
+        state = db.scalar(select(Run.status).where(Run.id == key))
+        if state != "ready":
+            return state, [], []
+        files = db.execute(
+            select(File.position, File.path, File.details)
+            .where(File.run_id == key)
+            .order_by(File.position)
+        ).all()
+        imports = db.execute(
+            select(ImportRecord.position, ImportRecord.details)
+            .where(ImportRecord.run_id == key)
+            .order_by(ImportRecord.position, ImportRecord.ordinal)
+        ).all()
+        return state, files, imports
