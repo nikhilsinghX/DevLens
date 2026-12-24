@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.chunking import VERSION
 from app.ai.embeddings import MODEL, embed
+from app.ai.hybrid import hybrid
 from app.database import snapshots
 from app.models.snapshot import Chunk, Embedding, File, Run
 
@@ -21,7 +22,7 @@ def scope(table, key):
     )
 
 
-def search(key, query, limit):
+def search(key, query, limit, mode="semantic"):
     with worker, Session(snapshots.engine()) as db:
         state = db.scalar(select(Run.status).where(Run.id == key))
         if state != "ready":
@@ -95,7 +96,7 @@ def search(key, query, limit):
                 for score, r in zip(matrix @ target, group, strict=True)
             )
         for score, pair in sorted(scores, key=lambda entry: (-entry[0], entry[1]))[
-            :limit
+            : limit if mode == "semantic" else None
         ]:
             path, content = passage(pair)
             d = chunks[pair]
@@ -111,4 +112,6 @@ def search(key, query, limit):
                     "score": score,
                 }
             )
+        if mode == "hybrid":
+            result["items"] = hybrid(query, result["items"])[:limit]
         return state, result

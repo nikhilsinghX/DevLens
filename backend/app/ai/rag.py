@@ -112,10 +112,10 @@ def rank(query, hits):
     words = set(re.findall(r"\w+", query.casefold()))
 
     def priority(hit):
-        score = hit["score"]
+        score = hit.get("ranking", hit["score"])
         if hit["path"].endswith(".py"):
             symbol = (hit.get("qualified") or "").split(".")[-1].casefold()
-            if symbol and symbol in words:
+            if symbol and symbol in words and "ranking" not in hit:
                 score += 0.25
             if not words.intersection(
                 {"test", "tests", "testing", "documentation", "docs"}
@@ -123,31 +123,53 @@ def rank(query, hits):
                 score += 0.10
         return score
 
-    return sorted((h for h in hits if h["score"] >= 0.32), key=priority, reverse=True)
+    return sorted(
+        (
+            h
+            for h in hits
+            if h["score"] >= 0.32
+            or (h.get("symbol_match") and ("_" in h["qualified"] or "(" in query))
+        ),
+        key=priority,
+        reverse=True,
+    )
 
 
 def answer(query, hits):
     candidates = rank(query, hits)
     if not candidates:
-        return validate("", [])
+        return dict(validate("", []), reason="no_candidates")
     with LOCK:
         llm = model()
         items = pack(llm, query, candidates)
         if not items:
-            return validate("", [])
-        tokens = llm.tokenize(
-            prompt(query, items).encode(), add_bos=False, special=True
-        )
-        result = llm.create_completion(
-            tokens,
-            temperature=0,
-            max_tokens=OUTPUT,
-            stop=["<|im_end|>", "<|im_start|>"],
-        )
-        choice = result["choices"][0]
-        return validate(
-            choice["text"] if choice["finish_reason"] == "stop" else "", items
-        )
+            return dict(validate("", []), reason="context_limit")
+        for attempt in range(2):
+            tokens = llm.tokenize(
+                prompt(query, items).encode(), add_bos=False, special=True
+            )
+            result = llm.create_completion(
+                tokens,
+                temperature=0,
+                max_tokens=OUTPUT,
+                stop=["<|im_end|>", "<|im_start|>"],
+            )
+            choice = result["choices"][0]
+            text = choice["text"]
+            complete = choice["finish_reason"] == "stop"
+            response = validate(text if complete else "", items)
+            if response["status"] == "answered":
+                return dict(response, attempts=attempt + 1)
+            if "UNKNOWN" in text.upper():
+                return dict(response, reason="model_abstained", attempts=attempt + 1)
+            if attempt or len(items) == 1:
+                return dict(
+                    response,
+                    reason="citation_check" if complete else "output_limit",
+                    attempts=attempt + 1,
+                )
+            # Retry malformed output once with less context. Keep the citation checks.
+            items = items[:1]
 
 
 if __name__ == "__main__":

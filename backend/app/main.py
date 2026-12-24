@@ -7,7 +7,7 @@ from app.analyzers.python_source import describe
 from app.api.v1.repositories import router
 from app.services.analysis import parse_file
 
-app = FastAPI(title="DevLens", version="0.8.0")
+app = FastAPI(title="DevLens", version="0.9.0")
 app.include_router(router)
 SAMPLE = Path(__file__).parent / "samples" / "features.py"
 

@@ -140,6 +140,7 @@ def file_chunks(
 
 
 class SearchRequest(BaseModel):
+    mode: Literal["semantic", "hybrid"] = "semantic"
     model_config = ConfigDict(str_strip_whitespace=True)
     query: str = Field(min_length=1, max_length=500)
     limit: int = Field(default=5, ge=1, le=20)
@@ -150,7 +151,7 @@ def vector_search(key: str, body: SearchRequest):
     if key in runs:
         raise HTTPException(409, "Snapshot unavailable.")
     try:
-        state, result = search(key, body.query, body.limit)
+        state, result = search(key, body.query, body.limit, body.mode)
     except (SQLAlchemyError, ValueError, OSError) as exc:
         raise HTTPException(
             503, "Check the local embedding model and database migrations."
@@ -169,7 +170,7 @@ class Question(BaseModel):
 
 @router.post("/analysis/{key}/ask")
 def ask_repository(key: str, body: Question):
-    result = vector_search(key, SearchRequest(query=body.query, limit=8))
+    result = vector_search(key, SearchRequest(query=body.query, limit=8, mode="hybrid"))
     if result["remaining"]:
         return {
             "status": "indexing",
