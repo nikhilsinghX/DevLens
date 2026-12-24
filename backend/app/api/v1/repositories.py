@@ -6,6 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.ai import rag
 from app.analyzers.dependencies import build_graph
 from app.database import chunks, snapshots
 from app.database.search import search
@@ -159,3 +160,26 @@ def vector_search(key: str, body: SearchRequest):
     if state != "ready":
         raise HTTPException(409, "Snapshot unavailable.")
     return result
+
+
+class Question(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    query: str = Field(min_length=1, max_length=500)
+
+
+@router.post("/analysis/{key}/ask")
+def ask_repository(key: str, body: Question):
+    result = vector_search(key, SearchRequest(query=body.query, limit=8))
+    if result["remaining"]:
+        return {
+            "status": "indexing",
+            "remaining": result["remaining"],
+            "total": result["total"],
+        }
+    try:
+        return rag.answer(body.query, result["items"])
+    except (ValueError, RuntimeError, OSError, ImportError) as exc:
+        raise HTTPException(
+            503,
+            "Local generation unavailable. Check the runtime and run python -m app.ai.rag in backend.",
+        ) from exc
