@@ -3,10 +3,12 @@ from typing import Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.analyzers.dependencies import build_graph
 from app.database import chunks, snapshots
+from app.database.search import search
 from app.services.ingestion import Submission, execute
 
 router = APIRouter(prefix="/api/v1")
@@ -133,4 +135,27 @@ def file_chunks(
         raise HTTPException(404, "Unknown file.")
     if not result["complete"]:
         raise HTTPException(409, "Chunk backfill required.")
+    return result
+
+
+class SearchRequest(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    query: str = Field(min_length=1, max_length=500)
+    limit: int = Field(default=5, ge=1, le=20)
+
+
+@router.post("/analysis/{key}/search")
+def vector_search(key: str, body: SearchRequest):
+    if key in runs:
+        raise HTTPException(409, "Snapshot unavailable.")
+    try:
+        state, result = search(key, body.query, body.limit)
+    except (SQLAlchemyError, ValueError, OSError) as exc:
+        raise HTTPException(
+            503, "Check the local embedding model and database migrations."
+        ) from exc
+    if state is None:
+        raise HTTPException(404, "Unknown analysis.")
+    if state != "ready":
+        raise HTTPException(409, "Snapshot unavailable.")
     return result

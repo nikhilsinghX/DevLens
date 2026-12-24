@@ -1,6 +1,15 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, ForeignKeyConstraint, Text, func
+from sqlalchemy import (
+    ARRAY,
+    JSON,
+    REAL,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Text,
+    func,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -74,3 +83,24 @@ class Chunk(Record, Base):
     __table_args__ = (file_key(),)
     strategy: Mapped[str] = mapped_column(primary_key=True)
     version: Mapped[str] = mapped_column(primary_key=True)
+
+
+class Embedding(Base):
+    __tablename__ = "chunk_embeddings"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["strategy", "version", "run_id", "position", "ordinal"],
+            [
+                "code_chunks." + field
+                for field in ("strategy", "version", "run_id", "position", "ordinal")
+            ],
+            ondelete="CASCADE",
+        ),
+    )
+    run_id: Mapped[str] = mapped_column(primary_key=True)
+    strategy: Mapped[str] = mapped_column(primary_key=True)
+    version: Mapped[str] = mapped_column(primary_key=True)
+    model: Mapped[str] = mapped_column(primary_key=True)
+    position: Mapped[int] = mapped_column(primary_key=True)
+    ordinal: Mapped[int] = mapped_column(primary_key=True)
+    vector: Mapped[list[float]] = mapped_column(ARRAY(REAL))
