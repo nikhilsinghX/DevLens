@@ -1,6 +1,12 @@
-# DevLens • Milestone 06
+# DevLens • Milestone 07
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+## Search a snapshot
+
+Open a ready snapshot, describe the code in **Semantic search**, then click a ranked passage to inspect its source. First search builds resumable batches of local MiniLM embeddings. Setup downloads about 23 MB of verified model files. Queries run on CPU using exact cosine similarity over PostgreSQL arrays. No API key or pgvector server extension is required.
+
+[Lesson 07 — local inference, vector storage, ranking, API and evaluation](docs/learning-notes/07-embeddings-vector-search.md)
 
 ## Compare code chunks
 
@@ -66,6 +72,7 @@ Install PostgreSQL 18 binaries, Python 3.13, uv, Git and Node 24 with npm. Set P
 ```powershell
 Set-Location backend
 uv sync --locked
+.\.venv\Scripts\python.exe -m app.ai.embeddings
 .\.venv\Scripts\python.exe -m app.ai.chunking
 .\.venv\Scripts\python.exe local_db.py setup
 .\.venv\Scripts\python.exe -m alembic upgrade head
@@ -88,4 +95,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 81 passing tests, clean lint and type checks, and a successful build. FastAPI's test client currently warns about its HTTPX adapter. This is a future compatibility issue to handle when updating the test dependencies.
+Expected results are 90 passing tests, clean lint and type checks, and a successful build.
