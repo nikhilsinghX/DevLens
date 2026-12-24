@@ -1,0 +1,241 @@
+{
+  "revision": "93bcea9b0408b1622935cd092c62162561c862b9",
+  "model": "all-MiniLM-L6-v2/1110a243fdf4706b3f48f1d95db1a4f5529b4d41/quint8-mean-v1",
+  "passages": 116,
+  "summary": {
+    "semantic": {
+      "hit@1": 0.5833333333333334,
+      "hit@5": 0.9166666666666666,
+      "mrr@5": 0.7041666666666666,
+      "candidate_hit@3": 0.9166666666666666,
+      "negative_gate_rejections": 3
+    },
+    "hybrid": {
+      "hit@1": 0.75,
+      "hit@5": 1.0,
+      "mrr@5": 0.85,
+      "candidate_hit@3": 0.9166666666666666,
+      "negative_gate_rejections": 3
+    }
+  },
+  "cases": [
+    {
+      "question": "How does is_main_guard recognize the Python entry point?",
+      "path": "backend/app/analyzers/structure.py",
+      "line": 38,
+      "semantic": 2,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1,
+      "status": "answered",
+      "reason": null,
+      "attempts": 1,
+      "answer": "The `is_main_guard` function in the `structure.py` file of the `backend/app/analyzers` directory checks if a given AST node represents the main guard of a Python program. It does this by examining the structure of the AST to ensure that the node is an `ast.If` node with a single `ast.Compare` node that compares the left and right operands to `__name__` and `__main__`, respectively. The function returns `True` if the node matches this pattern, indicating that it is the main guard. The supporting evidence IDs are [1] and [2].",
+      "cited": [
+        [
+          "backend/app/analyzers/structure.py",
+          38,
+          56
+        ],
+        [
+          "backend/app/analyzers/structure.py",
+          131,
+          151
+        ]
+      ],
+      "anchor_cited": true,
+      "seconds": 14.43
+    },
+    {
+      "question": "How does skip_reason exclude repository entries?",
+      "path": "backend/app/services/ingestion.py",
+      "line": 50,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1
+    },
+    {
+      "question": "What does graph_inputs read from PostgreSQL?",
+      "path": "backend/app/database/snapshots.py",
+      "line": 171,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1
+    },
+    {
+      "question": "What does module_index do?",
+      "path": "backend/app/analyzers/dependencies.py",
+      "line": 15,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1
+    },
+    {
+      "question": "Where does analyze_snapshot aggregate metrics?",
+      "path": "backend/app/services/analysis.py",
+      "line": 32,
+      "semantic": 4,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1
+    },
+    {
+      "question": "How does build_graph construct dependencies?",
+      "path": "backend/app/analyzers/dependencies.py",
+      "line": 79,
+      "semantic": 5,
+      "semantic_gate": true,
+      "semantic_context": 2,
+      "hybrid": 2,
+      "hybrid_gate": true,
+      "hybrid_context": 2
+    },
+    {
+      "question": "Where is the PageRank damping factor defined?",
+      "path": "backend/app/analyzers/dependencies.py",
+      "line": 63,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1,
+      "status": "insufficient",
+      "reason": "citation_check",
+      "attempts": 2,
+      "answer": "I couldn't find enough evidence in this snapshot. Try a function name or a more specific question.",
+      "cited": [],
+      "anchor_cited": false,
+      "seconds": 11.1
+    },
+    {
+      "question": "How are model files checked against their SHA256 digests?",
+      "path": "backend/app/ai/embeddings.py",
+      "line": 24,
+      "semantic": 2,
+      "semantic_gate": true,
+      "semantic_context": 2,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1
+    },
+    {
+      "question": "Where are token vectors normalized into unit length embeddings?",
+      "path": "backend/app/ai/embeddings.py",
+      "line": 54,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1
+    },
+    {
+      "question": "How are numbered citations checked for invalid IDs?",
+      "path": "backend/app/ai/rag.py",
+      "line": 94,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 1,
+      "hybrid": 1,
+      "hybrid_gate": true,
+      "hybrid_context": 1,
+      "status": "insufficient",
+      "reason": "model_abstained",
+      "attempts": 1,
+      "answer": "I couldn't find enough evidence in this snapshot. Try a function name or a more specific question.",
+      "cited": [],
+      "anchor_cited": false,
+      "seconds": 9.12
+    },
+    {
+      "question": "Where is the prompt token budget enforced?",
+      "path": "backend/app/ai/rag.py",
+      "line": 80,
+      "semantic": null,
+      "semantic_gate": false,
+      "semantic_context": null,
+      "hybrid": 5,
+      "hybrid_gate": false,
+      "hybrid_context": null
+    },
+    {
+      "question": "Where are long passages divided with overlapping tokens?",
+      "path": "backend/app/ai/chunking.py",
+      "line": 93,
+      "semantic": 1,
+      "semantic_gate": true,
+      "semantic_context": 2,
+      "hybrid": 2,
+      "hybrid_gate": true,
+      "hybrid_context": 2
+    },
+    {
+      "question": "How do I make strawberry sorbet?",
+      "path": null,
+      "line": null,
+      "semantic": null,
+      "semantic_gate": false,
+      "semantic_context": null,
+      "hybrid": null,
+      "hybrid_gate": false,
+      "hybrid_context": null,
+      "status": "insufficient",
+      "reason": "no_candidates",
+      "attempts": 0,
+      "answer": "I couldn't find enough evidence in this snapshot. Try a function name or a more specific question.",
+      "cited": [],
+      "anchor_cited": null,
+      "seconds": 0.0
+    },
+    {
+      "question": "What are the lunar landing coordinates of Apollo 11?",
+      "path": null,
+      "line": null,
+      "semantic": null,
+      "semantic_gate": false,
+      "semantic_context": null,
+      "hybrid": null,
+      "hybrid_gate": false,
+      "hybrid_context": null,
+      "status": "insufficient",
+      "reason": "no_candidates",
+      "attempts": 0,
+      "answer": "I couldn't find enough evidence in this snapshot. Try a function name or a more specific question.",
+      "cited": [],
+      "anchor_cited": null,
+      "seconds": 0.0
+    },
+    {
+      "question": "How does the repository process Stripe refunds?",
+      "path": null,
+      "line": null,
+      "semantic": null,
+      "semantic_gate": false,
+      "semantic_context": null,
+      "hybrid": null,
+      "hybrid_gate": false,
+      "hybrid_context": null,
+      "status": "insufficient",
+      "reason": "no_candidates",
+      "attempts": 0,
+      "answer": "I couldn't find enough evidence in this snapshot. Try a function name or a more specific question.",
+      "cited": [],
+      "anchor_cited": null,
+      "seconds": 0.0
+    }
+  ]
+}

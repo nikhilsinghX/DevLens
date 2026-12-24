@@ -1,6 +1,12 @@
-# DevLens • Milestone 08
+# DevLens • Milestone 09
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+## Compare retrieval and evaluate answers
+
+Try the same function name in Hybrid and Semantic only. Hybrid combines MiniLM, BM25 and exact symbol matches. Ask this repository uses hybrid retrieval. On twelve labeled backend questions, the first result hit the expected source in nine hybrid searches and seven semantic searches. Only one of three live answerable prompts produced a citation covering its target. Inspect the evidence.
+
+[Lesson 09 — reproduce the evaluation](docs/learning-notes/09-rag-evaluation.md) · [Per-question results](docs/learning-notes/09-evaluation.json)
 
 ## Ask this repository
 
@@ -104,4 +110,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 103 passing tests, clean lint and type checks, and a successful build.
+Expected results are 112 passing tests, clean lint and type checks, and a successful build.
