@@ -1,6 +1,14 @@
-# DevLens • Milestone 04
+# DevLens • Milestone 05
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+## Explore the dependency graph
+
+Open a snapshot and select a Python file on the graph or in the ranked module list. Arrows point from importer to dependency. Use **Direct neighbors** to see local relationships, click an import to highlight its source, or switch between breadth-first, depth-first and potential impact views. Amber identifies circular groups. Graphs use saved static imports, so runtime behavior may differ.
+
+![DevLens graph with main.py selected](docs/dependency-graph.png)
+
+[Lesson 05 — import resolution, NetworkX, PageRank, cycle groups, interactive navigation and exercises](docs/learning-notes/05-dependency-graph.md)
 
 ## Reopen a saved analysis
 
@@ -72,4 +80,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 55 passing tests, clean lint and type checks, and a successful build. FastAPI's test client currently warns about its HTTPX adapter. This is a future compatibility issue to handle when updating the test dependencies.
+Expected results are 66 passing tests, clean lint and type checks, and a successful build. FastAPI's test client currently warns about its HTTPX adapter. This is a future compatibility issue to handle when updating the test dependencies.
