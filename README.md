@@ -1,5 +1,7 @@
 # DevLens • Milestone 13
 
+[Roadmap to v1.0](docs/ROADMAP.md)
+
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
 
 Open Code review to inspect prioritized Python findings, jump to source, request a local AI explanation and export TXT or JSON. [Lesson 13](docs/learning-notes/13-code-review.md) · [Desktop](docs/review-desktop.png) · [Mobile](docs/review-mobile.png)
