@@ -1,0 +1,90 @@
+// Exercise a running DevLens workspace with an existing Python snapshot.
+const { chromium } = require("playwright-core");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+(async () => {
+  const browser = await chromium.launch({ channel: "msedge", headless: true });
+  try {
+    for (const width of [1440, 390]) {
+      const p = await browser.newPage({
+        viewport: { width, height: width > 600 ? 970 : 844 },
+      });
+      const errors = [];
+      p.on("pageerror", (error) => errors.push(error.message));
+      p.setDefaultTimeout(15000);
+      await p.goto("http://127.0.0.1:3000");
+      const button = (name) => p.getByRole("button", { name, exact: true });
+      const goto = async (label) => {
+        if (width < 981) await button("Open navigation").click();
+        await p
+          .getByRole("navigation")
+          .getByRole("button", { name: label, exact: true })
+          .click();
+        await p
+          .locator("nav [aria-current]")
+          .filter({ hasText: label })
+          .waitFor({ state: "attached" });
+      };
+      const check = async (label) => {
+        await p.waitForTimeout(150);
+        const overflow = await p.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        assert.ok(overflow <= 1, label + " overflow " + overflow);
+        console.log(width, label);
+      };
+      await p.locator(".mapNode:visible").first().waitFor();
+      await check("Dashboard");
+      if (process.env.DEVLENS_CAPTURE)
+        await p.screenshot({
+          path: path.join(
+            process.env.DEVLENS_CAPTURE,
+            "dashboard-" + width + ".png",
+          ),
+          fullPage: true,
+        });
+      await p.locator(".fileRow").first().click();
+      await p.getByLabel("Chunk explorer").waitFor();
+      await p.getByLabel("Filter files").fill(".py");
+      await check("Code explorer");
+      await goto("Overview");
+      await p.getByLabel("Python analysis").waitFor();
+      await check("Overview");
+      await goto("Dependencies");
+      await p.getByLabel("Graph view").waitFor();
+      await check("Dependencies");
+      await goto("AI assistant");
+      await p.getByLabel("Repository question").waitFor();
+      await check("AI assistant");
+      await goto("Evaluation");
+      await p.getByLabel("Generation report").selectOption("0.5B");
+      await p.getByText(/4 of 5 answerable/).waitFor();
+      await check("Evaluation");
+      await goto("Settings");
+      await p.getByLabel("Source text size").selectOption("15");
+      await p.reload();
+      await p.waitForFunction(
+        () =>
+          document.querySelector(".sample") &&
+          getComputedStyle(document.querySelector(".sample")).fontSize ===
+            "15px",
+      );
+      await check("Settings");
+      await goto("Import");
+      await p.getByLabel("GitHub repository URL").waitFor();
+      await check("Import");
+      await goto("History");
+      await p.getByText("Open snapshot →").first().waitFor();
+      await check("History");
+      await p.getByText("Open snapshot →").first().click();
+      await p.locator(".stats").waitFor();
+      await goto("Search");
+      await p.getByLabel("Search code").fill("parse Python");
+      await check("Search");
+      assert.deepEqual(errors, []);
+      await p.close();
+    }
+  } finally {
+    await browser.close();
+  }
+})();
