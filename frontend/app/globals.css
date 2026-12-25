@@ -1082,3 +1082,131 @@ input::placeholder {
     padding: 12px;
   }
 }
+.overviewTabs {
+  margin-bottom: 18px;
+}
+.healthGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  color: var(--soft);
+  font-size: 14px;
+}
+.healthGrid p {
+  margin: 9px 0;
+  line-height: 1.55;
+}
+.healthGrid b,
+.healthGrid h2 {
+  color: #f2f5ff;
+}
+.healthHead,
+.healthMeasure > div,
+.bandKeys,
+.debtList > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.healthHead label,
+.healthGrid select,
+.healthGrid input {
+  max-width: 100%;
+}
+.healthGrid select {
+  display: block;
+  margin-top: 5px;
+}
+.healthColumns {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  gap: 28px;
+  align-items: center;
+  margin: 22px 0;
+}
+.scoreBlock {
+  padding: 22px;
+  background: #211e39;
+  border-radius: 14px;
+  border: 1px solid #453d70;
+}
+.scoreBlock strong {
+  font-size: 42px;
+  letter-spacing: -1px;
+  color: #ebe8ff;
+}
+.healthDelta {
+  color: #cabaff;
+}
+.healthMeasure + .healthMeasure {
+  margin-top: 15px;
+}
+.healthMeasure > div:last-child {
+  font-size: 12px;
+}
+.meter14 {
+  background: #272c41;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 6px;
+  margin: 6px 0;
+}
+.meter14 i {
+  background: #a492ff;
+  display: block;
+  height: 100%;
+}
+.bands {
+  display: flex;
+  height: 14px;
+  margin: 18px 0 12px;
+}
+.bands i:first-child,
+.bandKeys span:first-child:before {
+  background: #54d7bc;
+}
+.bands i:last-child,
+.bandKeys span:last-child:before {
+  background: #ffae73;
+}
+.bandKeys span:before {
+  display: inline-block;
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 7px;
+  background: #a492ff;
+}
+.debtList {
+  max-height: 350px;
+  overflow: auto;
+}
+.debtList > div {
+  border-bottom: 1px solid var(--rule);
+  padding: 13px 4px;
+}
+.debtList p {
+  margin: 2px 0;
+  font-size: 12px;
+}
+.debtList > div > div {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .healthColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .healthGrid .pad {
+    padding: 14px;
+  }
+  .overviewTabs {
+    gap: 12px;
+    font-size: 13px;
+  }
+}

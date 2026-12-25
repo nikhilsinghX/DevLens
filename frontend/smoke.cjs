@@ -50,6 +50,36 @@ const path = require("node:path");
       await goto("Overview");
       await p.getByLabel("Python analysis").waitFor();
       await check("Overview");
+      await button("Health Analytics").click();
+      await p.getByLabel("Repository health").waitFor();
+      const baseline = p.getByLabel("Health baseline");
+      if (await baseline.inputValue())
+        await p.locator(".healthDelta").waitFor();
+      await check("Health Analytics");
+      if (process.env.DEVLENS_CAPTURE)
+        await p.screenshot({
+          path: path.join(
+            process.env.DEVLENS_CAPTURE,
+            "health-" + width + ".png",
+          ),
+          fullPage: true,
+        });
+      if (await baseline.inputValue()) {
+        await baseline.selectOption("");
+        assert.equal(await p.locator(".healthDelta").count(), 0);
+      }
+      const filter = p.getByLabel("Filter debt files");
+      await filter.fill("no-such-file-146720");
+      assert.equal(await p.locator(".debtList button").count(), 0);
+      await filter.fill("");
+      if (await p.locator(".debtList button").count()) {
+        await p.locator(".debtList button").first().click();
+        await p.getByLabel("Chunk explorer").waitFor();
+        await goto("Overview");
+        await button("Health Analytics").click();
+      }
+      await button("Open code review").click();
+      await p.locator(".reviewHint").waitFor();
       await goto("Compare");
       const banner = p.locator(".compareBanner");
       await banner.or(p.getByText("One more snapshot needed")).waitFor();

@@ -37,6 +37,7 @@ import {
   Plus,
   ArrowRight,
 } from "lucide-react";
+import { Overview } from "./Overview";
 import { Review } from "./Review";
 import { Comparison } from "./Comparison";
 import { Dashboard } from "./Dashboard";
@@ -375,7 +376,7 @@ export default function Importer({
         <div className="local">
           <HardDrive />
           <span>
-            Local workspace<small>DevLens v0.13</small>
+            Local workspace<small>DevLens v0.14</small>
           </span>
         </div>
       </aside>
@@ -567,7 +568,13 @@ export default function Importer({
                 />
               )}
               {view === "Overview" && (
-                <>
+                <Overview
+                  key={run.analysis_id}
+                  id={run.analysis_id}
+                  files={run.files}
+                  open={open}
+                  go={go}
+                >
                   <section className="panel pad">
                     <h2>Repository analysis</h2>
                     <p>
@@ -586,7 +593,7 @@ export default function Importer({
                       </ul>
                     </details>
                   </section>
-                </>
+                </Overview>
               )}
               {(view === "AI assistant" ||
                 visited.includes("AI assistant")) && (
