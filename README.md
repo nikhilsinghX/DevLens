@@ -1,8 +1,10 @@
-# DevLens • Milestone 13
+# DevLens • Milestone 14
 
 [Roadmap to v1.0](docs/ROADMAP.md)
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+Open Overview → Health Analytics to compare Python health indicators and prioritize files for review. [Lesson 14](docs/learning-notes/14-health.md) · [Desktop](docs/health-desktop.png) · [Mobile](docs/health-mobile.png)
 
 Open Code review to inspect prioritized Python findings, jump to source, request a local AI explanation and export TXT or JSON. [Lesson 13](docs/learning-notes/13-code-review.md) · [Desktop](docs/review-desktop.png) · [Mobile](docs/review-mobile.png)
 
@@ -124,4 +126,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 132 passing tests, clean lint and type checks, and a successful build.
+Expected results are 137 passing tests, clean lint and type checks, and a successful build.
