@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.analyzers.evolution import load
+from app.analyzers.health import summarize
 from app.database import snapshots
 from app.models.snapshot import File, Run, Symbol
 
@@ -14,7 +15,7 @@ DECISIONS = 10
 LENGTH = 60
 
 
-def review(key):
+def review(key, health=False):
     with Session(snapshots.engine()) as db:
         run = db.get(Run, key)
         if not run:
@@ -45,6 +46,7 @@ def review(key):
                 }
             )
 
+        stats = Counter()
         analyzed = 0
         for path, report in db.execute(
             select(File.path, File.report).where(File.run_id == key)
@@ -69,6 +71,19 @@ def review(key):
         ):
             path = paths[pos]
             score = s.get("complexity", 0)
+            if health:
+                stats["definitions"] += 1
+                stats["docs"] += int(bool(s.get("docstring")))
+                if s["kind"] != "class":
+                    stats["calls"] += 1
+                    if "complexity" in s:
+                        stats[
+                            "simple"
+                            if score < 5
+                            else "moderate"
+                            if score < DECISIONS
+                            else "complex"
+                        ] += 1
             if score >= DECISIONS:
                 add(
                     "Complexity",
@@ -82,6 +97,7 @@ def review(key):
                 )
             length = s["end"] - s["definition"] + 1
             if s["kind"] != "class" and length >= LENGTH:
+                stats["long"] += 1
                 add(
                     "Length",
                     "Medium",
@@ -129,7 +145,7 @@ def review(key):
                 f["rule"],
             )
         )
-        return {
+        report = {
             "repository": run.repository,
             "commit": run.revision,
             "analyzed": analyzed,
@@ -137,3 +153,12 @@ def review(key):
             "counts": Counter(f["priority"] for f in findings),
             "findings": findings,
         }
+        if health:
+            return summarize(
+                report,
+                stats,
+                sum(p.lower().endswith(".py") for p in paths.values()),
+                DECISIONS,
+                LENGTH,
+            )
+        return report

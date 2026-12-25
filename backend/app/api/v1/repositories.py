@@ -253,9 +253,18 @@ def comparison(key: str, base: str):
 
 @router.get("/analysis/{key}/review")
 def code_review(key: str):
+    return review_result(key, False)
+
+
+@router.get("/analysis/{key}/health")
+def repository_health(key: str):
+    return review_result(key, True)
+
+
+def review_result(key, health):
     if key in runs:
         raise HTTPException(409, "Wait for analysis to finish.")
-    result = read_db(review.review, key)
+    result = read_db(review.review, key, health)
     if result is None:
         raise HTTPException(404, "Unknown analysis.")
     if result == "pending":
