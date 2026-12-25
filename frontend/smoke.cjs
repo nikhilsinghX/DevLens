@@ -167,6 +167,26 @@ const path = require("node:path");
         await p.locator(".sourceLink").first().click();
         await p.getByLabel("Chunk explorer").waitFor();
       }
+      await goto("Live Preview");
+      await p.getByText("Setup diagnosis", { exact: true }).waitFor();
+      await check("Setup diagnosis");
+      if (process.env.DEVLENS_CAPTURE)
+        await p.screenshot({
+          path: path.join(
+            process.env.DEVLENS_CAPTURE,
+            "setup-" + width + ".png",
+          ),
+          fullPage: true,
+        });
+      if (await p.locator(".setup16 details").count()) {
+        await p.locator(".setup16 details summary").first().click();
+        await check("Declared packages");
+        await p.locator(".setup16 details summary").nth(1).click();
+        if (await p.locator(".setup16 .sourceLink:visible").count()) {
+          await p.locator(".setup16 .sourceLink:visible").first().click();
+          await p.getByLabel("Chunk explorer").waitFor();
+        }
+      }
       await goto("Architecture");
       await p.getByLabel("Graph view").waitFor();
       await check("Dependency Graph");

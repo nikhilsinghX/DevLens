@@ -9,6 +9,7 @@ import {
   type FormEvent,
 } from "react";
 
+import { Setup } from "./Setup";
 import { Architecture } from "./Architecture";
 import { History } from "./History";
 import { AskRepository } from "./AskRepository";
@@ -18,6 +19,7 @@ import { Metrics, Structure, type OpenFile, type Summary } from "./Structure";
 import {
   ClipboardCheck,
   GitCompareArrows,
+  MonitorPlay,
   LayoutDashboard,
   FolderPlus,
   History as HistoryIcon,
@@ -84,9 +86,10 @@ const navigation = [
   ["Import", FolderPlus],
   ["History", HistoryIcon],
   ["Overview", ChartNoAxesColumn],
-  ["Compare", GitCompareArrows],
+  ["Live Preview", MonitorPlay],
   ["Code explorer", Files],
   ["Architecture", Workflow],
+  ["Compare", GitCompareArrows],
   ["Code review", ClipboardCheck],
   ["Search", Search],
   ["AI assistant", Sparkles],
@@ -96,8 +99,8 @@ const navigation = [
 const groups: Record<number, string> = {
   0: "Workspace",
   3: "Repository",
-  7: "Intelligence",
-  11: "Preferences",
+  8: "Intelligence",
+  12: "Preferences",
 };
 const slug = (s: string) => s.toLowerCase().replaceAll(" ", "-");
 
@@ -305,6 +308,7 @@ export default function Importer({
     "Dashboard",
     "Overview",
     "Code review",
+    "Live Preview",
     "Compare",
     "Code explorer",
     "Architecture",
@@ -380,7 +384,7 @@ export default function Importer({
         <div className="local">
           <HardDrive />
           <span>
-            Local workspace<small>DevLens v0.15</small>
+            Local workspace<small>DevLens v0.16</small>
           </span>
         </div>
       </aside>
@@ -473,8 +477,9 @@ export default function Importer({
                   </button>
                 </form>
                 <p>
-                  Python, Markdown, TXT and TOML · 200 files maximum · 5 MB
-                  total · Saved in local PostgreSQL
+                  Python, JS/TS, HTML, package.json, runtime pins, Markdown, TXT
+                  and TOML · 200 files maximum · 5 MB total · Saved in local
+                  PostgreSQL
                 </p>
               </section>
               <details className="panel pad">
@@ -620,6 +625,14 @@ export default function Importer({
                     open={open}
                   />
                 </div>
+              )}
+              {view === "Live Preview" && (
+                <Setup
+                  key={run.analysis_id}
+                  id={run.analysis_id}
+                  files={run.files}
+                  open={open}
+                />
               )}
               {view === "Architecture" && (
                 <Architecture

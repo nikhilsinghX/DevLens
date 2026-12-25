@@ -1331,3 +1331,69 @@ input::placeholder {
     row-gap: 0;
   }
 }
+.setup16 {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.setup16 h2,
+.setup16 summary {
+  color: #eef1ff;
+}
+.setup16 p {
+  margin: 9px 0 0;
+}
+.setup16 .healthHead b {
+  font-size: 12px;
+  color: #cfbfff;
+  border: 1px solid #544483;
+  padding: 5px 10px;
+  border-radius: 9px;
+}
+.setup16 dl > div {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  border-top: 1px solid var(--rule);
+  padding: 12px 0;
+}
+.setup16 code {
+  display: inline-block;
+  background: #111624;
+  color: #d6dfff;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin: 2px;
+  max-width: 100%;
+  white-space: normal;
+}
+.notice16 {
+  background: #302721;
+  color: #f7cb9e;
+  padding: 16px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.notice16 ul {
+  list-style: disc;
+  padding-left: 18px;
+}
+.setup16 .sourceLink {
+  display: block;
+  margin-top: 8px;
+}
+.setup16 details {
+  margin-top: 12px;
+}
+@media (max-width: 650px) {
+  .setup16 dl > div {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .setup16 .pad {
+    padding: 15px;
+  }
+}
