@@ -2,7 +2,7 @@ import asyncio
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -12,6 +12,7 @@ from app.analyzers.architecture import describe
 from app.analyzers.dependencies import build_graph
 from app.database import chunks, snapshots
 from app.database.search import search
+from app.services import isolated
 from app.services.ingestion import Submission, execute
 
 router = APIRouter(prefix="/api/v1")
@@ -298,3 +299,35 @@ def setup_report(key: str):
     if state != "ready":
         raise HTTPException(409, "Snapshot unavailable.")
     return setup.diagnose(rows, skipped)
+
+
+class SandboxRun(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    entry: str | None = Field(min_length=1, max_length=512)
+
+
+@router.post("/analysis/{key}/sandbox")
+def sandbox(key: str, body: SandboxRun, request: Request):
+    if request.headers.get("x-devlens-run") != "1" or request.headers.get(
+        "origin"
+    ) not in {"http://127.0.0.1:3000", "http://localhost:3000"}:
+        raise HTTPException(403, "Local workspace only.")
+    if key in runs:
+        raise HTTPException(409, "Snapshot unavailable.")
+    state, rows, _ = read_db(snapshots.setup_inputs, key)
+    if state is None:
+        raise HTTPException(404, "Unknown analysis.")
+    if state != "ready":
+        raise HTTPException(409, "Snapshot unavailable.")
+    if body.entry is None:
+        return isolated.execute(
+            "check.mjs",
+            [
+                (
+                    "check.mjs",
+                    'import {value} from "./value.js";console.log(value,typeof process,typeof fetch)',
+                ),
+                ("value.js", "export const value = 6*7;"),
+            ],
+        )
+    return isolated.execute(body.entry, rows)

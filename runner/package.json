@@ -1,0 +1,8 @@
+{
+  "name": "devlens-isolate",
+  "version": "0.17.0",
+  "private": true,
+  "dependencies": {
+    "quickjs-emscripten": "0.32.0"
+  }
+}
