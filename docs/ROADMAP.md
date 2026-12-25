@@ -1,6 +1,6 @@
 # DevLens 1.0 roadmap
 
-16 complete · 6 remaining · 22 total
+17 complete · 5 remaining · 22 total
 
 Help developers experience, understand, explore, run and evaluate unfamiliar software. Keep the existing repository analysis useful even when a project cannot launch.
 
@@ -24,6 +24,7 @@ Help developers experience, understand, explore, run and evaluate unfamiliar sof
 | 14 | [Repository health analytics and technical debt intelligence](learning-notes/14-health.md) |
 | 15 | [Architecture visualization and repository reading order](learning-notes/15-architecture.md) |
 | 16 | [Technology detection and automated setup diagnosis](learning-notes/16-setup.md) |
+| 17 | [Local WebAssembly execution for JavaScript modules](learning-notes/17-isolation.md) · Full builds disabled |
 
 See [the learning notes](learning-notes/) for the implementation and tests behind each milestone.
 
@@ -31,7 +32,6 @@ See [the learning notes](learning-notes/) for the implementation and tests behin
 
 | Milestone | Deliverable | How to verify completion |
 | --- | --- | --- |
-| 17 | Isolated execution engine | Verify isolation from host files, credentials and private services, restricted networking, resource caps, timeouts and cleanup before enabling untrusted builds. |
 | 18 | Live Preview and startup diagnostics | Launch supported static and React/Vite projects on a separate preview origin. Test interaction, stop, expiry and actionable errors with sanitized logs. |
 | 19 | UI-to-Code Explorer | Select an element in a supported preview and open the corresponding component and source range. Measure mapping accuracy on known examples and show uncertain or unavailable matches. |
 | 20 | Security, reliability, performance and evaluation | Document launch success, latency, isolation tests, mapping accuracy, failure recovery and resource usage across a declared test set. |

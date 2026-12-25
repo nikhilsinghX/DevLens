@@ -1,8 +1,10 @@
-# DevLens • Milestone 16
+# DevLens • Milestone 17
 
 [Roadmap to v1.0](docs/ROADMAP.md)
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+Live Preview now supports an offline JavaScript sandbox. Select Run self-test or choose a saved .js or .mjs module with local relative imports. Full builds and servers remain disabled. [Lesson 17](docs/learning-notes/17-isolation.md) · [Desktop](docs/sandbox-desktop.png) · [Phone](docs/sandbox-mobile.png)
 
 Open Live Preview for read-only setup diagnosis. New imports include web manifests and source formats. Preview execution is still pending. [Lesson 16](docs/learning-notes/16-setup.md) · [Desktop](docs/setup-desktop.png) · [Phone](docs/setup-mobile.png)
 
@@ -72,7 +74,7 @@ The decision score starts at one per callable and counts explicit branches and s
 
 Open Import, enter a public https://github.com/owner/repo URL and select **Start analysis**. Choose a file in Code explorer to inspect its contents. Open Overview to see skipped paths. The importer needs network access. Optional GITHUB_TOKEN is read from the API environment only.
 
-Local single-worker prototype. Stores completed imports and failure records in PostgreSQL. One active job at a time. Supports Python, Markdown, text, TOML, JS/TS, HTML, package.json and selected runtime pins up to 250 KB each, 200 files and 5 MB total. No remote code is executed. Secret filtering is best effort. Keep the service on localhost.
+Local single-worker prototype. Stores completed imports and failure records in PostgreSQL. One active job at a time. Supports Python, Markdown, text, TOML, JS/TS, HTML, package.json and selected runtime pins up to 250 KB each, 200 files and 5 MB total. Imports do not execute code. Explicit local runs are limited to JavaScript ES modules in QuickJS/Wasm. Secret filtering is best effort. Keep the service on localhost.
 
 [Lesson 02 — request flow, source walkthrough, limits, PowerShell example and tests](docs/learning-notes/02-ingestion.md)
 
@@ -113,6 +115,8 @@ uv sync --locked
 .\.venv\Scripts\python.exe -m alembic upgrade head
 .\.venv\Scripts\python.exe -m app.database.chunks
 .\.venv\Scripts\python.exe -m alembic -x test=1 upgrade head
+Set-Location ../runner
+npm.cmd ci --ignore-scripts
 Set-Location ../frontend
 npm.cmd ci --ignore-scripts
 ```
@@ -130,4 +134,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 150 passing tests, clean lint and type checks, and a successful build.
+Expected results are 168 passing tests, clean lint and type checks, and a successful build.
