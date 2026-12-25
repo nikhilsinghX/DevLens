@@ -57,7 +57,25 @@ def skip_reason(item: dict) -> str:
         or "\\" in path
     ):
         return "Excluded path"
-    if not path.endswith((".py", ".md", ".txt", ".toml")):
+    if parts[-1] not in {
+        "package.json",
+        ".nvmrc",
+        ".python-version",
+    } and not path.endswith(
+        (
+            ".py",
+            ".md",
+            ".txt",
+            ".toml",
+            ".html",
+            ".js",
+            ".jsx",
+            ".ts",
+            ".tsx",
+            ".mjs",
+            ".cjs",
+        )
+    ):
         return "Unsupported format"
     if not 0 <= item["size"] <= MAX_FILE:
         return "File size limit"

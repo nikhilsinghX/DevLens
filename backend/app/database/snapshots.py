@@ -190,3 +190,14 @@ def graph_inputs(key, headers=False):
             .order_by(ImportRecord.position, ImportRecord.ordinal)
         ).all()
         return state, files, imports
+
+
+def setup_inputs(key):
+    with Session(engine()) as db:
+        run = db.get(Run, key)
+        if not run or run.status != "ready":
+            return run.status if run else None, [], []
+        rows = db.execute(
+            select(File.path, File.source).where(File.run_id == key)
+        ).all()
+        return run.status, rows, run.details.get("skipped", [])

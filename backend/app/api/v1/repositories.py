@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.ai import rag
-from app.analyzers import evolution, review
+from app.analyzers import evolution, review, setup
 from app.analyzers.architecture import describe
 from app.analyzers.dependencies import build_graph
 from app.database import chunks, snapshots
@@ -286,3 +286,15 @@ def architecture(key: str, start: int | None = None):
     if result is None:
         raise HTTPException(404, "Unknown Python file.")
     return result
+
+
+@router.get("/analysis/{key}/setup")
+def setup_report(key: str):
+    if key in runs:
+        raise HTTPException(409, "Snapshot unavailable.")
+    state, rows, skipped = read_db(snapshots.setup_inputs, key)
+    if state is None:
+        raise HTTPException(404, "Unknown analysis.")
+    if state != "ready":
+        raise HTTPException(409, "Snapshot unavailable.")
+    return setup.diagnose(rows, skipped)
