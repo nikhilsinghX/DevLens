@@ -1,6 +1,6 @@
 # DevLens 1.0 roadmap
 
-14 complete · 8 remaining · 22 total
+15 complete · 7 remaining · 22 total
 
 Help developers experience, understand, explore, run and evaluate unfamiliar software. Keep the existing repository analysis useful even when a project cannot launch.
 
@@ -22,6 +22,7 @@ Help developers experience, understand, explore, run and evaluate unfamiliar sof
 | 12 | Snapshot comparison, evolution and quality indicators |
 | 13 | Automated review and explainable recommendations |
 | 14 | [Repository health analytics and technical debt intelligence](learning-notes/14-health.md) |
+| 15 | [Architecture visualization and repository reading order](learning-notes/15-architecture.md) |
 
 See [the learning notes](learning-notes/) for the implementation and tests behind each milestone.
 
@@ -29,7 +30,6 @@ See [the learning notes](learning-notes/) for the implementation and tests behin
 
 | Milestone | Deliverable | How to verify completion |
 | --- | --- | --- |
-| 15 | Architecture visualization and reading order | Extend Dependencies with entry points, module relationships and a suggested reading sequence. Link to files and distinguish observed links from inferences. |
 | 16 | Stack detection and setup diagnosis | Identify supported runtimes, package managers, start commands and missing configuration without executing code. Test ambiguous and unsupported projects. |
 | 17 | Isolated execution engine | Verify isolation from host files, credentials and private services, restricted networking, resource caps, timeouts and cleanup before enabling untrusted builds. |
 | 18 | Live Preview and startup diagnostics | Launch supported static and React/Vite projects on a separate preview origin. Test interaction, stop, expiry and actionable errors with sanitized logs. |
