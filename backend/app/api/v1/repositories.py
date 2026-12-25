@@ -8,6 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.ai import rag
 from app.analyzers import evolution, review
+from app.analyzers.architecture import describe
 from app.analyzers.dependencies import build_graph
 from app.database import chunks, snapshots
 from app.database.search import search
@@ -269,4 +270,19 @@ def review_result(key, health):
         raise HTTPException(404, "Unknown analysis.")
     if result == "pending":
         raise HTTPException(409, "Choose a ready snapshot.")
+    return result
+
+
+@router.get("/analysis/{key}/architecture")
+def architecture(key: str, start: int | None = None):
+    if key in runs:
+        raise HTTPException(409, "Snapshot unavailable.")
+    state, files, imports = read_db(snapshots.graph_inputs, key, True)
+    if state is None:
+        raise HTTPException(404, "Unknown analysis.")
+    if state != "ready":
+        raise HTTPException(409, "Snapshot unavailable.")
+    result = describe(files, imports, start)
+    if result is None:
+        raise HTTPException(404, "Unknown Python file.")
     return result
