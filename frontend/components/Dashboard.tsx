@@ -298,7 +298,7 @@ export function Dashboard({
               <Network />
               Dependency map
             </h2>
-            <button onClick={() => go("Dependencies")}>
+            <button onClick={() => go("Architecture")}>
               Full graph <ArrowUpRight />
             </button>
           </div>

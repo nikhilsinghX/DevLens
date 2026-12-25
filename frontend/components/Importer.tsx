@@ -9,7 +9,7 @@ import {
   type FormEvent,
 } from "react";
 
-import DependencyGraph from "./DependencyGraph";
+import { Architecture } from "./Architecture";
 import { History } from "./History";
 import { AskRepository } from "./AskRepository";
 import { VectorSearch } from "./VectorSearch";
@@ -86,7 +86,7 @@ const navigation = [
   ["Overview", ChartNoAxesColumn],
   ["Compare", GitCompareArrows],
   ["Code explorer", Files],
-  ["Dependencies", Workflow],
+  ["Architecture", Workflow],
   ["Code review", ClipboardCheck],
   ["Search", Search],
   ["AI assistant", Sparkles],
@@ -147,7 +147,11 @@ export default function Importer({
     function sync() {
       const next =
         navigation.find(
-          ([label]) => slug(label) === location.hash.slice(1),
+          ([label]) =>
+            slug(label) ===
+            (location.hash === "#dependencies"
+              ? "architecture"
+              : location.hash.slice(1)),
         )?.[0] || "Dashboard";
       show(next);
       toggle(false);
@@ -303,7 +307,7 @@ export default function Importer({
     "Code review",
     "Compare",
     "Code explorer",
-    "Dependencies",
+    "Architecture",
     "AI assistant",
     "Search",
   ];
@@ -376,7 +380,7 @@ export default function Importer({
         <div className="local">
           <HardDrive />
           <span>
-            Local workspace<small>DevLens v0.14</small>
+            Local workspace<small>DevLens v0.15</small>
           </span>
         </div>
       </aside>
@@ -617,8 +621,8 @@ export default function Importer({
                   />
                 </div>
               )}
-              {view === "Dependencies" && (
-                <DependencyGraph
+              {view === "Architecture" && (
+                <Architecture
                   key={run.analysis_id}
                   id={run.analysis_id}
                   busy={busy}

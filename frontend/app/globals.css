@@ -1210,3 +1210,124 @@ input::placeholder {
     font-size: 13px;
   }
 }
+.guide15 {
+  font-size: 14px;
+  color: var(--soft);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.guide15 p {
+  margin: 10px 0;
+  line-height: 1.55;
+}
+.guide15 h3,
+.guide15 h2 {
+  color: #f5f5ff;
+  font-weight: 600;
+}
+.guide15 label,
+.guide15 select {
+  min-width: 0;
+  max-width: 100%;
+}
+.guide15 select {
+  display: block;
+  width: 330px;
+  margin-top: 6px;
+}
+.key15,
+.sides15,
+.guide15 li {
+  display: flex;
+  gap: 12px;
+}
+.key15 {
+  flex-wrap: wrap;
+  margin: 20px 0;
+  gap: 8px;
+}
+.key15 span,
+.cycle15,
+.guard15 {
+  font-size: 12px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  color: #89dfcf;
+  background: #173137;
+}
+.cycle15,
+.guard15 {
+  display: inline-block;
+  margin: 4px;
+  color: #ffc584;
+  background: #3f3227;
+}
+.guard15 {
+  color: #89dfcf;
+  background: #173137;
+}
+.focus15,
+.guide15 li {
+  background: #151b2c;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 10px 0;
+}
+.focus15 {
+  border-color: #7762d4;
+  background: #24203d;
+}
+.sides15 > div {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 0;
+}
+.guide15 article {
+  border-top: 1px solid var(--rule);
+  padding: 12px 0;
+  margin-top: 8px;
+}
+.guide15 .file15 {
+  font-size: 15px;
+  color: #e5dfff;
+  font-weight: 600;
+  margin: 6px 0;
+}
+.evidence15 {
+  font-size: 13px;
+}
+.guide15 li > div {
+  min-width: 0;
+}
+.number15 {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #373153;
+  color: #d4c9ff;
+}
+.guide15 li p,
+.focus15 p {
+  margin: 2px 0;
+}
+@media (max-width: 760px) {
+  .sides15 {
+    display: block;
+  }
+  .guide15 {
+    padding: 14px;
+  }
+  .guide15 li {
+    padding: 9px;
+    gap: 8px;
+  }
+  .guide15 .file15 {
+    font-size: 14px;
+  }
+  .overviewTabs {
+    row-gap: 0;
+  }
+}

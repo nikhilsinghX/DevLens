@@ -167,9 +167,44 @@ const path = require("node:path");
         await p.locator(".sourceLink").first().click();
         await p.getByLabel("Chunk explorer").waitFor();
       }
-      await goto("Dependencies");
+      await goto("Architecture");
       await p.getByLabel("Graph view").waitFor();
-      await check("Dependencies");
+      await check("Dependency Graph");
+      const captureGuide = async (name) => {
+        await p.getByLabel("Starting module").waitFor();
+        await check(name);
+        if (process.env.DEVLENS_CAPTURE)
+          await p.screenshot({
+            path: path.join(
+              process.env.DEVLENS_CAPTURE,
+              name + "-" + width + ".png",
+            ),
+          });
+      };
+      await button("Module Relationships").click();
+      await captureGuide("relationships");
+      await button("Execution Flow").click();
+      await captureGuide("flow");
+      const picker = p.getByLabel("Starting module");
+      const option = picker.locator("option").last();
+      const chosen = await option.innerText();
+      const key = await option.getAttribute("value");
+      await picker.selectOption(key);
+      await p.waitForFunction(
+        (x) =>
+          document
+            .querySelector(".guide15 li .file15")
+            ?.textContent.includes(x),
+        chosen,
+      );
+      await goto("Overview");
+      await button("Reading Order").click();
+      await captureGuide("reading");
+      const names = await p.locator(".guide15 li .file15").allTextContents();
+      assert.equal(names.length, new Set(names).size);
+      assert.equal(names.length, (await picker.locator("option").count()) - 1);
+      await p.locator(".guide15 .evidence15").first().click();
+      await p.getByLabel("Chunk explorer").waitFor();
       await goto("AI assistant");
       await p.getByLabel("Repository question").waitFor();
       await check("AI assistant");

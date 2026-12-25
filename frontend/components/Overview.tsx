@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
+import { Guide } from "./Architecture";
 import { Activity, ArrowUpRight } from "lucide-react";
 import { revision, type Point } from "../lib/comparison";
 type Metric = {
@@ -46,18 +47,29 @@ export function Overview({
   children,
   ...props
 }: Props & { children: ReactNode }) {
-  const [active, set] = useState(false);
+  const [active, set] = useState("Repository Summary");
   return (
     <>
       <div className="switches overviewTabs">
-        <button aria-pressed={!active} onClick={() => set(false)}>
-          Repository Summary
-        </button>
-        <button aria-pressed={active} onClick={() => set(true)}>
-          Health Analytics
-        </button>
+        {["Repository Summary", "Health Analytics", "Reading Order"].map(
+          (name) => (
+            <button
+              key={name}
+              aria-pressed={active === name}
+              onClick={() => set(name)}
+            >
+              {name}
+            </button>
+          ),
+        )}
       </div>
-      {active ? <Analytics {...props} /> : children}
+      {active === "Reading Order" ? (
+        <Guide id={props.id} open={props.open} />
+      ) : active === "Health Analytics" ? (
+        <Analytics {...props} />
+      ) : (
+        children
+      )}{" "}
     </>
   );
 }
