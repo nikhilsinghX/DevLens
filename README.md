@@ -1,8 +1,10 @@
-# DevLens • Milestone 15
+# DevLens • Milestone 16
 
 [Roadmap to v1.0](docs/ROADMAP.md)
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
+
+Open Live Preview for read-only setup diagnosis. New imports include web manifests and source formats. Preview execution is still pending. [Lesson 16](docs/learning-notes/16-setup.md) · [Desktop](docs/setup-desktop.png) · [Phone](docs/setup-mobile.png)
 
 Explore Architecture for the dependency graph, module relationships and static import paths. Overview → Reading Order suggests where to start. [Lesson 15](docs/learning-notes/15-architecture.md) · [Desktop](docs/relationships-desktop.png) · [Phone](docs/reading-mobile.png)
 
@@ -16,7 +18,7 @@ Open Compare to review two saved imports of one repository. Inspect file changes
 
 [Lesson 11 — dashboard design, navigation, local models and testing](docs/learning-notes/11-workspace.md) · [Mobile preview](docs/dashboard-mobile.png)
 
-Select Import to analyze a repository or History to reopen a snapshot. Ctrl+K opens Search. Settings changes the assistant model and source text size. Evaluation displays saved benchmark runs. With the app running and a ready Python snapshot containing local imports, run npm.cmd run smoke from frontend to check all twelve views in Edge.
+Select Import to analyze a repository or History to reopen a snapshot. Ctrl+K opens Search. Settings changes the assistant model and source text size. Evaluation displays saved benchmark runs. With the app running and a ready Python snapshot containing local imports, run npm.cmd run smoke from frontend to check all thirteen views in Edge.
 
 [Lesson 10 — structured decoding, citation checks, conversation memory and model comparison](docs/learning-notes/10-generation-reliability.md) · [1.5B run](docs/learning-notes/10-large.json) · [0.5B run](docs/learning-notes/10-small.json)
 
@@ -70,7 +72,7 @@ The decision score starts at one per callable and counts explicit branches and s
 
 Open Import, enter a public https://github.com/owner/repo URL and select **Start analysis**. Choose a file in Code explorer to inspect its contents. Open Overview to see skipped paths. The importer needs network access. Optional GITHUB_TOKEN is read from the API environment only.
 
-Local single-worker prototype. Stores completed imports and failure records in PostgreSQL. One active job at a time. Supports Python, Markdown, text and TOML up to 250 KB each, 200 files and 5 MB total. No remote code is executed. Secret filtering is best effort. Keep the service on localhost.
+Local single-worker prototype. Stores completed imports and failure records in PostgreSQL. One active job at a time. Supports Python, Markdown, text, TOML, JS/TS, HTML, package.json and selected runtime pins up to 250 KB each, 200 files and 5 MB total. No remote code is executed. Secret filtering is best effort. Keep the service on localhost.
 
 [Lesson 02 — request flow, source walkthrough, limits, PowerShell example and tests](docs/learning-notes/02-ingestion.md)
 
@@ -128,4 +130,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 141 passing tests, clean lint and type checks, and a successful build.
+Expected results are 150 passing tests, clean lint and type checks, and a successful build.
