@@ -169,6 +169,16 @@ const path = require("node:path");
       }
       await goto("Live Preview");
       await p.getByText("Setup diagnosis", { exact: true }).waitFor();
+      await button("Run self-test").click();
+      await p.getByText("Self-test passed").waitFor();
+      await check("JavaScript sandbox");
+      if (process.env.DEVLENS_CAPTURE)
+        await p.screenshot({
+          path: path.join(
+            process.env.DEVLENS_CAPTURE,
+            "sandbox-" + width + ".png",
+          ),
+        });
       await check("Setup diagnosis");
       if (process.env.DEVLENS_CAPTURE)
         await p.screenshot({

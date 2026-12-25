@@ -1397,3 +1397,30 @@ input::placeholder {
     padding: 15px;
   }
 }
+.sandbox17 {
+  border-top: 2px solid #9682ff;
+}
+.sandboxRow {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0 8px;
+}
+.sandboxRow select {
+  flex: 1;
+  min-width: min(240px, 100%);
+  max-width: 100%;
+}
+.result17 {
+  color: #99e0d4;
+  background: #102d2d;
+  padding: 14px 17px;
+  margin-top: 15px;
+  border-radius: 10px;
+}
+.result17 pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow: auto;
+}

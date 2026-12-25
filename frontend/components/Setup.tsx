@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Sandbox } from "./Sandbox";
 import { PackageSearch, ArrowUpRight } from "lucide-react";
 type Project = {
   directory: string;
@@ -53,6 +54,7 @@ export function Setup({ id, files, open }: Props) {
   if (!data) return <p role="status">Reading project manifests…</p>;
   return (
     <div className="setup16">
+      <Sandbox key={id} id={id} files={files} />
       <section className="panel pad">
         <h2>
           <PackageSearch />
@@ -63,9 +65,9 @@ export function Setup({ id, files, open }: Props) {
           {data.skipped} skipped paths
         </p>
         <p>
-          Preview execution is unavailable. Commands are inferred for review
-          only. Inspect scripts and configuration before running unfamiliar
-          code.
+          Full builds and browser previews are disabled. Commands are inferred
+          for review only. Inspect scripts and configuration before running
+          unfamiliar code.
         </p>
       </section>
       {!data.projects.length && (
