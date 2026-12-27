@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Preview } from "./Preview";
 import { Sandbox } from "./Sandbox";
 import { PackageSearch, ArrowUpRight } from "lucide-react";
 type Project = {
@@ -54,6 +55,15 @@ export function Setup({ id, files, open }: Props) {
   if (!data) return <p role="status">Reading project manifests…</p>;
   return (
     <div className="setup16">
+      <Preview
+        files={files}
+        read={async (f) => {
+          const res = await fetch("/api/v1/analysis/" + id + "/files/" + f.id);
+          if (!res.ok)
+            throw Error("Snapshot file unavailable. Reimport the repository.");
+          return (await res.json()).source;
+        }}
+      />
       <Sandbox key={id} id={id} files={files} />
       <section className="panel pad">
         <h2>
@@ -65,9 +75,8 @@ export function Setup({ id, files, open }: Props) {
           {data.skipped} skipped paths
         </p>
         <p>
-          Full builds and browser previews are disabled. Commands are inferred
-          for review only. Inspect scripts and configuration before running
-          unfamiliar code.
+          Full builds are disabled. Commands are inferred for review only.
+          Inspect scripts and configuration before running unfamiliar code.
         </p>
       </section>
       {!data.projects.length && (

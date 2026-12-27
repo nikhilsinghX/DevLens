@@ -68,6 +68,7 @@ def skip_reason(item: dict) -> str:
             ".txt",
             ".toml",
             ".html",
+            ".css",
             ".js",
             ".jsx",
             ".ts",

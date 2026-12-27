@@ -182,6 +182,16 @@ const path = require("node:path");
       }
       await goto("Live Preview");
       await p.getByText("Setup diagnosis", { exact: true }).waitFor();
+      await p.locator(".viewer select").selectOption("");
+      await button("Start preview").click();
+      const frame = p.frameLocator(".viewer iframe");
+      await frame.locator("summary").first().click();
+      await frame.locator("details[open]").waitFor();
+      await button("Restart preview").click();
+      await button("Mobile width").click();
+      await check("Static preview");
+      await button("Stop preview").click();
+      assert.equal(await p.locator(".viewer iframe").count(), 0);
       await button("Run self-test").click();
       await p.getByText("Self-test passed").waitFor();
       await check("JavaScript sandbox");

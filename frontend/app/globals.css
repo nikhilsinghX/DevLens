@@ -1780,3 +1780,10 @@ input::placeholder {
     padding: 38px 0;
   }
 }
+
+.viewer{min-width:0;overflow-wrap:anywhere}
+.viewer>div{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.viewer button,.viewer select{padding:8px 12px;border-radius:6px;background:#263436;color:#acedd8;max-width:100%}
+.viewer button:first-of-type{background:#78e0bd;color:#102024}
+.viewer iframe{width:100%;height:480px;background:white;margin:16px auto;display:block}
+.viewer pre{white-space:pre-wrap;overflow:auto}
