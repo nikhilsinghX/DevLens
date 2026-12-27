@@ -395,7 +395,7 @@ export default function Importer({
         <div className="local">
           <HardDrive />
           <span>
-            Local workspace<small>DevLens v0.17</small>
+            Local workspace<small>DevLens v1.0</small>
           </span>
         </div>
       </aside>

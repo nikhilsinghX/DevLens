@@ -1,6 +1,6 @@
 # DevLens 1.0 roadmap
 
-17 complete · 5 remaining · 22 total
+22 milestones tracked · v1.0 scope covers static previews and browser delivery. Framework builds and public server execution are deferred.
 
 Help developers experience, understand, explore, run and evaluate unfamiliar software. Keep the existing repository analysis useful even when a project cannot launch.
 
@@ -28,21 +28,19 @@ Help developers experience, understand, explore, run and evaluate unfamiliar sof
 
 See [the learning notes](learning-notes/) for the implementation and tests behind each milestone.
 
-## Approved work
+## Browser release
 
-| Milestone | Deliverable | How to verify completion |
-| --- | --- | --- |
-| 18 | Live Preview and startup diagnostics | Launch supported static and React/Vite projects on a separate preview origin. Test interaction, stop, expiry and actionable errors with sanitized logs. |
-| 19 | UI-to-Code Explorer | Select an element in a supported preview and open the corresponding component and source range. Measure mapping accuracy on known examples and show uncertain or unavailable matches. |
-| 20 | Security, reliability, performance and evaluation | Document launch success, latency, isolation tests, mapping accuracy, failure recovery and resource usage across a declared test set. |
-| 21 | Production deployment and CI/CD | Automate checks and deploy a staging build. Verify rollback and preview isolation before enabling public execution. |
-| 22 | Academic and portfolio release | Publish the tested support matrix, setup guide, architecture diagrams, evaluation results, report, presentation and demo for v1.0. |
+| Milestone | Shipped scope |
+| --- | --- |
+| 18 | [Static live preview](PREVIEW.md), logs, stop, expiry, diagnostics and responsive width |
+| 19 | Click a supported element to inspect its HTML source range |
+| 20 | [Isolation, timing, resource bounds and mapping checks](PREVIEW-TESTS.md) |
+| 21 | [Public static deployment and CI](HOSTING.md). Rollback procedure documented. No separate hosted staging service or production rollback drill. |
+| 22 | [Report, support matrix, viva and demo](REPORT.md) and [presentation](presentation.html) |
 
 ## Product boundaries
 
-Live Preview is the only new top-level screen planned. Preview, Inspect, Setup and Logs share that screen. Health belongs in Overview and architecture extends the graph. Setup instructions must remain available when execution is unsupported.
-
-Start with static sites and selected React/Vite configurations. Full-stack execution depends on separate validation of service isolation, database provisioning and cost. Never supply platform credentials to imported code. Track completion by verified deliverables. Milestone counts do not estimate effort.
+The original React/Vite startup goal is limited to supported static exports under the decision to keep builds off. Dynamic JSX mapping, backend startup and arbitrary installs are excluded. The public site provides analysis without exposing the local API or models. Before expanding execution, validate isolation, resource usage and rollback in staging.
 
 ## Approved application structure
 

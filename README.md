@@ -1,12 +1,20 @@
-# DevLens • Milestone 17
+# DevLens
 
-[Roadmap to v1.0](docs/ROADMAP.md)
+[Open the free browser edition](https://devlens-nikhilsinghx.onrender.com) · [Project report and viva](docs/REPORT.md) · [Presentation](docs/presentation.html) · [Roadmap](docs/ROADMAP.md)
+
+Explore public GitHub repositories. Start with **Try example → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
+
+**Browser edition** reads selected public files directly from GitHub. Follow possible imports, check setup clues and inspect static HTML and CSS. [Limits and deployment](docs/HOSTING.md) · [Preview mechanics](docs/PREVIEW.md) · [Test results](docs/PREVIEW-TESTS.md)
+
+**Local edition** adds PostgreSQL snapshots, Python analysis, architecture, comparison, code review, search, AI and a separate WebAssembly sandbox. [Fresh checkout](#recreate-dependencies-on-a-fresh-checkout). Full builds and imported servers remain disabled.
+
+## Local features and historical screenshots
 
 DevLens helps students understand Python projects. Import a public GitHub repository at a pinned revision, track progress, inspect source and review exclusions. The independent offline demo analyzes a bundled Python file.
 
 Live Preview now supports an offline JavaScript sandbox. Select Run self-test or choose a saved .js or .mjs module with local relative imports. Full builds and servers remain disabled. [Lesson 17](docs/learning-notes/17-isolation.md) · [Desktop](docs/sandbox-desktop.png) · [Phone](docs/sandbox-mobile.png)
 
-Open Live Preview for read-only setup diagnosis. New imports include web manifests and source formats. Preview execution is still pending. [Lesson 16](docs/learning-notes/16-setup.md) · [Desktop](docs/setup-desktop.png) · [Phone](docs/setup-mobile.png)
+Open Live Preview for read-only setup diagnosis. New imports include web manifests and source formats. [Lesson 16](docs/learning-notes/16-setup.md) · [Desktop](docs/setup-desktop.png) · [Phone](docs/setup-mobile.png)
 
 Explore Architecture for the dependency graph, module relationships and static import paths. Overview → Reading Order suggests where to start. [Lesson 15](docs/learning-notes/15-architecture.md) · [Desktop](docs/relationships-desktop.png) · [Phone](docs/reading-mobile.png)
 
@@ -74,7 +82,7 @@ The decision score starts at one per callable and counts explicit branches and s
 
 Open Import, enter a public https://github.com/owner/repo URL and select **Start analysis**. Choose a file in Code explorer to inspect its contents. Open Overview to see skipped paths. The importer needs network access. Optional GITHUB_TOKEN is read from the API environment only.
 
-Local single-worker prototype. Stores completed imports and failure records in PostgreSQL. One active job at a time. Supports Python, Markdown, text, TOML, JS/TS, HTML, package.json and selected runtime pins up to 250 KB each, 200 files and 5 MB total. Imports do not execute code. Explicit local runs are limited to JavaScript ES modules in QuickJS/Wasm. Secret filtering is best effort. Keep the service on localhost.
+Local single-worker prototype. Stores completed imports and failure records in PostgreSQL. One active job at a time. Supports Python, Markdown, text, TOML, JS/TS, HTML, CSS, package.json and selected runtime pins up to 250 KB each, 200 files and 5 MB total. Imports do not execute code. Explicit local runs are limited to JavaScript ES modules in QuickJS/Wasm. Secret filtering is best effort. Keep the service on localhost.
 
 [Lesson 02 — request flow, source walkthrough, limits, PowerShell example and tests](docs/learning-notes/02-ingestion.md)
 

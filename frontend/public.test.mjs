@@ -19,6 +19,7 @@ try {
       errors.push(e.message);
     });
     p.setDefaultTimeout(10000);
+    await p.clock.install();
     await p.goto(process.env.SITE || "http://127.0.0.1:4177");
     const click = (name) =>
       p.getByRole("button", { name, exact: true }).click();
@@ -39,6 +40,9 @@ try {
       .filter({ hasText: "Weekend walks" })
       .waitFor();
     await fits();
+    await p.clock.fastForward(301000);
+    await p.getByText("Expired after five minutes.").waitFor();
+    assert.equal(await p.locator("iframe").count(),0);
     await click("← DevLens / New repository");
     const live = process.env.REAL && width === 1440;
     if (!live) {

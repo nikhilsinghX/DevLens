@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DevLens · Project presentation</title>
+<style>
+*{box-sizing:border-box}html{scroll-snap-type:y mandatory}body{margin:0;background:#f5f4ec;color:#0e3431;font:clamp(17px,2.2vw,36px)/1.45 system-ui}
+section{min-height:100svh;padding:7vh 9vw;display:flex;flex-direction:column;justify-content:center;scroll-snap-align:start}
+section:nth-child(even){background:#112427;color:#faf9f1}
+small{font:600 .56em monospace;letter-spacing:.14em;text-transform:uppercase}
+h1{font:normal 2.9em/1.04 Georgia;margin:.45em 0;max-width:16em;letter-spacing:-.04em}p{max-width:37em;margin:.4em 0}
+a{color:inherit}b{color:#09806c}section:nth-child(even) b{color:#78e2be}
+meter{width:55%;accent-color:#168d71}footer{margin-top:2em;font-size:.65em}
+@media print{@page{size:landscape;margin:0}section{break-after:page;height:100vh;print-color-adjust:exact}body{font-size:18pt}}
+</style>
+<section><small>DevLens / 01 · AIML engineering</small><h1>Where does this code <i>come to life?</i></h1><p>Explore an unfamiliar GitHub repository and trace what you see back to the source.</p><footer>Scroll or use the arrow keys ↓</footer></section>
+<section><small>02 / Problem</small><h1>A file tree leaves three questions open.</h1><p><b>01</b> Where should I start reading?</p><p><b>02</b> Which files depend on each other?</p><p><b>03</b> Which line creates the element I see?</p></section>
+<section><small>03 / Architecture</small><h1>Two ways to explore</h1><p><b>Browser</b> · GitHub → selected files → setup clues, imports and preview</p><p><b>Local</b> · FastAPI → PostgreSQL → Python graph, retrieval and cited answers</p><footer>Public visitors need a browser. The full workspace runs on the developer’s computer.</footer></section>
+<section><small>04 / Live demo</small><h1>From a heading to <b>line five</b></h1><p><a href="https://devlens-nikhilsinghx.onrender.com" target="_blank" rel="noopener">Open DevLens ↗</a> · Try example → Start preview</p><p>Click Weekend walks and open the highlighted source.</p><footer>parse5 records source locations. The isolated frame sends the selected element index back to DevLens.</footer></section>
+<section><small>05 / Local AI</small><h1>Ask a question. Check its evidence.</h1><p>Split code into passages → embed → combine lexical and semantic search → rank → generate with citations.</p><footer>Inspect each cited passage. A model can cite a valid line and still misunderstand it.</footer></section>
+<section><small>06 / Retrieval study</small><h1>Did the right passage come first?</h1><p>Semantic &nbsp; <meter value="7" max="12"></meter> 7/12</p><p>Hybrid &nbsp; &nbsp; &nbsp; <meter value="9" max="12"></meter> 9/12</p><footer>12 labeled questions on one revision. After reranking, both methods returned 11/12 in the first three. Answer accuracy requires separate evaluation.</footer></section>
+<section><small>07 / Preview evaluation</small><h1>Four source checks matched.</h1><p>Three static fixtures loaded. Four unsupported inputs were rejected. The next valid document rendered successfully.</p><footer>Small regression suite · no general reliability claim</footer></section>
+<section><small>08 / Boundaries</small><h1>What comes next?</h1><p>Evaluate unseen repositories and map generated interfaces back to original components.</p><p>Full builds and server execution remain disabled.</p><footer><a href="https://github.com/nikhilsinghX/DevLens">Source, tests and report ↗</a></footer></section>
+<script>
+const slides=[...document.querySelectorAll('section')];
+onkeydown=e=>{const d=['ArrowDown','ArrowRight'].includes(e.key)?1:['ArrowUp','ArrowLeft'].includes(e.key)?-1:0;if(d){e.preventDefault();slides[slides.findIndex(s=>s.getBoundingClientRect().bottom>innerHeight/2)+d]?.scrollIntoView()}}
+</script></html>
