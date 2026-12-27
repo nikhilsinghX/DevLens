@@ -1,24 +1,24 @@
 @import "tailwindcss";
 @theme {
-  --color-slate-950: #171010;
-  --color-slate-900: #271a1a;
-  --color-slate-800: #3f2b2b;
-  --color-slate-700: #503636;
-  --color-emerald-700: #c55d5d;
-  --color-emerald-950: #5d2121;
-  --color-emerald-800: #873030;
+  --color-slate-950: #101517;
+  --color-slate-900: #1b2326;
+  --color-slate-800: #2c3a3e;
+  --color-slate-700: #38494e;
+  --color-emerald-700: #5dc5ac;
+  --color-emerald-950: #34454a;
+  --color-emerald-800: #308772;
 }
 :root {
   color-scheme: dark;
-  --bg: #171010;
-  --card: #251a1a;
-  --rule: #3f2b2b;
-  --soft: #c0a3a3;
-  --accent: #e6b9b9;
+  --bg: #101517;
+  --card: #1a2225;
+  --rule: #2c3a3e;
+  --soft: #a3c0b9;
+  --accent: #b9e6db;
 }
 body {
   background: var(--bg);
-  color: #f8f5f5;
+  color: #f5f8f7;
   font:
     14px/1.55 "Segoe UI",
     system-ui,
@@ -34,7 +34,7 @@ button:disabled {
   opacity: 0.65;
 }
 :focus-visible {
-  outline: 2px solid #e8bebe;
+  outline: 2px solid #bee8de;
   outline-offset: 3px;
 }
 pre {
@@ -54,19 +54,19 @@ input,
 select {
   max-width: 100%;
   min-width: 0;
-  border: 1px solid #533838;
+  border: 1px solid #3a4c51;
   border-radius: 9px;
-  background: #1b1313;
+  background: #13191b;
   padding: 10px 13px;
 }
 input::placeholder {
-  color: #b79494;
+  color: #94b7af;
 }
 .rail {
   position: fixed;
   inset: 0 auto 0 0;
   width: 226px;
-  background: #201515;
+  background: #161d1f;
   border-right: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
@@ -115,7 +115,7 @@ input::placeholder {
 .brand > span {
   width: 34px;
   height: 34px;
-  background: linear-gradient(135deg, #e2b0b0, #c66060);
+  background: linear-gradient(135deg, #b0e2d6, #60c6ae);
   box-shadow: 0 4px 15px #c96b6b30;
 }
 .brand svg {
@@ -129,8 +129,8 @@ input::placeholder {
   font-size: 14px;
 }
 .repoPicker {
-  background: #2d1f1f;
-  border: 1px solid #493131;
+  background: #20292c;
+  border: 1px solid #334247;
   border-radius: 11px;
 }
 .repoPicker span,
@@ -165,13 +165,13 @@ input::placeholder {
   font-weight: 650;
   letter-spacing: 1.45px;
   font-size: 10px;
-  color: #b59393;
+  color: #93b5ad;
   margin: 23px 13px 8px;
   text-transform: uppercase;
 }
 .rail nav button {
   width: 100%;
-  color: #d0b9b9;
+  color: #b9d0ca;
   font-weight: 500;
   padding: 10px 13px;
   gap: 13px;
@@ -195,21 +195,21 @@ input::placeholder {
 .secondary:hover,
 .tree button:hover,
 .fileRow:hover {
-  background: #362525;
+  background: #263235;
   color: white;
 }
 .rail nav button[aria-current] {
-  background: #5b2121;
-  color: #f1d8d8;
+  background: #334349;
+  color: #d8f1eb;
 }
 .rail nav button[aria-current] svg {
-  color: #e6b8b8;
+  color: #b8e6db;
 }
 .local {
   margin-top: auto;
   border-top: 1px solid var(--rule);
   padding-block: 17px;
-  color: #d9c7c7;
+  color: #c7d9d5;
 }
 .stage {
   margin-left: 226px;
@@ -219,7 +219,7 @@ input::placeholder {
   padding: 0 clamp(18px, 3.25vw, 58px);
   border-bottom: 1px solid var(--rule);
   gap: 22px;
-  background: #1e1414;
+  background: #151b1d;
 }
 .crumb {
   font-weight: 550;
@@ -235,12 +235,12 @@ input::placeholder {
 }
 .crumb svg {
   width: 14px;
-  color: #a27777;
+  color: #77a298;
 }
 .quick {
   margin-left: auto;
-  background: #281c1c;
-  border: 1px solid #483131;
+  background: #1c2528;
+  border: 1px solid #324247;
   border-radius: 9px;
   padding: 8px 11px;
   width: clamp(180px, 19vw, 310px);
@@ -248,7 +248,7 @@ input::placeholder {
 }
 .quick kbd {
   margin-left: auto;
-  border: 1px solid #573b3b;
+  border: 1px solid #3d4f55;
   border-radius: 5px;
   font:
     11px "Segoe UI",
@@ -286,20 +286,20 @@ input::placeholder {
   gap: 7px;
 }
 .primary {
-  background: #cc7373;
-  border: 1px solid #d99494;
+  background: #73ccb7;
+  border: 1px solid #94d9c8;
   box-shadow: 0 3px 10px #a93d3d2a;
 }
 .primary:hover {
-  background: #d28484;
+  background: #84d2bf;
 }
 .primary span {
   margin-left: -3px;
 }
 .secondary {
-  border: 1px solid #913434;
-  color: #f0d7d7;
-  background: #461919;
+  border: 1px solid #34917b;
+  color: #d7f0ea;
+  background: #273438;
   padding: 11px 17px;
 }
 .hamb,
@@ -383,9 +383,9 @@ input::placeholder {
 .stat:hover,
 .mapNode:hover rect,
 .mapNode:focus rect {
-  border-color: #ce7777;
+  border-color: #77ceb9;
   stroke: white;
-  background: #312222;
+  background: #222d31;
 }
 .tile {
   width: 44px;
@@ -447,8 +447,8 @@ input::placeholder {
   overflow: auto;
   background:
     radial-gradient(ellipse at center, #bb434325, transparent 70%),
-    radial-gradient(#483131 1px, transparent 1px) 0 0/17px 17px,
-    #211616;
+    radial-gradient(#324247 1px, transparent 1px) 0 0/17px 17px,
+    #171e20;
 }
 .mapCanvas svg {
   width: 100%;
@@ -473,7 +473,7 @@ input::placeholder {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #e2aeae;
+  background: #aee2d6;
 }
 .typeDonut {
   position: relative;
@@ -537,7 +537,7 @@ input::placeholder {
   flex-shrink: 0;
 }
 .fileRow svg:last-child {
-  color: #9f7272;
+  color: #729f94;
 }
 .fileRow:last-child {
   border-bottom: 0;
@@ -551,8 +551,8 @@ input::placeholder {
   margin-top: 17px;
 }
 .progress {
-  background: #332323;
-  border: 1px solid #563a3a;
+  background: #242f32;
+  border: 1px solid #3c4e54;
   border-radius: 12px;
   overflow-wrap: anywhere;
 }
@@ -564,7 +564,7 @@ input::placeholder {
   max-height: 80vh;
   overflow: auto;
   border-right: 1px solid var(--rule);
-  background: #1f1515;
+  background: #161c1e;
 }
 .tree input {
   width: calc(100% - 24px);
@@ -578,7 +578,7 @@ input::placeholder {
   overflow-wrap: anywhere;
 }
 .tree button[aria-pressed="true"] {
-  background: #5a2020;
+  background: #334247;
 }
 .empty {
   display: grid;
@@ -610,12 +610,12 @@ input::placeholder {
   grid-template-columns: 74px 1fr 55px;
   align-items: center;
   gap: 14px;
-  color: #d7c5c5;
+  color: #c5d7d3;
   font-size: 13px;
   margin-top: 6px;
 }
 .meter > div > div {
-  background: #402b2b;
+  background: #2c3a3f;
   border-radius: 10px;
   overflow: hidden;
 }
@@ -626,22 +626,22 @@ input::placeholder {
 .workspace section[aria-label="Ask this repository"],
 .workspace section[aria-label="Dependency graph"] {
   background: var(--card);
-  border-color: #503737;
+  border-color: #38494f;
   padding: 22px;
 }
 .workspace form button {
   min-height: 40px;
 }
 .workspace section[aria-label="Analysis history"] > button {
-  background: #1d1313;
+  background: #141a1c;
 }
 .workspace section[aria-label="Analysis history"] > button:hover {
-  background: #481a1a;
+  background: #293539;
 }
 .workspace
   section[aria-label="Analysis history"]
   > button[aria-pressed="true"] {
-  box-shadow: inset 3px 0 #e4b3b3;
+  box-shadow: inset 3px 0 #b3e4d8;
 }
 @media (max-width: 1150px) {
   .stats,
@@ -837,7 +837,7 @@ input::placeholder {
   display: block;
   width: 100%;
   margin-top: 5px;
-  color: #f8f5f5;
+  color: #f5f8f7;
 }
 .comparePair button {
   height: 42px;
@@ -898,7 +898,7 @@ input::placeholder {
   color: var(--soft);
   position: sticky;
   top: 0;
-  background: #342323;
+  background: #242f33;
   font-weight: 550;
 }
 .compareScroll :is(td, th):first-child {
@@ -954,7 +954,7 @@ input::placeholder {
 }
 .trendBar > div {
   height: 13px;
-  background: #392626;
+  background: #273438;
   border-radius: 5px;
   overflow: hidden;
 }
@@ -999,13 +999,13 @@ input::placeholder {
   cursor: pointer;
 }
 .review .stat[aria-pressed="true"] {
-  border-color: #dfa5a5;
-  background: #4a1b1b;
+  border-color: #a5dfd1;
+  background: #2a373b;
 }
 .review .stat strong {
   display: block;
   font-size: 25px;
-  color: #fdfcfc;
+  color: #fcfdfd;
   margin-top: 6px;
 }
 .review .evolution {
@@ -1014,12 +1014,12 @@ input::placeholder {
 .reviewHint,
 .finding {
   font-size: 14px;
-  color: #d4bfbf;
+  color: #bfd4cf;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 .finding {
-  border-top: 1px solid #493232;
+  border-top: 1px solid #334348;
   padding: 22px 0;
 }
 .finding h3 {
@@ -1036,7 +1036,7 @@ input::placeholder {
 }
 .finding b[data-level="High"] {
   background: #472932;
-  color: #ffb5b5;
+  color: #b5ffed;
 }
 .finding b[data-level="Medium"] {
   background: #423323;
@@ -1044,7 +1044,7 @@ input::placeholder {
 }
 .sourceLink {
   display: inline;
-  color: #eac4c4;
+  color: #c4eae1;
   text-align: left;
   overflow-wrap: anywhere;
   max-width: 100%;
@@ -1061,18 +1061,18 @@ input::placeholder {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
-  background: #1f1515;
+  background: #161c1e;
   border-radius: 9px;
   padding: 16px;
   margin-bottom: 14px;
 }
 .reviewSteps strong {
-  color: #f8f5f5;
+  color: #f5f8f7;
   display: block;
   margin-bottom: 5px;
 }
 .reviewAI {
-  color: #eac6c6;
+  color: #c6eae1;
 }
 @media (max-width: 700px) {
   .reviewSteps {
@@ -1098,7 +1098,7 @@ input::placeholder {
 }
 .healthGrid b,
 .healthGrid h2 {
-  color: #f9f8f8;
+  color: #f8f9f9;
 }
 .healthHead,
 .healthMeasure > div,
@@ -1128,17 +1128,17 @@ input::placeholder {
 }
 .scoreBlock {
   padding: 22px;
-  background: #401717;
+  background: #242f33;
   border-radius: 14px;
-  border: 1px solid #7f2e2e;
+  border: 1px solid #2e7f6c;
 }
 .scoreBlock strong {
   font-size: 42px;
   letter-spacing: -1px;
-  color: #f5f2f2;
+  color: #f2f5f4;
 }
 .healthDelta {
-  color: #edcccc;
+  color: #ccede5;
 }
 .healthMeasure + .healthMeasure {
   margin-top: 15px;
@@ -1147,14 +1147,14 @@ input::placeholder {
   font-size: 12px;
 }
 .meter14 {
-  background: #3e2a2a;
+  background: #2b393d;
   height: 7px;
   overflow: hidden;
   border-radius: 6px;
   margin: 6px 0;
 }
 .meter14 i {
-  background: #e2afaf;
+  background: #afe2d6;
   display: block;
   height: 100%;
 }
@@ -1178,7 +1178,7 @@ input::placeholder {
   height: 9px;
   border-radius: 50%;
   margin-right: 7px;
-  background: #e2afaf;
+  background: #afe2d6;
 }
 .debtList {
   max-height: 350px;
@@ -1222,7 +1222,7 @@ input::placeholder {
 }
 .guide15 h3,
 .guide15 h2 {
-  color: #fbf9f9;
+  color: #f9fbfb;
   font-weight: 600;
 }
 .guide15 label,
@@ -1268,15 +1268,15 @@ input::placeholder {
 }
 .focus15,
 .guide15 li {
-  background: #271a1a;
+  background: #1b2326;
   border: 1px solid var(--rule);
   border-radius: 12px;
   padding: 14px;
   margin: 10px 0;
 }
 .focus15 {
-  border-color: #ca6c6c;
-  background: #441919;
+  border-color: #6ccab3;
+  background: #273336;
 }
 .sides15 > div {
   flex: 1;
@@ -1290,7 +1290,7 @@ input::placeholder {
 }
 .guide15 .file15 {
   font-size: 15px;
-  color: #f1eded;
+  color: #edf1f0;
   font-weight: 600;
   margin: 6px 0;
 }
@@ -1306,8 +1306,8 @@ input::placeholder {
   min-width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #612323;
-  color: #f1d7d7;
+  background: #37484d;
+  color: #d7f1eb;
 }
 .guide15 li p,
 .focus15 p {
@@ -1342,15 +1342,15 @@ input::placeholder {
 }
 .setup16 h2,
 .setup16 summary {
-  color: #f8f5f5;
+  color: #f5f8f7;
 }
 .setup16 p {
   margin: 9px 0 0;
 }
 .setup16 .healthHead b {
   font-size: 12px;
-  color: #eed0d0;
-  border: 1px solid #923535;
+  color: #d0eee7;
+  border: 1px solid #35927c;
   padding: 5px 10px;
   border-radius: 9px;
 }
@@ -1362,8 +1362,8 @@ input::placeholder {
 }
 .setup16 code {
   display: inline-block;
-  background: #201515;
-  color: #eee7e7;
+  background: #161d1f;
+  color: #e7eeec;
   padding: 3px 8px;
   border-radius: 6px;
   margin: 2px;
@@ -1398,7 +1398,7 @@ input::placeholder {
   }
 }
 .sandbox17 {
-  border-top: 2px solid #dea3a3;
+  border-top: 2px solid #a3ded0;
 }
 .sandboxRow {
   display: flex;
