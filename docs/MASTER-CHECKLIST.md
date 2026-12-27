@@ -77,4 +77,4 @@ Append one row per completed part. Record early blocker fixes under the owning m
 | ID | Status | Blocker or decision | Tests and evidence | Commit | Deployment |
 | --- | --- | --- | --- | --- | --- |
 | M23 | Complete | Browser intake | [Checks and real import at 2908ca8a1](learning-notes/23-intake.md) · [CI passed](https://github.com/nikhilsinghX/DevLens/actions/runs/52131264727) | [2035b07](https://github.com/nikhilsinghX/DevLens/commit/2035b07) | Render live · verified at 390 and 1440 px |
-| M24 | Implementation tested | Static file matches only | [Lesson and tests](learning-notes/24-imports-and-preview.md) | See Git history | Verify after push |
+| M24 | Complete | Static file matches only | [Lesson and tests](learning-notes/24-imports-and-preview.md) · [CI passed](https://github.com/nikhilsinghX/DevLens/actions/runs/52132392109) | [bddb314](https://github.com/nikhilsinghX/DevLens/commit/bddb314) | Render verified · 5/5 audit imports · no unrelated demo · real HTML preview |
