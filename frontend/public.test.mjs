@@ -42,7 +42,7 @@ try {
     await fits();
     await p.clock.fastForward(301000);
     await p.getByText("Expired after five minutes.").waitFor();
-    assert.equal(await p.locator("iframe").count(),0);
+    assert.equal(await p.locator("iframe").count(), 0);
     await click("← DevLens / New repository");
     const live = process.env.REAL && width === 1440;
     if (!live) {
@@ -83,6 +83,79 @@ try {
     assert.deepEqual(errors, []);
     await p.close();
   }
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(8000);
+  let mode = "empty";
+  const sha = "c".repeat(40);
+  const blob = (path) => ({ path, size: 100, mode: "100644", type: "blob" });
+  await page.route("https://api.github.com/**", (r) => {
+    if (mode === "empty") return r.fulfill({ status: 409 });
+    if (mode === "denied") return r.fulfill({ status: 403 });
+    if (mode === "limited") return r.fulfill({ status: 429 });
+    if (r.request().url().includes("/commits/"))
+      return r.fulfill({ json: { sha } });
+    if (mode === "treeLimit") return r.fulfill({ status: 429 });
+    return r.fulfill({
+      json: {
+        truncated: true,
+        tree: [
+          "backend/pyproject.toml",
+          "frontend/package.json",
+          "backend/app/main.py",
+          "frontend/src/main.tsx",
+          ".env",
+          "logo.png",
+          ...Array.from({ length: 50 }, (_, i) => "docs/" + i + ".html"),
+        ].map(blob),
+      },
+    });
+  });
+  await page.route("https://raw.githubusercontent.com/**", (r) => {
+    const path = new URL(r.request().url()).pathname;
+    if (mode === "limited" && !path.endsWith("/README.md"))
+      return r.fulfill({ status: 404 });
+    return r.fulfill({ body: "fixture" });
+  });
+  await page.goto(process.env.SITE || "http://127.0.0.1:4177");
+  await page
+    .locator("input[name=url]")
+    .fill("https://github.com/example/project");
+  const button = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await button("Analyze");
+  await page.getByText(/no commits yet/).waitFor();
+  mode = "limited";
+  await button("Analyze");
+  await page.getByText(/1 of 24 common paths/).waitFor();
+  await page.getByText(/Dependencies remain unknown/).waitFor();
+  mode = "denied";
+  await button("Retry import");
+  await page.getByText(/Previous results retained/).waitFor();
+  mode = "treeLimit";
+  await button("Retry import");
+  await page.getByText(/24 of 24 common paths/).waitFor();
+  assert.match(await page.locator(".publicApp>p").innerText(), /ccccccccc/);
+  assert.match(
+    await page.locator("#Overview").innerText(),
+    /backend\/pyproject.toml/,
+  );
+  mode = "nested";
+  await button("Retry import");
+  await page.getByText(/40 of 54 eligible/).waitFor();
+  await page.getByText(/incomplete tree/).waitFor();
+  await page.getByText(/2 excluded.*14 skipped/).waitFor();
+  await page.locator(".coverage summary").click();
+  for (const dir of ["frontend", "backend", "frontend/src", "backend/app"])
+    await page.getByText(dir + " · 1/1", { exact: true }).waitFor();
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  console.log(
+    "Intake checks passed: empty, README only, retry failure, pinned fallback, nested manifests, truncation and caps",
+  );
+  await page.close();
 } finally {
   await browser.close();
   await server?.close();

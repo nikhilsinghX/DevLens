@@ -2,7 +2,7 @@
 
 [Existing roadmap](ROADMAP.md) · [Browser deployment](HOSTING.md) · [Preview boundaries](PREVIEW.md)
 
-**Planning baseline** — 22 historical milestones, 22 proposed additions, 44 overall. M23–42 cover the five reviews, M43 audits the result and M44 covers conditional full hosting. All new items are open. This document does not authorize implementation or spending.
+**Planning baseline** — 22 historical milestones, 22 proposed additions, 44 overall. M23–42 cover the five reviews, M43 audits the result and M44 covers conditional full hosting. Track progress in the individual checkboxes below. This document does not authorize implementation or spending.
 
 ## How to use this checklist
 
@@ -16,7 +16,7 @@
 
 **Goal** — A student can explain a repository, find a starting point and follow one feature to its implementation.
 
-- [ ] **M23 · P0 · Trustworthy repository intake** — Start here. Report revision, loaded versus eligible files, exclusions, rate limits and coverage by project folder. Discover nested manifests where available. Offer retry and avoid conclusions that missing evidence cannot support. **Test** a nested Python and TypeScript project, an empty repository, a truncated tree and the one-file fallback. A README-only import must never imply zero dependencies.
+- [x] **M23 · P0 · Trustworthy repository intake** — Start here. Report revision, loaded versus eligible files, exclusions, rate limits and coverage by project folder. Discover nested manifests where available. Offer retry and avoid conclusions that missing evidence cannot support. **Test** a nested Python and TypeScript project, an empty repository, a truncated tree and the one-file fallback. A README-only import must never imply zero dependencies.
 - [ ] **M24 · P0 · Trustworthy dependencies and preview identity** — Needs M23. Handle Python aliases, multiple imports and comments, plus common JS and TS imports. Separate observed and unresolved relations. Keep demos outside real snapshots. **Test** numpy, os, sys, pathlib and re from the audit, relative imports and a JS-only shell. A repository without previewable HTML must explain why and never open Weekend walks.
 - [ ] **M25 · P1 · Project overview and reading order** — Needs M23–24. Explain purpose, languages, frameworks, database evidence and likely entry points in plain language. Provide an ordered reading path with a reason and a source link for each step. **Test** a Python API, frontend and ambiguous monorepo. Every claim links to evidence or says unknown.
 - [ ] **M26 · P1 · Architecture, setup and feature tracing** — Needs M24–25. Connect file relationships, runtime requirements, dependencies, installation steps and startup instructions to source evidence. Trace a supported UI selection to HTML and explain what can be inferred about its behavior. **Test** a static page, Python API and unsupported framework. Distinguish static relationships from executed behavior. Never run suggested commands automatically.
@@ -76,4 +76,4 @@ Append one row per completed part. Record early blocker fixes under the owning m
 
 | ID | Status | Blocker or decision | Tests and evidence | Commit | Deployment |
 | --- | --- | --- | --- | --- | --- |
-| M23 | Planned | Awaiting implementation instruction | — | — | — |
+| M23 | Implementation tested | Browser intake | [Checks and real import](learning-notes/23-intake.md) | See Git history | Verify after push |

@@ -113,3 +113,19 @@
     padding: 12px;
   }
 }
+
+.coverage ul {
+  max-height: 16rem;
+  overflow: auto;
+  font-family: monospace;
+}
+.coverage summary {
+  color: #9fe7cc;
+}
+.publicApp .coverage {
+  border-left: 3px solid #80d9ba;
+  padding-block: 10px;
+}
+.publicApp .coverage h2 {
+  margin-top: 0;
+}

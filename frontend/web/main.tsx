@@ -29,12 +29,17 @@ function App() {
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
   const [id, pick] = useState(0);
+  const [revision, refresh] = useState(0);
   const [line, highlight] = useState(0);
   const [query, filter] = useState("");
   const active = useRef<AbortController | null>(null);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const url = String(new FormData(e.currentTarget).get("url"));
+    await load(url);
+  }
+  async function load(url: string) {
+    if (active.current) return;
     const c = new AbortController();
     active.current = c;
     wait(true);
@@ -43,6 +48,9 @@ function App() {
     try {
       const result = await analyze(url, c.signal);
       pick(result.files[0].id);
+      filter("");
+      highlight(0);
+      refresh((n) => n + 1);
       set(result);
     } catch (err) {
       fail(
@@ -53,6 +61,7 @@ function App() {
             : "GitHub unavailable.",
       );
     } finally {
+      active.current = null;
       clearTimeout(timer);
       wait(false);
     }
@@ -120,6 +129,7 @@ function App() {
     <main className="publicApp">
       <header>
         <button
+          disabled={busy}
           onClick={() => {
             set(undefined);
             filter("");
@@ -135,22 +145,79 @@ function App() {
       </header>
       <h1>{project.name}</h1>
       <p>
+        {project.coverage?.fallback ? "GitHub API limit · " : ""}
         {project.sha === "HEAD"
-          ? "GitHub API limit · unpinned default branch · " +
-            files.length +
-            " of 10 common paths available"
-          : project.sha.slice(0, 9) +
-            " · " +
-            files.length +
-            " of " +
-            project.total +
-            " eligible files loaded"}{" "}
+          ? "Unpinned default branch"
+          : project.sha.slice(0, 9)}{" "}
+        · {files.length} of {project.total}{" "}
+        {project.coverage?.fallback
+          ? "common paths available · repository size unknown"
+          : "eligible files loaded"}{" "}
         {project.partial ? "· Partial snapshot" : ""} ·{" "}
         {files
           .reduce((n, f) => n + f.text.split("\n").length, 0)
           .toLocaleString()}{" "}
         lines
       </p>
+      {project.coverage && (
+        <section className="coverage">
+          <h2>Import coverage</h2>
+          {project.coverage.fallback && (
+            <p>
+              GitHub limited repository discovery. Only common paths were
+              checked.{" "}
+              {project.coverage.reset &&
+                "Retry after " + project.coverage.reset}
+            </p>
+          )}
+          {project.coverage.truncated && (
+            <p>
+              GitHub returned an incomplete tree. Counts cover only the entries
+              returned.
+            </p>
+          )}
+          <p>
+            {project.coverage.excluded} excluded by type, path or size ·{" "}
+            {project.coverage.limited} skipped by file or byte limit ·{" "}
+            {project.coverage.failed} missing, unreadable or invalid
+          </p>
+          <details>
+            <summary>
+              Coverage by folder · {project.coverage.folders.length}
+            </summary>
+            <p>
+              Loaded /{" "}
+              {project.coverage.fallback ? "common paths" : "eligible files"}{" "}
+              directly in each folder
+            </p>
+            <ul>
+              {project.coverage.folders.map((f) => (
+                <li key={f.path}>
+                  {f.path} · {f.loaded}/{f.total}
+                </li>
+              ))}
+            </ul>
+          </details>
+          {project.partial && (
+            <>
+              <p>
+                Some files may be missing. Setup and import clues are based only
+                on loaded files.
+              </p>
+              <button
+                disabled={busy}
+                onClick={() => load("https://github.com/" + project.name)}
+              >
+                {busy ? "Retrying…" : "Retry import"}
+              </button>
+              {busy && (
+                <button onClick={() => active.current?.abort()}>Cancel</button>
+              )}
+              {error && <p role="alert">{error} Previous results retained.</p>}
+            </>
+          )}
+        </section>
+      )}
       <nav>
         {["Overview", "Live preview", "Source"].map((s) => (
           <a key={s} href={"#" + s.split(" ")[0]}>
@@ -177,7 +244,8 @@ function App() {
           line.
         </p>
         <div className="trail">
-          {!imports.length && "No matching imports."}
+          {!imports.length &&
+            "No imports detected in the loaded files. Dependencies remain unknown."}
           {imports.slice(0, 60).map((m, i) => (
             <button key={i} onClick={() => show(m.file.id, m.line)}>
               {m.file.path}:{m.line} → {m.name}
@@ -187,6 +255,7 @@ function App() {
       </section>
       <div id="Live">
         <Preview
+          key={revision}
           files={files}
           read={async (f) => files.find((a) => a.id === f.id)!.text}
           open={(n, _, span) => show(n, span.start)}
