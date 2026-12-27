@@ -35,12 +35,14 @@ const trace = [
   ],
 ];
 export function Landing({
+  hosted = false,
   go,
   submit,
   busy,
   ready,
   error,
 }: {
+  hosted?: boolean;
   go: (s: string) => void;
   submit: (e: FormEvent<HTMLFormElement>) => void;
   busy: boolean;
@@ -59,7 +61,7 @@ export function Landing({
           GitHub <ArrowUpRight size={15} />
         </a>
         <button onClick={() => go(ready ? "Dashboard" : "Import")}>
-          Open workspace <ArrowRight size={16} />
+          {hosted ? "Try example" : "Open workspace"} <ArrowRight size={16} />
         </button>
       </header>
       <section className="landingHero">
@@ -69,13 +71,14 @@ export function Landing({
             Find your way through <em>unfamiliar code.</em>
           </h1>
           <p>
-            Paste a public GitHub link to map dependencies, find where a Python
-            project starts and ask questions with answers linked to the source.
+            {hosted
+              ? "Paste a public GitHub link to explore imports, check setup files and trace a static preview back to its HTML. No installation required."
+              : "Paste a public GitHub link to map dependencies, find where a Python project starts and ask questions with answers linked to the source."}
           </p>
           <form
             onSubmit={(e) => {
               submit(e);
-              go("Import");
+              if (!hosted) go("Import");
             }}
           >
             <GitBranch size={20} />
@@ -92,8 +95,8 @@ export function Landing({
           </form>
           <div className="homeNote">
             Public repositories only ·{" "}
-            {process.env.NEXT_PUBLIC_HOSTED === "1"
-              ? "Analysis runs on this service."
+            {hosted
+              ? "Your browser reads up to 40 files directly from GitHub. AI and saved history are local only."
               : "Analysis runs on this computer."}
           </div>
           {error && <p role="alert">{error}</p>}
@@ -137,37 +140,65 @@ export function Landing({
         </div>
       </section>
       <section className="homeTasks">
-        {[
-          [
-            Network,
-            "Trace the architecture",
-            "Follow imports from a suggested entry point and open the exact lines behind each link.",
-            "Architecture",
-          ],
-          [
-            MessageSquareText,
-            "Ask about the code",
-            "Find relevant passages and check the evidence behind an explanation.",
-            "AI assistant",
-          ],
-          [
-            CheckCheck,
-            "Review a change",
-            "Compare two imports and see where complexity, documentation or dependencies changed.",
-            "Compare",
-          ],
-          [
-            MonitorPlay,
-            "Check the setup",
-            "Inspect runtime requirements and run supported JavaScript modules.",
-            "Live Preview",
-          ],
-        ].map(([Icon, title, body, to]) => {
+        {(hosted
+          ? [
+              [
+                Network,
+                "Follow imports",
+                "Find possible Python and JavaScript imports and jump to the source.",
+                "Overview",
+              ],
+              [
+                CheckCheck,
+                "Check setup",
+                "Identify manifests and possible runtime requirements.",
+                "Overview",
+              ],
+              [
+                MonitorPlay,
+                "Preview HTML",
+                "Explore supported static pages without running project scripts.",
+                "Live",
+              ],
+              [
+                MessageSquareText,
+                "Inspect elements",
+                "Click a rendered element to reveal its original HTML.",
+                "Live",
+              ],
+            ]
+          : [
+              [
+                Network,
+                "Trace the architecture",
+                "Follow imports from a suggested entry point and open the exact lines behind each link.",
+                "Architecture",
+              ],
+              [
+                MessageSquareText,
+                "Ask about the code",
+                "Find relevant passages and check the evidence behind an explanation.",
+                "AI assistant",
+              ],
+              [
+                CheckCheck,
+                "Review a change",
+                "Compare two imports and see where complexity, documentation or dependencies changed.",
+                "Compare",
+              ],
+              [
+                MonitorPlay,
+                "Check the setup",
+                "Inspect runtime requirements and run supported JavaScript modules.",
+                "Live Preview",
+              ],
+            ]
+        ).map(([Icon, title, body, to]) => {
           const Glyph = Icon as typeof Network;
           return (
             <button
               key={String(title)}
-              onClick={() => go(ready ? String(to) : "Import")}
+              onClick={() => go(hosted || ready ? String(to) : "Import")}
             >
               <Glyph />
               <h3>

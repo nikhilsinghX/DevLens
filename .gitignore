@@ -19,3 +19,5 @@ research/results/*
 /docs/DevLens.pdf
 /docs/learning-notes/01-environment.md
 /.local/
+
+/frontend/web/dist/

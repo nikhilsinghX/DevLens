@@ -1,0 +1,115 @@
+.publicApp {
+  max-width: 1150px;
+  margin: auto;
+  padding: 24px 4% 80px;
+  overflow-wrap: anywhere;
+}
+.publicApp header,
+.publicApp nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #314443;
+  padding: 16px 0;
+  color: #89e4c3;
+}
+.publicApp nav {
+  justify-content: flex-start;
+  gap: 32px;
+}
+.publicApp h1 {
+  font-size: clamp(26px, 4vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  margin: 36px 0 6px;
+}
+.publicApp h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 16px 0 8px;
+}
+.publicApp p {
+  color: #b6cdc6;
+  margin-bottom: 12px;
+}
+.publicApp section {
+  background: #182224;
+  padding: 20px;
+  border: 1px solid #304142;
+  border-radius: 12px;
+  margin: 24px 0;
+}
+.publicApp button,
+.publicApp input,
+.cancelImport {
+  background: #253636;
+  color: #9fe7cc;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 3px;
+  text-align: left;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.publicApp button:hover,
+.publicApp button[aria-pressed="true"],
+.cancelImport {
+  background: #8be6c8;
+  color: #132422;
+}
+.cancelImport {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  box-shadow: 0 8px 24px #0004;
+}
+.sources {
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1fr);
+  gap: 18px;
+}
+.sources pre,
+.sources aside,
+.trail {
+  max-height: 480px;
+  overflow: auto;
+}
+.sources pre {
+  background: #0c1416;
+  margin-top: 12px;
+  padding: 12px;
+  font:
+    13px/1.7 Consolas,
+    monospace;
+}
+.sources pre span {
+  display: inline-block;
+  width: 5em;
+  color: #86aeaa;
+}
+.sources aside button {
+  display: block;
+  width: 96%;
+}
+.trail {
+  max-height: 150px;
+}
+#sourceLine {
+  background: #285749;
+}
+@media (max-width: 660px) {
+  .sources {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sources aside {
+    max-height: 180px;
+  }
+  .publicApp nav {
+    gap: 14px;
+  }
+  .publicApp section {
+    padding: 12px;
+  }
+}

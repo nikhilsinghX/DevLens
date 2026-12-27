@@ -6,7 +6,8 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build --webpack",
     "check": "tsc --noEmit",
-    "smoke": "node smoke.cjs"
+    "smoke": "node smoke.cjs",
+    "build:web": "vite build web"
   },
   "dependencies": {
     "@xyflow/react": "^12.12.1",
