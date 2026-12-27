@@ -69,8 +69,8 @@ export default function DependencyGraph({id,open,busy}:Props) {
         <div className="truncate font-mono">{n.path.split("/").pop()}</div>
         {cyclic && <span>↻ Cycle </span>}{n.parse_error && <span>Parse error</span>}
       </div>},
-      style:{width:195,background:n===current?"#39336b":"#172033",color:"#eff6ff",borderRadius:10,
-        border:"2px solid "+(cyclic?"#fbbf24":n===current?"#bcaaff":"#475569")}
+      style:{width:195,background:n===current?"#742a2a":"#2c1e1e",color:"#eff6ff",borderRadius:10,
+        border:"2px solid "+(cyclic?"#fbbf24":n===current?"#e8c1c1":"#475569")}
     };
   });
   const edges=(mode==="focus"?related:data.edges).filter(e=>shown.has(e.source)&&shown.has(e.target)).map(e=>{
@@ -104,7 +104,7 @@ export default function DependencyGraph({id,open,busy}:Props) {
           const e=data.edges.find(x=>String(x.source)===edge.source && String(x.target)===edge.target);
           if(e && !busy){select(e.source);jump(e.source,e.evidence[0]);}
         }}>
-        <Background color="#37455e"/><Controls showInteractive={false}/>
+        <Background color="#593c3c"/><Controls showInteractive={false}/>
       </ReactFlow>
     </div>
     <label className="block text-slate-300 mt-4 text-sm">Module · ranked by PageRank
@@ -121,7 +121,7 @@ export default function DependencyGraph({id,open,busy}:Props) {
     <details open><summary>Direct links and import lines ({related.length})</summary>
       <div className="max-h-56 overflow-auto">
         {related.map(e=><div className="py-2 text-sm border-b border-slate-800 break-all" key={e.source+"-"+e.target}>
-          <button className="text-violet-300 text-left" onClick={()=>select(e.source===current.id?e.target:e.source)}>
+          <button className="text-emerald-300 text-left" onClick={()=>select(e.source===current.id?e.target:e.source)}>
             {lookup.get(e.source)?.path} → {lookup.get(e.target)?.path}
           </button>
           {e.evidence.map((r,i)=><button key={i} disabled={busy} onClick={()=>jump(e.source,r)}
@@ -135,13 +135,13 @@ export default function DependencyGraph({id,open,busy}:Props) {
     </details>
     <div className="mt-4 flex gap-2 flex-wrap">
       {(["bfs","dfs","impact"] as const).map(k=><button key={k} aria-pressed={walk===k}
-        className={control+" aria-pressed:bg-violet-800"} onClick={()=>setWalk(k)}>
+        className={control+" aria-pressed:bg-emerald-800"} onClick={()=>setWalk(k)}>
         {{bfs:"Breadth first",dfs:"Depth first",impact:"Potential impact"}[k]}</button>)}
     </div>
     <p className="text-xs mt-2 text-slate-400">{walk==="impact"?"Direct and indirect importers. Actual runtime impact can differ.":"Visit order from this module, excluding the starting file."}</p>
     <ol className="text-sm max-h-44 overflow-auto">
       {current[walk].length===0 && <li>None in this snapshot.</li>}
-      {current[walk].map((i,n)=><li key={i}><button className="text-left text-violet-300 break-all" onClick={()=>select(i)}>{n+1}. {lookup.get(i)?.path}</button></li>)}
+      {current[walk].map((i,n)=><li key={i}><button className="text-left text-emerald-300 break-all" onClick={()=>select(i)}>{n+1}. {lookup.get(i)?.path}</button></li>)}
     </ol>
   </section>;
 }

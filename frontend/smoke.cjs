@@ -33,6 +33,19 @@ const path = require("node:path");
         assert.ok(overflow <= 1, label + " overflow " + overflow);
         console.log(width, label);
       };
+      await p.getByRole("heading", { name: /Find your way/ }).waitFor();
+      await button("store.py").click();
+      await p.getByText("Data access", { exact: true }).waitFor();
+      await check("Homepage");
+      if (process.env.DEVLENS_CAPTURE)
+        await p.screenshot({
+          path: path.join(
+            process.env.DEVLENS_CAPTURE,
+            "home-" + width + ".png",
+          ),
+          fullPage: true,
+        });
+      await p.goto("http://127.0.0.1:3000/#dashboard");
       await p.locator(".mapNode:visible").first().waitFor();
       await check("Dashboard");
       if (process.env.DEVLENS_CAPTURE)

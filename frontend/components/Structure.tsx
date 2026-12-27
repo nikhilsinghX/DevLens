@@ -50,7 +50,7 @@ export function Structure({file,initial}:{file:OpenFile;initial?:Span}) {
   const link="block text-left text-teal-200 hover:underline break-all w-full py-1";
   const lines=file.source.replace(/\r\n?/g,"\n").replace(/\n$/,"").split("\n");
   return <section className="min-w-0">
-    <h3 className="break-all font-mono text-violet-300 mb-3">{file.path}</h3>
+    <h3 className="break-all font-mono text-emerald-300 mb-3">{file.path}</h3>
     {r?.status==="error" && <div role="alert" className="text-rose-300">Analysis error · {r.message}
       {r.line && <button className={link} onClick={()=>jump({start:r.line!,end:r.line!})}>Line {r.line}, column {r.column}</button>}</div>}
     {r?.status==="ok" && <div className="mb-4">
@@ -65,7 +65,7 @@ export function Structure({file,initial}:{file:OpenFile;initial?:Span}) {
         <div className="max-h-64 overflow-auto">
           {r.symbols.map((d,i)=><div key={i} className="py-2 border-b border-slate-700 text-sm">
             <div className="text-slate-400">{d.kind} · L{d.start}–{d.end}{d.complexity && " · Decision score "+d.complexity}</div>
-            {d.decorators.map((x,j)=><div className="break-all text-violet-300" key={j}>@{x}</div>)}
+            {d.decorators.map((x,j)=><div className="break-all text-emerald-300" key={j}>@{x}</div>)}
             <button className={link+" font-mono"} onClick={()=>jump(d)}>{signature(d)}</button>
             {d.docstring && <details><summary>Docstring</summary><p className="whitespace-pre-wrap break-words">{d.docstring}</p></details>}
           </div>)}

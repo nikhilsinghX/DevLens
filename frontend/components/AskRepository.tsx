@@ -131,7 +131,7 @@ export function AskRepository({ id, busy, open, size }: Props) {
   return (
     <section
       aria-label="Ask this repository"
-      className="my-5 p-5 rounded-xl border border-violet-700 bg-slate-900"
+      className="my-5 p-5 rounded-xl border border-emerald-700 bg-slate-900"
     >
       <div className="flex flex-wrap gap-3 justify-between">
         <h2 className="font-semibold">
@@ -182,7 +182,7 @@ export function AskRepository({ id, busy, open, size }: Props) {
         />
         <button
           disabled={!!progress}
-          className="rounded-lg bg-violet-700 px-5 disabled:opacity-50"
+          className="rounded-lg bg-emerald-700 px-5 disabled:opacity-50"
         >
           Ask
         </button>
@@ -203,7 +203,7 @@ export function AskRepository({ id, busy, open, size }: Props) {
             className="space-y-3 py-4 border-t border-slate-700"
           >
             {turn.context && (
-              <p className="text-xs text-violet-300 break-words">
+              <p className="text-xs text-emerald-300 break-words">
                 Following up on “{turn.context}”
               </p>
             )}
@@ -223,7 +223,7 @@ export function AskRepository({ id, busy, open, size }: Props) {
                 </button>
                 <button
                   disabled={!!progress}
-                  className="block text-sm text-violet-300 py-1"
+                  className="block text-sm text-emerald-300 py-1"
                   onClick={() => {
                     setFocus({ source: s, previous: turn.query });
                     input.current?.focus();

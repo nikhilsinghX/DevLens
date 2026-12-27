@@ -19,7 +19,7 @@ type Graph = { nodes: Node[]; edges: { source: number; target: number }[] };
 type Open = (id: number, path: string) => void;
 const fmt = (n: number) => n.toLocaleString("en-US");
 const name = (path: string) => path.split("/").pop()!;
-const colors = ["#a491ff", "#53d5bc", "#69b7fa", "#ffbc81", "#ee91c7"];
+const colors = ["#e2aeae", "#53d5bc", "#69b7fa", "#ffbc81", "#ee91c7"];
 
 function MapPreview({ id, open }: { id: string; open: Open }) {
   const [graph, set] = useState<Graph>();
@@ -84,7 +84,7 @@ function MapPreview({ id, open }: { id: string; open: Open }) {
         height="36"
         width="152"
         rx="9"
-        fill={n === hub ? "#382e64" : "#1a2031"}
+        fill={n === hub ? "#6b2727" : "#2d1e1e"}
         stroke={color}
         strokeOpacity={n === hub ? 1 : 0.52}
       />
@@ -92,7 +92,7 @@ function MapPreview({ id, open }: { id: string; open: Open }) {
       <text
         x="-49"
         y="4"
-        fill="#edf0ff"
+        fill="#f7f5f5"
         fontSize="12"
         fontFamily="Consolas,monospace"
       >
@@ -274,6 +274,19 @@ export function Dashboard({
           <Sparkles />
           Ask DevLens
         </button>
+      </div>
+      <div className="taskStrip">
+        {["Reading order", "Architecture", "Code review", "Live Preview"].map(
+          (n) => (
+            <button
+              key={n}
+              onClick={() => go(n === "Reading order" ? "Overview" : n)}
+            >
+              {n === "Reading order" ? "Repository overview" : n}
+              <ArrowUpRight size={15} />
+            </button>
+          ),
+        )}
       </div>
       <div className="stats">
         {cards.map(({ label, value, icon: Icon, to }, i) => (

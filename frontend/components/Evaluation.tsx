@@ -28,7 +28,7 @@ export function Evaluation() {
                     <div
                       style={{
                         width: n * 100 + "%",
-                        background: mode === "hybrid" ? "#53d5bc" : "#a491ff",
+                        background: mode === "hybrid" ? "#53d5bc" : "#e2aeae",
                       }}
                     />
                   </div>

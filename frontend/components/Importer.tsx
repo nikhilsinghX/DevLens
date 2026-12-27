@@ -9,6 +9,7 @@ import {
   type FormEvent,
 } from "react";
 
+import { Landing } from "./Landing";
 import { Setup } from "./Setup";
 import { Architecture } from "./Architecture";
 import { History } from "./History";
@@ -120,7 +121,7 @@ export default function Importer({
 
   const [version, setVersion] = useState(0);
 
-  const [view, show] = useState("Dashboard");
+  const [view, show] = useState("Home");
   const [menu, toggle] = useState(false);
   const [filter, find] = useState("");
   const [runtime, configure] = useState<{
@@ -155,7 +156,7 @@ export default function Importer({
             (location.hash === "#dependencies"
               ? "architecture"
               : location.hash.slice(1)),
-        )?.[0] || "Dashboard";
+        )?.[0] || "Home";
       show(next);
       toggle(false);
       window.scrollTo(0, 0);
@@ -338,6 +339,16 @@ export default function Importer({
       {run.error && <p role="alert">{run.error}</p>}
     </div>
   );
+  if (view === "Home")
+    return (
+      <Landing
+        go={go}
+        submit={submit}
+        busy={busy || loading}
+        ready={ready}
+        error={error}
+      />
+    );
   return (
     <div
       className="shell"
@@ -351,7 +362,7 @@ export default function Importer({
         />
       )}
       <aside className={menu ? "rail expanded" : "rail"}>
-        <button className="brand" onClick={() => go("Dashboard")}>
+        <button className="brand" onClick={() => go("Home")}>
           <span>
             <ScanSearch />
           </span>

@@ -1,24 +1,24 @@
 @import "tailwindcss";
 @theme {
-  --color-slate-950: #0e1019;
-  --color-slate-900: #181c29;
-  --color-slate-800: #292e41;
-  --color-slate-700: #363c50;
-  --color-violet-700: #654dd5;
-  --color-violet-950: #302856;
-  --color-violet-800: #493f78;
+  --color-slate-950: #171010;
+  --color-slate-900: #271a1a;
+  --color-slate-800: #3f2b2b;
+  --color-slate-700: #503636;
+  --color-emerald-700: #c55d5d;
+  --color-emerald-950: #5d2121;
+  --color-emerald-800: #873030;
 }
 :root {
   color-scheme: dark;
-  --bg: #0e1019;
-  --card: #171b28;
-  --rule: #2a2f40;
-  --soft: #a2abc1;
-  --accent: #b1a0ff;
+  --bg: #171010;
+  --card: #251a1a;
+  --rule: #3f2b2b;
+  --soft: #c0a3a3;
+  --accent: #e6b9b9;
 }
 body {
   background: var(--bg);
-  color: #f1f3fc;
+  color: #f8f5f5;
   font:
     14px/1.55 "Segoe UI",
     system-ui,
@@ -34,7 +34,7 @@ button:disabled {
   opacity: 0.65;
 }
 :focus-visible {
-  outline: 2px solid #b6a7ff;
+  outline: 2px solid #e8bebe;
   outline-offset: 3px;
 }
 pre {
@@ -54,19 +54,19 @@ input,
 select {
   max-width: 100%;
   min-width: 0;
-  border: 1px solid #383d53;
+  border: 1px solid #533838;
   border-radius: 9px;
-  background: #10131e;
+  background: #1b1313;
   padding: 10px 13px;
 }
 input::placeholder {
-  color: #959eb6;
+  color: #b79494;
 }
 .rail {
   position: fixed;
   inset: 0 auto 0 0;
   width: 226px;
-  background: #131622;
+  background: #201515;
   border-right: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
@@ -115,8 +115,8 @@ input::placeholder {
 .brand > span {
   width: 34px;
   height: 34px;
-  background: linear-gradient(135deg, #a593ff, #6447df);
-  box-shadow: 0 4px 15px #6945ef30;
+  background: linear-gradient(135deg, #e2b0b0, #c66060);
+  box-shadow: 0 4px 15px #c96b6b30;
 }
 .brand svg {
   width: 23px;
@@ -129,8 +129,8 @@ input::placeholder {
   font-size: 14px;
 }
 .repoPicker {
-  background: #1c2030;
-  border: 1px solid #30354a;
+  background: #2d1f1f;
+  border: 1px solid #493131;
   border-radius: 11px;
 }
 .repoPicker span,
@@ -165,13 +165,13 @@ input::placeholder {
   font-weight: 650;
   letter-spacing: 1.45px;
   font-size: 10px;
-  color: #939cb5;
+  color: #b59393;
   margin: 23px 13px 8px;
   text-transform: uppercase;
 }
 .rail nav button {
   width: 100%;
-  color: #b7bfd2;
+  color: #d0b9b9;
   font-weight: 500;
   padding: 10px 13px;
   gap: 13px;
@@ -195,21 +195,21 @@ input::placeholder {
 .secondary:hover,
 .tree button:hover,
 .fileRow:hover {
-  background: #222739;
+  background: #362525;
   color: white;
 }
 .rail nav button[aria-current] {
-  background: #312953;
-  color: #d2caff;
+  background: #5b2121;
+  color: #f1d8d8;
 }
 .rail nav button[aria-current] svg {
-  color: #b39fff;
+  color: #e6b8b8;
 }
 .local {
   margin-top: auto;
   border-top: 1px solid var(--rule);
   padding-block: 17px;
-  color: #c3cadd;
+  color: #d9c7c7;
 }
 .stage {
   margin-left: 226px;
@@ -219,7 +219,7 @@ input::placeholder {
   padding: 0 clamp(18px, 3.25vw, 58px);
   border-bottom: 1px solid var(--rule);
   gap: 22px;
-  background: #121520;
+  background: #1e1414;
 }
 .crumb {
   font-weight: 550;
@@ -235,12 +235,12 @@ input::placeholder {
 }
 .crumb svg {
   width: 14px;
-  color: #7b859e;
+  color: #a27777;
 }
 .quick {
   margin-left: auto;
-  background: #191d2b;
-  border: 1px solid #303549;
+  background: #281c1c;
+  border: 1px solid #483131;
   border-radius: 9px;
   padding: 8px 11px;
   width: clamp(180px, 19vw, 310px);
@@ -248,7 +248,7 @@ input::placeholder {
 }
 .quick kbd {
   margin-left: auto;
-  border: 1px solid #3c4256;
+  border: 1px solid #573b3b;
   border-radius: 5px;
   font:
     11px "Segoe UI",
@@ -286,20 +286,20 @@ input::placeholder {
   gap: 7px;
 }
 .primary {
-  background: #7257e8;
-  border: 1px solid #8e76f7;
-  box-shadow: 0 3px 10px #5133b32a;
+  background: #cc7373;
+  border: 1px solid #d99494;
+  box-shadow: 0 3px 10px #a93d3d2a;
 }
 .primary:hover {
-  background: #8168ee;
+  background: #d28484;
 }
 .primary span {
   margin-left: -3px;
 }
 .secondary {
-  border: 1px solid #53477e;
-  color: #d3c8ff;
-  background: #261f40;
+  border: 1px solid #913434;
+  color: #f0d7d7;
+  background: #461919;
   padding: 11px 17px;
 }
 .hamb,
@@ -383,9 +383,9 @@ input::placeholder {
 .stat:hover,
 .mapNode:hover rect,
 .mapNode:focus rect {
-  border-color: #8576cf;
+  border-color: #ce7777;
   stroke: white;
-  background: #1f2334;
+  background: #312222;
 }
 .tile {
   width: 44px;
@@ -446,9 +446,9 @@ input::placeholder {
   padding: 12px 8px;
   overflow: auto;
   background:
-    radial-gradient(ellipse at center, #6d4ab425, transparent 70%),
-    radial-gradient(#303749 1px, transparent 1px) 0 0/17px 17px,
-    #131724;
+    radial-gradient(ellipse at center, #bb434325, transparent 70%),
+    radial-gradient(#483131 1px, transparent 1px) 0 0/17px 17px,
+    #211616;
 }
 .mapCanvas svg {
   width: 100%;
@@ -473,7 +473,7 @@ input::placeholder {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #a491ff;
+  background: #e2aeae;
 }
 .typeDonut {
   position: relative;
@@ -537,7 +537,7 @@ input::placeholder {
   flex-shrink: 0;
 }
 .fileRow svg:last-child {
-  color: #788299;
+  color: #9f7272;
 }
 .fileRow:last-child {
   border-bottom: 0;
@@ -551,8 +551,8 @@ input::placeholder {
   margin-top: 17px;
 }
 .progress {
-  background: #202436;
-  border: 1px solid #3c4054;
+  background: #332323;
+  border: 1px solid #563a3a;
   border-radius: 12px;
   overflow-wrap: anywhere;
 }
@@ -564,7 +564,7 @@ input::placeholder {
   max-height: 80vh;
   overflow: auto;
   border-right: 1px solid var(--rule);
-  background: #121622;
+  background: #1f1515;
 }
 .tree input {
   width: calc(100% - 24px);
@@ -578,7 +578,7 @@ input::placeholder {
   overflow-wrap: anywhere;
 }
 .tree button[aria-pressed="true"] {
-  background: #322951;
+  background: #5a2020;
 }
 .empty {
   display: grid;
@@ -610,12 +610,12 @@ input::placeholder {
   grid-template-columns: 74px 1fr 55px;
   align-items: center;
   gap: 14px;
-  color: #bec7de;
+  color: #d7c5c5;
   font-size: 13px;
   margin-top: 6px;
 }
 .meter > div > div {
-  background: #292f42;
+  background: #402b2b;
   border-radius: 10px;
   overflow: hidden;
 }
@@ -626,22 +626,22 @@ input::placeholder {
 .workspace section[aria-label="Ask this repository"],
 .workspace section[aria-label="Dependency graph"] {
   background: var(--card);
-  border-color: #363b51;
+  border-color: #503737;
   padding: 22px;
 }
 .workspace form button {
   min-height: 40px;
 }
 .workspace section[aria-label="Analysis history"] > button {
-  background: #101420;
+  background: #1d1313;
 }
 .workspace section[aria-label="Analysis history"] > button:hover {
-  background: #28243e;
+  background: #481a1a;
 }
 .workspace
   section[aria-label="Analysis history"]
   > button[aria-pressed="true"] {
-  box-shadow: inset 3px 0 #ac98ff;
+  box-shadow: inset 3px 0 #e4b3b3;
 }
 @media (max-width: 1150px) {
   .stats,
@@ -688,7 +688,7 @@ input::placeholder {
     display: block;
     position: fixed;
     inset: 0;
-    background: #070916b0;
+    background: #110c0cb0;
     z-index: 29;
   }
   .hamb {
@@ -837,7 +837,7 @@ input::placeholder {
   display: block;
   width: 100%;
   margin-top: 5px;
-  color: #f1f3fc;
+  color: #f8f5f5;
 }
 .comparePair button {
   height: 42px;
@@ -898,7 +898,7 @@ input::placeholder {
   color: var(--soft);
   position: sticky;
   top: 0;
-  background: #202537;
+  background: #342323;
   font-weight: 550;
 }
 .compareScroll :is(td, th):first-child {
@@ -954,7 +954,7 @@ input::placeholder {
 }
 .trendBar > div {
   height: 13px;
-  background: #24293b;
+  background: #392626;
   border-radius: 5px;
   overflow: hidden;
 }
@@ -999,13 +999,13 @@ input::placeholder {
   cursor: pointer;
 }
 .review .stat[aria-pressed="true"] {
-  border-color: #9985ff;
-  background: #292441;
+  border-color: #dfa5a5;
+  background: #4a1b1b;
 }
 .review .stat strong {
   display: block;
   font-size: 25px;
-  color: #fafaff;
+  color: #fdfcfc;
   margin-top: 6px;
 }
 .review .evolution {
@@ -1014,12 +1014,12 @@ input::placeholder {
 .reviewHint,
 .finding {
   font-size: 14px;
-  color: #b6c3dd;
+  color: #d4bfbf;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 .finding {
-  border-top: 1px solid #30374b;
+  border-top: 1px solid #493232;
   padding: 22px 0;
 }
 .finding h3 {
@@ -1044,7 +1044,7 @@ input::placeholder {
 }
 .sourceLink {
   display: inline;
-  color: #bfafff;
+  color: #eac4c4;
   text-align: left;
   overflow-wrap: anywhere;
   max-width: 100%;
@@ -1061,18 +1061,18 @@ input::placeholder {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
-  background: #121622;
+  background: #1f1515;
   border-radius: 9px;
   padding: 16px;
   margin-bottom: 14px;
 }
 .reviewSteps strong {
-  color: #eef1ff;
+  color: #f8f5f5;
   display: block;
   margin-bottom: 5px;
 }
 .reviewAI {
-  color: #bdb1ff;
+  color: #eac6c6;
 }
 @media (max-width: 700px) {
   .reviewSteps {
@@ -1098,7 +1098,7 @@ input::placeholder {
 }
 .healthGrid b,
 .healthGrid h2 {
-  color: #f2f5ff;
+  color: #f9f8f8;
 }
 .healthHead,
 .healthMeasure > div,
@@ -1128,17 +1128,17 @@ input::placeholder {
 }
 .scoreBlock {
   padding: 22px;
-  background: #211e39;
+  background: #401717;
   border-radius: 14px;
-  border: 1px solid #453d70;
+  border: 1px solid #7f2e2e;
 }
 .scoreBlock strong {
   font-size: 42px;
   letter-spacing: -1px;
-  color: #ebe8ff;
+  color: #f5f2f2;
 }
 .healthDelta {
-  color: #cabaff;
+  color: #edcccc;
 }
 .healthMeasure + .healthMeasure {
   margin-top: 15px;
@@ -1147,14 +1147,14 @@ input::placeholder {
   font-size: 12px;
 }
 .meter14 {
-  background: #272c41;
+  background: #3e2a2a;
   height: 7px;
   overflow: hidden;
   border-radius: 6px;
   margin: 6px 0;
 }
 .meter14 i {
-  background: #a492ff;
+  background: #e2afaf;
   display: block;
   height: 100%;
 }
@@ -1178,7 +1178,7 @@ input::placeholder {
   height: 9px;
   border-radius: 50%;
   margin-right: 7px;
-  background: #a492ff;
+  background: #e2afaf;
 }
 .debtList {
   max-height: 350px;
@@ -1222,7 +1222,7 @@ input::placeholder {
 }
 .guide15 h3,
 .guide15 h2 {
-  color: #f5f5ff;
+  color: #fbf9f9;
   font-weight: 600;
 }
 .guide15 label,
@@ -1268,15 +1268,15 @@ input::placeholder {
 }
 .focus15,
 .guide15 li {
-  background: #151b2c;
+  background: #271a1a;
   border: 1px solid var(--rule);
   border-radius: 12px;
   padding: 14px;
   margin: 10px 0;
 }
 .focus15 {
-  border-color: #7762d4;
-  background: #24203d;
+  border-color: #ca6c6c;
+  background: #441919;
 }
 .sides15 > div {
   flex: 1;
@@ -1290,7 +1290,7 @@ input::placeholder {
 }
 .guide15 .file15 {
   font-size: 15px;
-  color: #e5dfff;
+  color: #f1eded;
   font-weight: 600;
   margin: 6px 0;
 }
@@ -1306,8 +1306,8 @@ input::placeholder {
   min-width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #373153;
-  color: #d4c9ff;
+  background: #612323;
+  color: #f1d7d7;
 }
 .guide15 li p,
 .focus15 p {
@@ -1342,15 +1342,15 @@ input::placeholder {
 }
 .setup16 h2,
 .setup16 summary {
-  color: #eef1ff;
+  color: #f8f5f5;
 }
 .setup16 p {
   margin: 9px 0 0;
 }
 .setup16 .healthHead b {
   font-size: 12px;
-  color: #cfbfff;
-  border: 1px solid #544483;
+  color: #eed0d0;
+  border: 1px solid #923535;
   padding: 5px 10px;
   border-radius: 9px;
 }
@@ -1362,8 +1362,8 @@ input::placeholder {
 }
 .setup16 code {
   display: inline-block;
-  background: #111624;
-  color: #d6dfff;
+  background: #201515;
+  color: #eee7e7;
   padding: 3px 8px;
   border-radius: 6px;
   margin: 2px;
@@ -1398,7 +1398,7 @@ input::placeholder {
   }
 }
 .sandbox17 {
-  border-top: 2px solid #9682ff;
+  border-top: 2px solid #dea3a3;
 }
 .sandboxRow {
   display: flex;
@@ -1423,4 +1423,360 @@ input::placeholder {
   overflow-wrap: anywhere;
   max-height: 240px;
   overflow: auto;
+}
+.shell {
+  --bg: #101619;
+  --card: #182125;
+  --soft: #adc0c4;
+  --accent: #79e4c8;
+  --rule: #303e42;
+  background: var(--bg);
+  min-height: 100vh;
+  color: #f3f6f5;
+}
+.shell .brand > span,
+.shell .primary {
+  background: #82e6c6;
+  color: #092920;
+  border: 0;
+  box-shadow: none;
+}
+.shell .primary:hover {
+  background: #a4f4db;
+  color: #092920;
+}
+.shell .panel,
+.shell .repoPicker,
+.shell button,
+.shell input,
+.shell select {
+  border-radius: 7px;
+}
+.shell .rail {
+  background: #0c1214;
+}
+.shell .rail nav button[aria-current] {
+  box-shadow: inset 3px 0 #87e4cc;
+  background: #173731;
+  color: #ddfff6;
+}
+.shell .rail nav p {
+  margin-top: 17px;
+}
+.shell .rail nav button {
+  padding-block: 8px;
+}
+.shell .bar {
+  height: 65px;
+  background: #131b1e;
+}
+.shell .workspace h1 {
+  font-weight: 640;
+  letter-spacing: -0.04em;
+}
+.shell .hero {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 22px;
+}
+.taskStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.taskStrip button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  background: #1e2b2e;
+  color: #bde5dd;
+  border: 1px solid var(--rule);
+}
+.taskStrip button:hover {
+  border-color: var(--accent);
+}
+.landing {
+  color-scheme: light;
+  background: #f6f6f0;
+  color: #112c28;
+  min-height: 100vh;
+  padding: 0 max(5%, calc((100% - 1260px) / 2));
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+.landing header,
+.landing header strong,
+.landing button,
+.landing a,
+.landing form,
+.traceTitle,
+.trace footer,
+.homeTasks h3,
+.homeFoot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.landing header {
+  height: 88px;
+  border-bottom: 1px solid #d6dcd4;
+  gap: 30px;
+}
+.landing header strong {
+  font-size: 24px;
+  letter-spacing: -1px;
+  margin-right: auto;
+}
+.landing header strong svg {
+  width: 36px;
+  height: 36px;
+  color: #006856;
+}
+.landing button,
+.landing a {
+  font-weight: 600;
+}
+.landing header button,
+.landing form button {
+  background: #0a5546;
+  color: white;
+  padding: 13px 19px;
+  border-radius: 7px;
+}
+.landing button:hover {
+  color: #08745e;
+}
+.landing header button:hover,
+.landing form button:hover {
+  background: #10332d;
+  color: white;
+}
+.landingHero {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  gap: 6%;
+  padding: clamp(52px, 7vw, 105px) 0;
+}
+.landing small {
+  color: #116955;
+  font:
+    600 12px Consolas,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.landingHero h1 {
+  font-size: clamp(46px, 5.25vw, 80px);
+  line-height: 1.04;
+  letter-spacing: -0.058em;
+  font-weight: 640;
+  margin: 19px 0 23px;
+}
+.landingHero em {
+  font-family: Georgia, serif;
+  color: #006450;
+  font-weight: 400;
+}
+.landingHero > div > p {
+  font-size: 18px;
+  line-height: 1.55;
+  color: #445b54;
+  max-width: 520px;
+}
+.landing form {
+  background: white;
+  border: 1px solid #bbcac2;
+  padding: 7px 7px 7px 16px;
+  margin: 30px 0 10px;
+  border-radius: 10px;
+  box-shadow: 0 5px 16px #12383208;
+}
+.landing form input {
+  border: 0;
+  background: none;
+  flex: 1;
+  padding: 8px;
+  font-size: 15px;
+}
+.landing input::placeholder {
+  color: #67736e;
+}
+.homeNote,
+.homeFoot {
+  font-size: 13px;
+  color: #50675d;
+}
+.trace {
+  background: #101e21;
+  color: white;
+  border-radius: 18px;
+  border: 1px solid #294444;
+  box-shadow: 0 24px 42px -26px #00251e80;
+  overflow: hidden;
+}
+.traceTitle,
+.trace footer {
+  padding: 20px 6%;
+  font-weight: 600;
+}
+.traceTitle span,
+.trace footer {
+  color: #a5bdb9;
+  font-size: 13px;
+  font-weight: 400;
+}
+.traceTitle span,
+.trace footer button {
+  margin-left: auto;
+}
+.traceNodes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 42px 6%;
+  position: relative;
+  background: radial-gradient(#36484a 1px, transparent 1px) 0 0/16px 16px;
+}
+.traceNodes:before {
+  content: "";
+  position: absolute;
+  inset: 50% 10% auto;
+  border-top: 2px dashed #63948a;
+}
+.traceNodes button {
+  position: relative;
+  flex-direction: column;
+  background: #192d30;
+  color: #cfdfdc;
+  border: 1px solid #42605d;
+  border-radius: 9px;
+  width: 28%;
+  padding: 16px 0;
+  font:
+    14px Consolas,
+    monospace;
+}
+.traceNodes button[aria-pressed="true"],
+.traceNodes button:hover {
+  background: #a0f2d2;
+  color: #10342c;
+  border-color: #a0f2d2;
+}
+.traceCode {
+  margin: 7px 6% 0;
+}
+.traceCode small {
+  float: right;
+  color: #8cddc6;
+}
+.trace h3,
+.homeTasks h3 {
+  font-weight: 650;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+.traceCode p {
+  color: #b6c7c8;
+  margin: 5px 0 17px;
+}
+.trace pre {
+  background: #091316;
+  padding: 16px;
+  border-radius: 8px;
+  color: #f9c584;
+  font:
+    14px/1.8 Consolas,
+    monospace;
+}
+.trace pre span {
+  margin-right: 18px;
+  color: #859896;
+}
+.trace footer button {
+  color: #a0f2d2;
+  border: 1px solid #43605d;
+  padding: 7px;
+  border-radius: 6px;
+}
+.homeTasks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px;
+  padding: 38px 0 54px;
+  border-top: 1px solid #cdd8d2;
+}
+.homeTasks button {
+  display: block;
+  text-align: left;
+  align-self: start;
+}
+.homeTasks button > svg {
+  color: #00745b;
+  margin-bottom: 18px;
+}
+.homeTasks p {
+  font-weight: 400;
+  color: #50645e;
+  margin-top: 8px;
+  font-size: 15px;
+}
+.homeFoot {
+  border-top: 1px solid #cdd8d2;
+  padding: 22px 0;
+  justify-content: space-between;
+}
+@media (max-width: 980px) {
+  .landingHero {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .homeTasks {
+    grid-template-columns: 1fr 1fr;
+  }
+  .landingHero h1 {
+    font-size: clamp(42px, 9vw, 72px);
+  }
+}
+@media (max-width: 600px) {
+  .landing header {
+    gap: 8px;
+    height: 72px;
+  }
+  .landing header a {
+    display: none;
+  }
+  .landing header button,
+  .landing form button {
+    padding: 11px 12px;
+    font-size: 13px;
+  }
+  .landing form {
+    padding-left: 8px;
+    gap: 1px;
+  }
+  .landing form input {
+    font-size: 13px;
+  }
+  .traceNodes button,
+  .trace pre {
+    font-size: 12px;
+  }
+  .homeTasks {
+    grid-template-columns: 1fr;
+  }
+  .traceTitle span,
+  .homeFoot span {
+    font-size: 11px;
+  }
+  .homeFoot span {
+    text-align: right;
+  }
+  .taskStrip button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .landingHero {
+    padding: 38px 0;
+  }
 }

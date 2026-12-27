@@ -82,7 +82,7 @@ function Trend({
                     p.id === target
                       ? "#53d5bc"
                       : p.id === base
-                        ? "#a491ff"
+                        ? "#e2aeae"
                         : "#657995",
                 }}
               />
@@ -92,7 +92,7 @@ function Trend({
         ))}
       </div>
       <small>
-        Oldest import first · Violet marks the base and mint marks the target.
+        Oldest import first · Amber marks the base and mint marks the target.
         Import order can differ from Git history.
       </small>
     </section>

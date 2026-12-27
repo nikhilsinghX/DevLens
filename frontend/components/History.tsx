@@ -49,7 +49,7 @@ export function History({active, busy, reopen}: {
       : !page.items.length ? <p className="text-slate-400">No saved imports yet.</p>
       : page.items.map(item=><button key={item.analysis_id} disabled={busy}
           onClick={()=>reopen(item.analysis_id)} aria-pressed={item.analysis_id===active}
-          className="flex flex-wrap w-full items-center justify-between gap-2 text-left p-3 mt-2 rounded-lg bg-slate-900 hover:bg-slate-800 aria-pressed:bg-violet-950">
+          className="flex flex-wrap w-full items-center justify-between gap-2 text-left p-3 mt-2 rounded-lg bg-slate-900 hover:bg-slate-800 aria-pressed:bg-emerald-950">
           <span className="break-all">{item.repository}<small className="block text-slate-300">
             {item.commit?.slice(0,8) || "No revision"} · {new Date(item.created_at).toLocaleString()}
           </small></span>
@@ -57,7 +57,7 @@ export function History({active, busy, reopen}: {
             {item.status==="ready" ? "Open snapshot →" : "View failure →"}
           </span>
         </button>)}
-    <div className="flex gap-4 text-violet-300 mt-2">
+    <div className="flex gap-4 text-emerald-300 mt-2">
       {offset>0 && <button onClick={()=>setOffset(offset-size)}>← Newer</button>}
       {page?.more && <button onClick={()=>setOffset(offset+size)}>Older →</button>}
     </div>

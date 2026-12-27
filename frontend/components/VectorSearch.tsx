@@ -60,15 +60,15 @@ export function VectorSearch({id,busy,open}:Props) {
       <input name="query" aria-label="Search code" required maxLength={500} disabled={pending}
         placeholder="Where are Python functions parsed?" className="flex-1 min-w-0 bg-slate-950 p-3 rounded-lg"/>
       {pending ? <button type="button" onClick={()=>active.current?.abort()}>Stop</button> :
-        <button type="submit" className="bg-violet-700 px-4 rounded-lg">Search</button>}
+        <button type="submit" className="bg-emerald-700 px-4 rounded-lg">Search</button>}
     </form>
     <p role="status" className="text-sm text-slate-400">{message}</p>
     {hits.map(hit=><button key={hit.position+":"+hit.ordinal} disabled={busy}
-      className="block w-full text-left mt-3 p-3 rounded-lg bg-slate-950 hover:ring-1 ring-violet-400"
+      className="block w-full text-left mt-3 p-3 rounded-lg bg-slate-950 hover:ring-1 ring-emerald-400"
       onClick={()=>open(hit.position,hit.path,hit)}>
       <span className="float-right text-teal-300">{hit.ranking===undefined ? "Cosine " : "Rank score "}{(hit.ranking??hit.score).toFixed(3)}</span>
       <span className="break-all">{hit.path} · L{hit.start}–{hit.end} {hit.qualified}</span>
-      {hit.ranking!==undefined && <small className="block text-violet-300 break-words">
+      {hit.ranking!==undefined && <small className="block text-emerald-300 break-words">
         Cosine {hit.score.toFixed(3)} {hit.symbol_match && " · exact symbol"}
         {!!hit.matched?.length && " · terms: "+hit.matched.slice(0,6).join(", ")}
       </small>}
