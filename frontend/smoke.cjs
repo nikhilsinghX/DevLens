@@ -187,6 +187,15 @@ const path = require("node:path");
       const frame = p.frameLocator(".viewer iframe");
       await frame.locator("summary").first().click();
       await frame.locator("details[open]").waitFor();
+      await p
+        .locator(".viewer article")
+        .filter({ hasText: "summary · lines 6" })
+        .waitFor();
+      await frame.locator("h1").click();
+      await p
+        .locator(".viewer article")
+        .filter({ hasText: "h1 · lines 5" })
+        .waitFor();
       await button("Restart preview").click();
       await button("Mobile width").click();
       await check("Static preview");

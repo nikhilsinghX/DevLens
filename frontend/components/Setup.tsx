@@ -21,7 +21,11 @@ type Project = {
 type Props = {
   id: string;
   files: { id: number; path: string }[];
-  open: (index: number, path: string) => void;
+  open: (
+    index: number,
+    path: string,
+    span?: { start: number; end: number },
+  ) => void;
 };
 export function Setup({ id, files, open }: Props) {
   const [data, save] = useState<{ projects: Project[]; skipped: number }>();
@@ -57,6 +61,7 @@ export function Setup({ id, files, open }: Props) {
     <div className="setup16">
       <Preview
         files={files}
+        open={open}
         read={async (f) => {
           const res = await fetch("/api/v1/analysis/" + id + "/files/" + f.id);
           if (!res.ok)

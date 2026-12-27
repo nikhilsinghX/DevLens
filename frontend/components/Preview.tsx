@@ -25,6 +25,8 @@ export async function renderPage(
   read: (e: Entry) => Promise<string>,
 ) {
   if (source.length > 250000) throw Error("HTML exceeds 250 KB text limit.");
+  const nonce = crypto.randomUUID();
+  const ranges: { start: number; end: number; tag: string }[] = [];
   const logs: string[] = [];
   let count = 0;
   const styles: string[] = [];
@@ -60,6 +62,12 @@ export async function renderPage(
       else logs.push("Stylesheet missing, external or over limit.");
     }
     if (!tags.has(t)) return "";
+    const loc = n.sourceCodeLocation;
+    const ref = loc
+      ? ' data-ref="' +
+        (ranges.push({ start: loc.startLine, end: loc.endLine, tag: t }) - 1) +
+        '" '
+      : " ";
     const attrs = n.attrs
       .filter((a) =>
         ["class", "style", "id", "open", "title", "dir"].includes(a.name),
@@ -69,7 +77,7 @@ export async function renderPage(
     return (
       "<" +
       t +
-      " " +
+      ref +
       attrs +
       ">" +
       children() +
@@ -90,14 +98,26 @@ export async function renderPage(
   );
   return {
     logs,
-    doc: `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>${styles.join("\n").replaceAll("<", "\\3c ")}</style><body>${html}`,
+    ranges,
+    source,
+    nonce,
+    doc: `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>${styles.join("\n").replaceAll("<", "\\3c ")}</style><body><script nonce="${nonce}">document.addEventListener('click',event=>{
+ const node=event.target.closest('[data-ref]')
+ if(node)parent.postMessage({session:'${nonce}',index:Number(node.dataset.ref)},'*')
+},true)</script>${html}`,
   };
 }
 export function Preview({
   files,
   read,
+  open,
 }: {
   files: Entry[];
+  open?: (
+    id: number,
+    path: string,
+    span: { start: number; end: number },
+  ) => void;
   read: (file: Entry) => Promise<string>;
 }) {
   const pages = files
@@ -111,9 +131,27 @@ export function Preview({
   const [page, set] = useState<Awaited<ReturnType<typeof renderPage>>>();
   const [message, status] = useState("");
   const [mobile, toggle] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [index, pick] = useState(-1);
+  const selected = page?.ranges[index];
+  useEffect(() => {
+    if (!page) return;
+    function receive(event: MessageEvent) {
+      if (
+        event.source === frame.current?.contentWindow &&
+        event.origin === "null" &&
+        event.data?.session === page?.nonce &&
+        Number.isInteger(event.data.index)
+      )
+        pick(event.data.index);
+    }
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, [page]);
   const generation = useRef(0);
   function stop(reason: string) {
     generation.current++;
+    pick(-1);
     set(undefined);
     status(reason);
   }
@@ -179,13 +217,44 @@ export function Preview({
       <p role="status">{message}</p>
       {page && (
         <>
+          <p>
+            Inspect · Click a rendered element to see its original HTML lines.
+          </p>
           <iframe
             title="Static site preview"
-            sandbox=""
+            sandbox="allow-scripts"
+            ref={frame}
             referrerPolicy="no-referrer"
             style={{ maxWidth: mobile ? 375 : "100%" }}
             srcDoc={page.doc}
           />
+          {selected && (
+            <article>
+              <strong>
+                {path || "example.html"} · {selected.tag} · lines{" "}
+                {selected.start}–{selected.end}
+              </strong>
+              <pre>
+                {page.source
+                  .split("\n")
+                  .slice(
+                    selected.start - 1,
+                    Math.min(selected.end, selected.start + 9),
+                  )
+                  .join("\n")
+                  .slice(0, 1500)}
+              </pre>
+              {open && path && (
+                <button
+                  onClick={() =>
+                    open(pages.find((f) => f.path === path)!.id, path, selected)
+                  }
+                >
+                  Open in Code explorer
+                </button>
+              )}
+            </article>
+          )}
           <details>
             <summary>Logs</summary>
             {page.logs.map((l, i) => (
