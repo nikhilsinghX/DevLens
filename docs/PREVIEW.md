@@ -1,6 +1,6 @@
 # Static preview
 
-Import a public repository and open Live Preview. Pick an HTML entry or the built-in example. Start preview, expand River trail, switch width, restart and stop. A five-minute timer disposes of the frame. Logs count parsed nodes and flag missing styles. New snapshots include CSS.
+Choose Try example on the public homepage to explore Weekend walks. For an imported project, only HTML from that snapshot is selectable. [Milestone 24](learning-notes/24-imports-and-preview.md) explains unavailable previews and source matching. Start preview, expand River trail, switch width, restart and stop. A five-minute timer disposes of the frame. Logs count parsed nodes and flag missing styles. New snapshots include CSS.
 
 parse5 reads markup as data. DevLens rebuilds selected text and layout tags in a sandboxed frame with an opaque origin. Only inline styles and up to four snapshot stylesheets are considered. Scripts from the repository, external resources, navigation, images, forms, package installation and server processes are excluded. CSS can still alter the appearance and rendering cost inside the frame. Do not enter credentials. A client-rendered React shell needs a static export.
 

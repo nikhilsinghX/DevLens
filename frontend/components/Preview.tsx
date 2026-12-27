@@ -2,14 +2,6 @@
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import { useEffect, useRef, useState } from "react";
 export type Entry = { id: number; path: string };
-export const example = `<!doctype html>
-<style>body{font:18px system-ui;background:#fffbec;color:#133d36;padding:8%}summary{cursor:pointer;border-top:1px solid;padding:20px 0}h1{font-size:clamp(30px,6vw,62px);letter-spacing:-.05em}</style>
-<main>
-<small>FIELD NOTES / 01</small>
-<h1>Weekend walks</h1>
-<details><summary>River trail · 4 km</summary>Start at the old bridge.</details>
-<details><summary>Hill loop · 6 km</summary>Bring water for the climb.</details>
-</main>`;
 type Node = DefaultTreeAdapterMap["node"];
 const tags = new Set(
   "main header nav footer article aside section div span p h1 h2 h3 h4 h5 h6 b strong i em small s u br hr a button ul li ol pre code blockquote table thead tbody tr th td details summary figure figcaption mark time label".split(
@@ -86,7 +78,9 @@ export async function renderPage(
   }
   const html = walk(parse(source, { sourceCodeLocationInfo: true }), 0);
   if (!html.replace(/<[^>]*>/g, "").trim())
-    throw Error("No supported markup. Select a static HTML entry.");
+    throw Error(
+      "Preview unavailable. No supported static content was found. JavaScript is disabled. Choose another HTML file or use a pre-rendered export.",
+    );
   for (const file of links) {
     const css = await read(file);
     if (css.length <= 200000) styles.push(css);
@@ -165,28 +159,37 @@ export function Preview({
     const current = generation.current;
     try {
       const entry = pages.find((f) => f.path === path);
-      const result = await renderPage(
-        entry ? await read(entry) : example,
-        path,
-        files,
-        read,
-      );
+      if (!entry)
+        throw Error(
+          "Preview unavailable. Choose an HTML file from this snapshot.",
+        );
+      const result = await renderPage(await read(entry), path, files, read);
       if (current === generation.current) {
         set(result);
-        status("Running · five-minute session");
+        status("Running · " + path + " · five-minute session");
       }
     } catch (e) {
       if (current === generation.current)
         status(e instanceof Error ? e.message : "Unable to read snapshot.");
     }
   }
+  if (!pages.length)
+    return (
+      <section className="viewer panel pad">
+        <h2>Preview unavailable</h2>
+        <p>
+          No HTML file was loaded in this snapshot. Check the import coverage or
+          setup information. For a JavaScript app, import a pre-rendered HTML
+          export. Server processes and builds are disabled.
+        </p>
+      </section>
+    );
   return (
     <section className="viewer panel pad">
       <h2>Static preview</h2>
       <p>
-        {!pages.length && "No HTML in this snapshot. "}Only HTML and CSS are
-        rendered. Try native controls such as expandable sections. Apps
-        requiring a JavaScript build or server cannot run here.
+        Only HTML and CSS are rendered. Try native controls such as expandable
+        sections. Apps requiring a JavaScript build or server cannot run here.
       </p>
       <div>
         <select
@@ -200,7 +203,6 @@ export function Preview({
           {pages.map((f) => (
             <option key={f.id}>{f.path}</option>
           ))}
-          <option value="">Built-in example</option>
         </select>
         <button onClick={launch}>
           {page ? "Restart preview" : "Start preview"}
@@ -231,8 +233,7 @@ export function Preview({
           {selected && (
             <article>
               <strong>
-                {path || "example.html"} · {selected.tag} · lines{" "}
-                {selected.start}–{selected.end}
+                {path} · {selected.tag} · lines {selected.start}–{selected.end}
               </strong>
               <pre>
                 {page.source

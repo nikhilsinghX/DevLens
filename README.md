@@ -4,7 +4,7 @@
 
 Explore public GitHub repositories. Start with **Try example → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
 
-**Browser edition** reads selected public files directly from GitHub. Follow possible imports, check setup clues and inspect static HTML and CSS. [Limits and deployment](docs/HOSTING.md) · [Preview mechanics](docs/PREVIEW.md) · [Test results](docs/PREVIEW-TESTS.md)
+**Browser edition** reads selected public files directly from GitHub. [Trace Python and JavaScript/TypeScript imports to source lines](docs/learning-notes/24-imports-and-preview.md), check setup clues and inspect static HTML and CSS. [Limits and deployment](docs/HOSTING.md) · [Preview mechanics](docs/PREVIEW.md) · [Test results](docs/PREVIEW-TESTS.md)
 
 **Local edition** adds PostgreSQL snapshots, Python analysis, architecture, comparison, code review, search, AI and a separate WebAssembly sandbox. [Fresh checkout](#recreate-dependencies-on-a-fresh-checkout). Full builds and imported servers remain disabled.
 

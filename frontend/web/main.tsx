@@ -1,7 +1,9 @@
 import React, { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Landing } from "../components/Landing";
-import { Preview, example } from "../components/Preview";
+import { example } from "./example";
+import { analyzeImports } from "./imports";
+import { Preview } from "../components/Preview";
 import { analyze, type Snapshot } from "./github";
 import "../app/globals.css";
 import "./style.css";
@@ -51,6 +53,7 @@ function App() {
       filter("");
       highlight(0);
       refresh((n) => n + 1);
+      expand(60);
       set(result);
     } catch (err) {
       fail(
@@ -66,6 +69,11 @@ function App() {
       wait(false);
     }
   }
+  const { relations: imports, warnings } = React.useMemo(
+    () => analyzeImports(project?.files ?? []),
+    [project],
+  );
+  const [shown, expand] = useState(60);
   if (!project)
     return (
       <>
@@ -106,20 +114,6 @@ function App() {
         ?.scrollIntoView({ block: "center" }),
     );
   }
-  const imports = files
-    .filter((f) => /\.[jt]sx?$|\.py$/.test(f.path))
-    .flatMap((f) =>
-      Array.from(
-        f.text.matchAll(
-          /^[ \t]*(?:from\s+([.\w]+)\s+import|import\s+([.\w]+)\s*$|import[^;\n]*?['"]([^'"]+)['"])/gm,
-        ),
-        (m) => ({
-          file: f,
-          name: m[1] || m[2] || m[3],
-          line: f.text.slice(0, m.index).split("\n").length,
-        }),
-      ).slice(0, 30),
-    );
   const setup = files.filter((f) =>
     /package\.json|requirements\.txt|pyproject\.toml|index\.html$/i.test(
       f.path,
@@ -131,6 +125,7 @@ function App() {
         <button
           disabled={busy}
           onClick={() => {
+            expand(60);
             set(undefined);
             filter("");
             highlight(0);
@@ -240,17 +235,41 @@ function App() {
         ))}
         <h2>Import trail</h2>
         <p>
-          Possible Python and JavaScript imports. Select a match to check the
-          line.
+          {imports.length} import references in loaded files. Choose a source
+          line to inspect it. File matches are candidates only. Unresolved
+          references may be external, built in or missing from this snapshot.
         </p>
+        {warnings.length > 0 && (
+          <details>
+            <summary>
+              Syntax warnings in {warnings.length} files · results may be
+              incomplete
+            </summary>
+            {warnings.join(", ")}
+          </details>
+        )}
         <div className="trail">
           {!imports.length &&
             "No imports detected in the loaded files. Dependencies remain unknown."}
-          {imports.slice(0, 60).map((m, i) => (
-            <button key={i} onClick={() => show(m.file.id, m.line)}>
-              {m.file.path}:{m.line} → {m.name}
-            </button>
+          {imports.slice(0, shown).map((m, i) => (
+            <div key={i}>
+              <button onClick={() => show(m.file.id, m.line)}>
+                {m.file.path}:{m.line} → {m.name}
+              </button>
+              {m.target ? (
+                <button onClick={() => show(m.target!.id)}>
+                  Possible file · {m.target.path}
+                </button>
+              ) : (
+                <span>{m.dynamic ? "Dynamic · unresolved" : "Unresolved"}</span>
+              )}
+            </div>
           ))}
+          {imports.length > shown && (
+            <button onClick={() => expand((n) => n + 60)}>
+              Show more imports
+            </button>
+          )}
         </div>
       </section>
       <div id="Live">

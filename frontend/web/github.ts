@@ -104,7 +104,7 @@ export async function analyze(
       f.type === "blob" &&
       f.mode.startsWith("100") &&
       f.size <= 200000 &&
-      /\.(html|css|py|md|tsx?|jsx?|toml)$|(^|\/)(package\.json|requirements\.txt)$/i.test(
+      /\.(html|css|py|md|tsx?|jsx?|[cm]js|toml)$|(^|\/)(package\.json|requirements\.txt)$/i.test(
         f.path,
       ) &&
       !/(^|\/)(\.|node_modules\/|vendor\/|venv\/)|secret|credential|\.min\./i.test(

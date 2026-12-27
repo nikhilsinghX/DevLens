@@ -182,25 +182,14 @@ const path = require("node:path");
       }
       await goto("Live Preview");
       await p.getByText("Setup diagnosis", { exact: true }).waitFor();
-      await p.locator(".viewer select").selectOption("");
-      await button("Start preview").click();
-      const frame = p.frameLocator(".viewer iframe");
-      await frame.locator("summary").first().click();
-      await frame.locator("details[open]").waitFor();
-      await p
-        .locator(".viewer article")
-        .filter({ hasText: "summary · lines 6" })
-        .waitFor();
-      await frame.locator("h1").click();
-      await p
-        .locator(".viewer article")
-        .filter({ hasText: "h1 · lines 5" })
-        .waitFor();
-      await button("Restart preview").click();
-      await button("Mobile width").click();
-      await check("Static preview");
-      await button("Stop preview").click();
-      assert.equal(await p.locator(".viewer iframe").count(), 0);
+      assert.equal(await p.locator(".viewer option[value='']").count(), 0);
+      if (await p.locator(".viewer select").count()) {
+        assert.ok(await p.locator(".viewer select").inputValue());
+      } else {
+        await p.getByText("Preview unavailable", { exact: true }).waitFor();
+        assert.equal(await button("Start preview").count(), 0);
+      }
+      await check("Snapshot-only preview");
       await button("Run self-test").click();
       await p.getByText("Self-test passed").waitFor();
       await check("JavaScript sandbox");

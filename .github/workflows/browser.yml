@@ -17,6 +17,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx --no-install playwright-core install --with-deps chromium
+      - run: node imports.test.mjs
       - run: node preview.test.mjs
       - run: npm run build:web
       - run: node public.test.mjs

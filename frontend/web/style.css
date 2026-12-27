@@ -129,3 +129,21 @@
 .publicApp .coverage h2 {
   margin-top: 0;
 }
+
+.trail > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #304142;
+  padding: 4px 0;
+}
+.trail > div > span {
+  color: #bdceca;
+  font-size: 13px;
+  padding-inline: 8px;
+}
+.trail > div button {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

@@ -33,7 +33,19 @@ try {
     await fits();
     await click("Try example");
     await click("Start preview");
-    await p.frameLocator("iframe").locator("h1").click();
+    const frame = p.frameLocator("iframe");
+    await frame.locator("summary").first().click();
+    await frame.locator("details[open]").waitFor();
+    await p
+      .locator(".viewer article")
+      .filter({ hasText: "summary · lines 6" })
+      .waitFor();
+    await click("Restart preview");
+    await click("Mobile width");
+    await click("Stop preview");
+    assert.equal(await p.locator("iframe").count(), 0);
+    await click("Start preview");
+    await frame.locator("h1").click();
     await click("Open in Code explorer");
     await p
       .locator("#sourceLine")
@@ -79,6 +91,10 @@ try {
     console.log(width, await p.locator(".publicApp>p").innerText());
     await click("Start preview");
     await p.frameLocator("iframe").locator("body").waitFor();
+    assert.equal(await p.locator(".viewer option").count(), 1);
+    if (!live)
+      assert.equal(await frame.locator("h1").innerText(), "Imported fixture");
+    assert.equal(await p.getByText("Built-in example").count(), 0);
     await fits();
     assert.deepEqual(errors, []);
     await p.close();
@@ -128,6 +144,8 @@ try {
   await button("Analyze");
   await page.getByText(/1 of 24 common paths/).waitFor();
   await page.getByText(/Dependencies remain unknown/).waitFor();
+  await page.getByText("Preview unavailable", { exact: true }).waitFor();
+  assert.equal(await page.getByText("Start preview").count(), 0);
   mode = "denied";
   await button("Retry import");
   await page.getByText(/Previous results retained/).waitFor();
@@ -154,6 +172,72 @@ try {
   );
   console.log(
     "Intake checks passed: empty, README only, retry failure, pinned fallback, nested manifests, truncation and caps",
+  );
+  await page.unroute("https://api.github.com/**");
+  await page.unroute("https://raw.githubusercontent.com/**");
+  const fixture = {
+    "main.py":
+      "import numpy as np\nimport os, sys\nfrom pathlib import Path\nimport re # regex",
+    "src/view.ts": 'import {a} from "./lib"',
+    "src/lib.ts": "export const a=1",
+  };
+  await page.route("https://api.github.com/**", (r) =>
+    r.fulfill({
+      json: r.request().url().includes("/commits/")
+        ? { sha }
+        : { tree: Object.keys(fixture).map(blob) },
+    }),
+  );
+  await page.route("https://raw.githubusercontent.com/**", (r) =>
+    r.fulfill({
+      body: fixture[
+        r
+          .request()
+          .url()
+          .split(sha + "/")[1]
+      ],
+    }),
+  );
+  async function reopen() {
+    await button("← DevLens / New repository");
+    await page
+      .locator("input[name=url]")
+      .fill("https://github.com/example/project");
+    await button("Analyze");
+    await page.locator(".trail").waitFor();
+  }
+  await reopen();
+  await page.getByText("Preview unavailable", { exact: true }).waitFor();
+  assert.equal(await page.locator(".viewer button,iframe").count(), 0);
+  assert.equal(await page.locator(".trail span").count(), 5);
+  await button("main.py:2 → sys");
+  await page
+    .locator("#sourceLine")
+    .filter({ hasText: "import os, sys" })
+    .waitFor();
+  await button("Possible file · src/lib.ts");
+  await page
+    .locator("#sourceLine")
+    .filter({ hasText: "export const a" })
+    .waitFor();
+  fixture["index.html"] = '<div id="root"></div><script src="app.js"></script>';
+  fixture["docs/help.html"] = "<h1>Project help</h1>";
+  await reopen();
+  await button("Start preview");
+  await page.getByText(/Preview unavailable.*static content/).waitFor();
+  assert.equal(await page.locator("iframe").count(), 0);
+  await page.locator(".viewer select").selectOption("docs/help.html");
+  await button("Start preview");
+  await page.frameLocator("iframe").getByText("Project help").click();
+  await button("Open in Code explorer");
+  await page
+    .locator("#sourceLine")
+    .filter({ hasText: "Project help" })
+    .waitFor();
+  await page.locator(".viewer select").selectOption("index.html");
+  assert.equal(await page.locator("iframe,.viewer article").count(), 0);
+  console.log(
+    "Verified source and target links, absent HTML, JS-only entry, real HTML identity and selection reset",
   );
   await page.close();
 } finally {

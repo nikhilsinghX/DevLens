@@ -5,9 +5,8 @@ const vite = await createServer({
   server: { middlewareMode: true, hmr: false },
   appType: "custom",
 });
-const { renderPage, example } = await vite.ssrLoadModule(
-  "/components/Preview.tsx",
-);
+const { example } = await vite.ssrLoadModule("/web/example.ts");
+const { renderPage } = await vite.ssrLoadModule("/components/Preview.tsx");
 await vite.close();
 const browser = await chromium.launch(
   process.env.CI ? {} : { channel: "msedge" },
