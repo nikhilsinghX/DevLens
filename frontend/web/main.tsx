@@ -8,7 +8,8 @@ import {
 import React, { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Landing } from "../components/Landing";
-import { example } from "./example";
+import { Brief } from "../components/Brief";
+import { demo } from "./example";
 import { analyzeImports } from "./imports";
 import { Preview } from "../components/Preview";
 import { analyze, type Snapshot } from "./github";
@@ -16,31 +17,9 @@ import "../app/globals.css";
 import "./style.css";
 import "../components/study.css";
 import { StudyGuide } from "../components/StudyGuide";
-const demo: Snapshot = {
-  name: "Example / Weekend walks",
-  sha: "example",
-  total: 4,
-  partial: false,
-  files: [
-    { id: 0, path: "index.html", text: example },
-    {
-      id: 3,
-      path: "README.md",
-      text: "# Weekend walks\n\nExplore two walking trails on a static page. The separate Python example shows how a script imports a route name.",
-    },
-    {
-      id: 1,
-      path: "main.py",
-      text: "from routes import trail\nprint(trail())",
-    },
-    {
-      id: 2,
-      path: "routes.py",
-      text: 'def trail():\n    return "River trail"',
-    },
-  ],
-};
+const guideSections = ["walkthrough", "Reading", "Stack", "Setup"];
 function App() {
+  const [panel, display] = useState("project");
   const [project, set] = useState<Snapshot>();
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
@@ -88,6 +67,7 @@ function App() {
       refresh((n) => n + 1);
       expand(60);
     }
+    display(guideSections.includes(view) ? "Overview" : view);
     current.current = item;
     set(item);
     filter("");
@@ -97,7 +77,7 @@ function App() {
       valid
         ? view === "Source" && start
           ? "sourceLine"
-          : view === "project"
+          : !guideSections.includes(view)
             ? undefined
             : view
         : "missing",
@@ -179,9 +159,14 @@ function App() {
         }
         const item = current.current;
         if (
-          ["Overview", "Live", "Source", "walkthrough", "project"].includes(
-            view,
-          ) &&
+          [
+            "Overview",
+            "Imports",
+            "Live",
+            "Source",
+            ...guideSections,
+            "project",
+          ].includes(view) &&
           name &&
           (!start || path)
         ) {
@@ -230,7 +215,21 @@ function App() {
           go={(to) => {
             if (!busy) {
               fail("");
-              apply(demo, ["Live", "Overview"].includes(to) ? to : "project");
+              const page = demo.files.find((f) => f.path === to);
+              if (page)
+                apply(
+                  demo,
+                  "Source",
+                  page.path,
+                  page.path === "index.html" ? 5 : 1,
+                );
+              else
+                apply(
+                  demo,
+                  ["Live", "Overview", "Imports", "Setup"].includes(to)
+                    ? to
+                    : "project",
+                );
             }
           }}
           submit={submit}
@@ -263,23 +262,35 @@ function App() {
     navigate(
       address(project!, "Source", files.find((f) => f.id === n)!.path, start),
     );
+    display("Source");
     pick(n);
     highlight(start);
     position("sourceLine");
+  }
+  function switchPanel(view: string) {
+    problem("");
+    navigate(address(project!, view, file.path, line));
+    display(guideSections.includes(view) ? "Overview" : view);
+    position(
+      view === "Source" && line
+        ? "sourceLine"
+        : guideSections.includes(view)
+          ? view
+          : undefined,
+    );
   }
   function section(view: string, label: string) {
     const href = address(project!, view, file.path, line);
     return (
       <a
         key={view}
+        aria-current={panel === view ? "page" : undefined}
         className={view === "walkthrough" ? "returnGuide" : undefined}
         href={href}
         onClick={(e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           e.preventDefault();
-          problem("");
-          navigate(href);
-          position(view === "Source" && line ? "sourceLine" : view);
+          switchPanel(view);
         }}
       >
         {label}
@@ -329,12 +340,24 @@ function App() {
           {missing}
         </p>
       )}
-      <nav>
-        {["Overview", "Live preview", "Source"].map((s) =>
-          section(s.split(" ")[0], s),
-        )}
+      <nav aria-label="Repository views">
+        {section("project", "Summary")}
+        {section("Overview", "Overview")}
+        {section("Imports", "Imports")}
+        {section("Live", "Live preview")}
+        {section("Source", "Source")}
       </nav>
-      <div id="Overview">
+      <div hidden={panel !== "project"}>
+        <Brief
+          key={revision}
+          files={files}
+          partial={project.partial}
+          analysis={analysis}
+          open={show}
+          go={switchPanel}
+        />
+      </div>
+      <div id="Overview" hidden={panel !== "Overview"}>
         <StudyGuide
           key={revision}
           files={files}
@@ -344,7 +367,7 @@ function App() {
         />
       </div>
       {project.coverage && (
-        <section className="coverage">
+        <section className="coverage" hidden={panel !== "project"}>
           <h2>Import coverage</h2>
           {project.coverage.fallback && (
             <p>
@@ -402,7 +425,7 @@ function App() {
           )}
         </section>
       )}
-      <section>
+      <section id="Imports" hidden={panel !== "Imports"}>
         <h2>Setup clues</h2>
         {!setup.length && "No recognized manifest in this selection."}
         {setup.map((f) => (
@@ -454,7 +477,7 @@ function App() {
           )}
         </div>
       </section>
-      <div id="Live">
+      <div id="Live" hidden={panel !== "Live"}>
         <Preview
           key={revision}
           files={files}
@@ -462,7 +485,7 @@ function App() {
           open={(n, _, span) => show(n, span.start)}
         />
       </div>
-      <section id="Source">
+      <section id="Source" hidden={panel !== "Source"}>
         <h2>Source explorer</h2>
         {section("walkthrough", "↑ Back to guided learning")}
         <div className="sources">

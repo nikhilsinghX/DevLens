@@ -113,7 +113,7 @@ export function StudyGuide({
               ))}
             </>
           )}
-          <h3>Frameworks & libraries</h3>
+          <h3 id="Stack">Frameworks & libraries</h3>
           {report.stack.length ? report.stack.map(source) : <p>{unknown}</p>}
           <h3>Database clues</h3>
           {report.db.length ? report.db.map(source) : <p>{unknown}</p>}
@@ -129,7 +129,7 @@ export function StudyGuide({
           )}
         </div>
         <div>
-          <h3>Suggested reading order</h3>
+          <h3 id="Reading">Suggested reading order</h3>
           <p>
             {report.entries.length > 1
               ? "Several possible starting files. Explore them separately."

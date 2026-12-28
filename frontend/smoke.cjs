@@ -34,8 +34,8 @@ const path = require("node:path");
         console.log(width, label);
       };
       await p.getByRole("heading", { name: /Find your way/ }).waitFor();
-      await button("store.py").click();
-      await p.getByText("Data access", { exact: true }).waitFor();
+      await button("routes.py").click();
+      await p.getByText("Follow the import", { exact: true }).waitFor();
       await check("Homepage");
       if (process.env.DEVLENS_CAPTURE)
         await p.screenshot({
@@ -46,6 +46,14 @@ const path = require("node:path");
           fullPage: true,
         });
       await p.goto("http://127.0.0.1:3000/#dashboard");
+      await p.locator(".mapNode:visible").first().waitFor();
+      const summary = p.getByRole("region", { name: "Project summary" });
+      await summary.getByText("Likely entry").waitFor();
+      assert.equal(await summary.locator(".facts29 button").count(), 4);
+      await summary.getByText("Explore reading order").click();
+      await p.getByLabel("Python analysis").waitFor();
+      await p.goBack();
+      await summary.waitFor();
       await p.locator(".mapNode:visible").first().waitFor();
       await check("Dashboard");
       if (process.env.DEVLENS_CAPTURE)

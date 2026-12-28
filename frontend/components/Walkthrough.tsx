@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useLayoutEffect, useState, useEffect, useRef, useMemo } from "react";
 import type { FileData } from "../web/github";
 import type { analyzeImports } from "../web/imports";
 import type { overview } from "../web/overview";
@@ -56,6 +56,13 @@ export function Walkthrough({
   );
   const step = steps[index];
   const done = solved.includes(index);
+  const moving = useRef(false);
+  useLayoutEffect(() => {
+    if (!moving.current) return;
+    moving.current = false;
+    box.current?.focus({ preventScroll: true });
+    box.current?.scrollIntoView({ block: "nearest" });
+  }, [index]);
   function move(n: number, reset = false, skip = false) {
     error(false);
     display(false);
@@ -64,10 +71,7 @@ export function Walkthrough({
       index: n,
       ...(skip ? { skipped: [...new Set([...skipped, index])] } : {}),
     });
-    requestAnimationFrame(() => {
-      box.current?.focus({ preventScroll: true });
-      box.current?.scrollIntoView({ block: "nearest" });
-    });
+    moving.current = true;
   }
   function answer(correct: boolean) {
     if (done) return;

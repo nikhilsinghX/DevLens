@@ -4,7 +4,9 @@
 
 DevLens helps students explore public GitHub repositories, identify likely starting files and trace imports back to their source.
 
-Start with **Try example → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
+Start with **Try example → Live preview → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
+
+[Milestone 29](docs/learning-notes/29-homepage-dashboard.md) opens with a project summary and links to the reading order, stack, preview and setup evidence. The homepage tour uses the same files as the public example.
 
 [Milestone 28](docs/learning-notes/28-navigation.md) restores source links, selections and browser history. [Open a selected line in the example](https://devlens-nikhilsinghx.onrender.com/#Source?repo=demo&rev=example&file=routes.py&line=1), switch files and press Back.
 

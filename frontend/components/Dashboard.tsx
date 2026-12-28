@@ -1,3 +1,4 @@
+import { LocalGuide } from "./LocalGuide";
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -16,7 +17,11 @@ import type { Run } from "./Importer";
 
 type Node = { id: number; path: string; in_degree: number; out_degree: number };
 type Graph = { nodes: Node[]; edges: { source: number; target: number }[] };
-type Open = (id: number, path: string) => void;
+type Open = (
+  id: number,
+  path: string,
+  span?: { start: number; end: number },
+) => void;
 const fmt = (n: number) => n.toLocaleString("en-US");
 const name = (path: string) => path.split("/").pop()!;
 const colors = ["#e2aeae", "#53d5bc", "#69b7fa", "#ffbc81", "#ee91c7"];
@@ -275,18 +280,20 @@ export function Dashboard({
           Ask DevLens
         </button>
       </div>
+      <LocalGuide
+        summary={go}
+        id={run.analysis_id}
+        files={files}
+        open={open}
+        memory={{}}
+      />
       <div className="taskStrip">
-        {["Reading order", "Architecture", "Code review", "Live Preview"].map(
-          (n) => (
-            <button
-              key={n}
-              onClick={() => go(n === "Reading order" ? "Overview" : n)}
-            >
-              {n === "Reading order" ? "Repository overview" : n}
-              <ArrowUpRight size={15} />
-            </button>
-          ),
-        )}
+        {["Architecture", "Code review", "Live Preview"].map((n) => (
+          <button key={n} onClick={() => go(n)}>
+            {n}
+            <ArrowUpRight size={15} />
+          </button>
+        ))}
       </div>
       <div className="stats">
         {cards.map(({ label, value, icon: Icon, to }, i) => (

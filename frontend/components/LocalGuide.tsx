@@ -1,15 +1,18 @@
 "use client";
+import { Brief } from "./Brief";
 import { useEffect, useState } from "react";
 import type { FileData } from "../web/github";
 import type { GuideMemory } from "./Walkthrough";
 import { StudyGuide } from "./StudyGuide";
 
 export function LocalGuide({
+  summary,
   memory,
   id,
   files,
   open,
 }: {
+  summary?: (s: string) => void;
   memory: GuideMemory;
   id: string;
   files: { id: number; path: string }[];
@@ -56,6 +59,19 @@ export function LocalGuide({
       </p>
     );
   if (!snapshot) return <p role="status">Preparing reading order…</p>;
+  if (summary)
+    return (
+      <Brief
+        {...snapshot}
+        go={(to) =>
+          summary(to === "Live" || to === "Setup" ? "Live Preview" : "Overview")
+        }
+        open={(key, line) => {
+          const target = files.find((f) => f.id === key);
+          if (target) open(key, target.path, { start: line, end: line });
+        }}
+      />
+    );
   return (
     <StudyGuide
       memory={memory}

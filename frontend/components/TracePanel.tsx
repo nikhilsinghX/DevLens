@@ -112,7 +112,7 @@ export function TracePanel({ files, scope, analysis, open }: Props) {
           )}
         </div>
       ))}
-      <h3>Setup checklist</h3>
+      <h3 id="Setup">Setup checklist</h3>
       <p>
         Suggestions only. Review the code, install scripts and required
         environment variables before using an isolated environment. DevLens

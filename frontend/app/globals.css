@@ -1787,3 +1787,49 @@ input::placeholder {
 .viewer button:first-of-type{background:#78e0bd;color:#102024}
 .viewer iframe{width:100%;height:480px;background:white;margin:16px auto;display:block}
 .viewer pre{white-space:pre-wrap;overflow:auto}
+
+/* Shared dashboard and sample walkthrough */
+.tasks29{font-size:21px;font-weight:650;letter-spacing:-.025em;padding-bottom:16px}
+.landing .traceNodes:before{right:50%}
+.landing .traceNodes button:last-child{border-style:dashed}
+.landing .trace footer button:first-child{margin-left:0}
+.landing .trace footer button{min-height:40px;padding:8px 12px}
+.landing .trace footer button:hover{background:#9ae8cd;color:#132422}
+.landing .traceCode p{min-height:44px}
+.landing .trace pre{overflow:auto}
+.landing .trace,.landingHero>div,.landing form input{min-width:0}
+.landing :focus-visible,.brief29 :focus-visible,.publicApp :focus-visible{outline:3px solid #37ad92;outline-offset:3px}
+section.brief29,.publicApp section.brief29{background:linear-gradient(115deg,#192d2d,#182124 72%);padding:24px;margin:18px 0;border:1px solid #37514d;border-radius:14px;overflow-wrap:anywhere}
+.briefHead,.actions29,.brief29 button,.facts29 span{display:flex;align-items:center;gap:9px}
+.briefHead{justify-content:space-between}
+.briefHead span,.facts29 span{color:#95e7cc;font:600 12px/1.4 Consolas,monospace;text-transform:uppercase;letter-spacing:.075em}
+.brief29 small{font:13px/1.4 "Segoe UI",system-ui,sans-serif;color:#b2c8c4}
+.brief29 h2,.publicApp .brief29 h2{font:550 clamp(18px,2vw,25px)/1.33 "Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;margin:9px 0 21px;max-width:76ch;color:#f6faf9}
+.facts29{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#36494a;border:1px solid #36494a;border-radius:9px;overflow:hidden}
+.brief29 svg{width:17px;height:17px;flex:none}
+.facts29 button,.publicApp .facts29 button{align-items:flex-start;flex-direction:column;padding:16px;gap:7px;background:#101d20;color:#f0f8f6;border-radius:0;text-align:left;margin:0;min-width:0;outline-offset:-3px}
+.facts29 strong{font-size:16px;line-height:1.4;font-weight:600}
+.facts29 button:hover,.publicApp .facts29 button:hover{background:#233e3b;color:white}
+.attention29{color:#ffcf91}
+.actions29{margin-top:17px;flex-wrap:wrap}
+.actions29 button,.publicApp .actions29 button{padding:10px 14px;color:#aaead9;background:#253939;border-radius:7px;font-weight:600;margin:0}
+.actions29 button:first-child,.publicApp .actions29 button:first-child{background:#9ae8cd;color:#102022}
+.actions29 button:hover,.publicApp .actions29 button:hover{background:#d2f7e9;color:#101d20}
+.publicApp nav[aria-label="Repository views"]{gap:6px;padding:8px 0}
+.publicApp nav a{padding:10px 14px;border-radius:7px;color:#c7ddd9;font-weight:600}
+.publicApp nav a[aria-current],.publicApp nav a:hover{background:#294540;color:#acf2d9}
+.publicApp [hidden]{display:none!important}
+@media(max-width:960px){.facts29{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .publicApp.publicApp{padding-top:4px}
+ .publicApp.publicApp h1{margin:16px 0 5px}
+ .publicApp nav a{font-size:13px;padding:9px 6px}
+ .publicApp nav[aria-label="Repository views"]{gap:2px}
+ section.brief29,.publicApp section.brief29{padding:14px;margin:12px 0}
+ .facts29 button,.publicApp .facts29 button{padding:11px 9px}
+ .facts29 strong{font-size:14px}
+ .facts29 span{font-size:11px;letter-spacing:.03em;gap:4px}
+ .brief29 small{font-size:12px}
+ .actions29 button,.publicApp .actions29 button{font-size:13px;padding:9px}
+ .landing .trace footer button{padding:7px}
+}

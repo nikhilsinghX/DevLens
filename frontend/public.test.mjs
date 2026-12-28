@@ -10,6 +10,11 @@ const server = process.env.SITE
 const browser = await chromium.launch(
   process.env.CI ? {} : { channel: "msedge" },
 );
+const view = (page, name) =>
+  page
+    .getByRole("navigation", { name: "Repository views" })
+    .getByRole("link", { name, exact: true })
+    .click();
 try {
   for (const width of [390, 1440]) {
     const p = await browser.newPage({ viewport: { width, height: 890 } });
@@ -31,7 +36,37 @@ try {
       );
     await p.getByText("Try example").waitFor();
     await fits();
+    await click("routes.py");
+    await p.getByText("Follow the import", { exact: true }).waitFor();
+    await click("Open sample source");
+    await p.locator("#sourceLine").filter({ hasText: "def trail" }).waitFor();
+    await p.goBack();
     await click("Try example");
+    const brief = p.getByRole("region", { name: "Project summary" });
+    await brief.getByText("Static HTML available").waitFor();
+    assert.match(await brief.innerText(), /Explore two walking trails/);
+    assert.match(await brief.innerText(), /Python/);
+    assert.match(await brief.innerText(), /Python start unconfirmed/);
+    assert.equal(
+      await p.locator(".study:visible,.viewer:visible,#Source:visible").count(),
+      0,
+    );
+    await fits();
+    assert.ok(
+      await brief
+        .locator(".facts29")
+        .evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight),
+    );
+    await brief.getByText("Stack clues").click();
+    await p.locator("#Stack").waitFor();
+    assert.match(p.url(), /#Stack\?/);
+    await p.goBack();
+    await brief.waitFor();
+    await brief.locator(".facts29 button").first().click();
+    await p.locator("#sourceLine").waitFor();
+    await p.goBack();
+    await brief.waitFor();
+    await click("Explore reading order");
     const study = p.locator(".study");
     const tour = p.getByRole("region", { name: "Guided learning" });
     const choose = (label) =>
@@ -47,7 +82,8 @@ try {
     await choose("Show hint");
     await choose("View source · routes.py:1");
     await p.locator("#sourceLine").filter({ hasText: "def trail" }).waitFor();
-    assert.equal(await tour.count(), 1);
+    assert.equal(await p.locator(".learning27").count(), 1);
+    assert.equal(await tour.count(), 0);
     await p.getByText("Back to guided learning").click();
     await choose("main.py references routes");
     await choose("Next concept");
@@ -90,14 +126,17 @@ try {
     await study.getByRole("button", { name: "← main.py" }).click();
     await study.getByRole("button", { name: "Import at main.py:1" }).click();
     await p.locator("#sourceLine").filter({ hasText: "from routes" }).waitFor();
+    await view(p, "Overview");
     await study.locator("ol").getByText("routes.py:1", { exact: true }).click();
     await p.locator("#sourceLine").filter({ hasText: "def trail" }).waitFor();
+    await view(p, "Overview");
     await study
       .locator("ol button")
       .filter({ hasText: "Import · main.py:1" })
       .click();
     await p.locator("#sourceLine").filter({ hasText: "from routes" }).waitFor();
     await fits();
+    await view(p, "Live preview");
     await click("Start preview");
     const frame = p.frameLocator("iframe");
     await frame.locator("summary").first().click();
@@ -122,6 +161,7 @@ try {
       .filter({ hasText: "Weekend walks" })
       .waitFor();
     await fits();
+    await view(p, "Live preview");
     await p.clock.fastForward(301000);
     await p.getByText("Expired after five minutes.").waitFor();
     assert.equal(await p.locator("iframe").count(), 0);
@@ -159,6 +199,7 @@ try {
     if (await p.locator("[role=alert]").count())
       throw Error(await p.locator("[role=alert]").first().innerText());
     console.log(width, await p.locator(".publicApp>p").innerText());
+    await view(p, "Live preview");
     await click("Start preview");
     await p.frameLocator("iframe").locator("body").waitFor();
     assert.equal(await p.locator(".viewer option").count(), 1);
@@ -213,9 +254,12 @@ try {
   mode = "limited";
   await button("Analyze");
   await page.getByText(/1 of 24 common paths/).waitFor();
+  await view(page, "Imports");
   await page.getByText(/Dependencies remain unknown/).waitFor();
+  await view(page, "Live preview");
   await page.getByText("Preview unavailable", { exact: true }).waitFor();
   assert.equal(await page.getByText("Start preview").count(), 0);
+  await view(page, "Summary");
   mode = "denied";
   await button("Retry import");
   await page.getByText(/Previous results retained/).waitFor();
@@ -275,11 +319,13 @@ try {
       .locator("input[name=url]")
       .fill("https://github.com/example/project");
     await button("Analyze");
-    await page.locator(".trail").waitFor();
+    await page.locator(".brief29").waitFor();
   }
   await reopen();
+  await view(page, "Live preview");
   await page.getByText("Preview unavailable", { exact: true }).waitFor();
   assert.equal(await page.locator(".viewer button,iframe").count(), 0);
+  await view(page, "Imports");
   assert.equal(await page.locator(".trail span").count(), 5);
   await button("main.py:2 → sys");
   await page
@@ -353,16 +399,24 @@ try {
     .filter({ hasText: "Could not restore" })
     .waitFor();
   await tab.close();
+  await view(page, "Imports");
+  await button("main.py:2 → sys");
+  await page.locator("#sourceLine").waitFor();
+  await view(page, "Imports");
   await button("Possible file · src/lib.ts");
   await page
     .locator("#sourceLine")
     .filter({ hasText: "export const a" })
     .waitFor();
   await page.goBack();
+  await page.locator(".trail").waitFor();
+  await page.goBack();
   await page
     .locator("#sourceLine")
     .filter({ hasText: "import os, sys" })
     .waitFor();
+  await page.goForward();
+  await page.locator(".trail").waitFor();
   await page.goForward();
   console.log(
     "Pinned source, reload scroll, fresh tab, storage denial, missing file/revision, history passed",
@@ -374,6 +428,8 @@ try {
   fixture["index.html"] = '<div id="root"></div><script src="app.js"></script>';
   fixture["docs/help.html"] = "<h1>Project help</h1>";
   await reopen();
+  await page.locator(".brief29").getByText("Check other HTML pages").waitFor();
+  await view(page, "Live preview");
   await button("Start preview");
   await page.getByText(/Preview unavailable.*static content/).waitFor();
   assert.equal(await page.locator("iframe").count(), 0);
@@ -385,6 +441,7 @@ try {
     .locator("#sourceLine")
     .filter({ hasText: "Project help" })
     .waitFor();
+  await view(page, "Live preview");
   await page.locator(".viewer select").selectOption("index.html");
   assert.equal(await page.locator("iframe,.viewer article").count(), 0);
   console.log(
@@ -402,6 +459,9 @@ try {
     "ui/main.tsx": "import React from 'react'",
   });
   await reopen();
+  await page.locator(".brief29").getByText("No HTML loaded").waitFor();
+  assert.match(await page.locator(".brief29").innerText(), /FastAPI/);
+  await view(page, "Overview");
   const guide = page.locator(".study");
   await guide.getByText(/Several possible starting files/).waitFor();
   const select = guide.getByLabel("Project folder");
@@ -412,6 +472,7 @@ try {
     .locator("#sourceLine")
     .filter({ hasText: "import sqlite3" })
     .waitFor();
+  await view(page, "Overview");
   await guide.getByText("Start walkthrough").click();
   await guide.getByText("Skip question").click();
   await guide.getByText("Explain a dependency").waitFor();
@@ -443,6 +504,7 @@ try {
       '<button onclick="ignored()">Walks</button>\n<script src="./main.tsx"></script>',
   });
   await reopen();
+  await view(page, "Overview");
   const detail = page.locator(".trace26");
   await detail.getByText("GET /walks", { exact: true }).waitFor();
   await detail.getByText(/python -m uvicorn main:app/).waitFor();
@@ -450,8 +512,10 @@ try {
   assert.doesNotMatch(await detail.innerText(), /EXAMPLE_UNTRUSTED_CONTENT/);
   await detail.getByText("Possible handler · api/main.py:3").click();
   await page.locator("#sourceLine").filter({ hasText: "@app.get" }).waitFor();
+  await view(page, "Overview");
   await detail.getByText("Client · ui/main.tsx:1").click();
   await page.locator("#sourceLine").filter({ hasText: "fetch(" }).waitFor();
+  await view(page, "Live preview");
   await button("Start preview");
   await page.frameLocator("iframe").getByText("Walks").click();
   await page
@@ -461,6 +525,7 @@ try {
   await page.getByText("Files referenced by this page").click();
   await button("Script · disabled · ui/main.tsx");
   await page.locator("#sourceLine").filter({ hasText: "fetch(" }).waitFor();
+  await view(page, "Live preview");
   await button("ui/index.html:2");
   await page.locator("#sourceLine").filter({ hasText: "script src" }).waitFor();
   assert.ok(

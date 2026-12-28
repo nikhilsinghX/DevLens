@@ -11,29 +11,27 @@ import {
   CheckCheck,
   ArrowUpRight,
 } from "lucide-react";
+import { demo } from "../web/example";
 const trace = [
   [
     "main.py",
-    "Application entry",
-    "Starts the API and registers routes.",
-    "from routes import router",
-    "app.include_router(router)",
+    "Find the entry",
+    "The Python example imports trail and prints its result.",
+    1,
   ],
   [
     "routes.py",
-    "Request handler",
-    "Sends a project ID to the database layer.",
-    "from store import get_project",
-    "return get_project(project_id)",
+    "Follow the import",
+    "The imported function returns a trail name.",
+    1,
   ],
   [
-    "store.py",
-    "Data access",
-    "Returns a saved project by its ID.",
-    "def get_project(project_id):",
-    "    return db.get(Project, project_id)",
+    "index.html",
+    "Inspect the heading",
+    "This separate static page can be previewed without running Python.",
+    4,
   ],
-];
+] as const;
 export function Landing({
   hosted = false,
   go,
@@ -49,7 +47,12 @@ export function Landing({
   ready: boolean;
   error: string;
 }) {
-  const [step, pick] = useState(1);
+  const [step, pick] = useState(0);
+  const [path, title, description, start] = trace[step];
+  const lines = demo.files
+    .find((f) => f.path === path)!
+    .text.split("\n")
+    .slice(start - 1, start + 1);
   return (
     <main className="landing">
       <header>
@@ -66,7 +69,10 @@ export function Landing({
       </header>
       <section className="landingHero">
         <div>
-          <small>Repository intelligence</small>
+          <small>
+            {hosted ? "Browser edition" : "Local workspace"} · Repository
+            intelligence
+          </small>
           <h1>
             Find your way through <em>unfamiliar code.</em>
           </h1>
@@ -104,7 +110,7 @@ export function Landing({
         <div className="trace">
           <div className="traceTitle">
             <Network size={19} />
-            Import path <span>Interactive example</span>
+            Weekend walks <span>Sample project</span>
           </div>
           <div className="traceNodes">
             {trace.map(([name], i) => (
@@ -118,27 +124,40 @@ export function Landing({
               </button>
             ))}
           </div>
-          <div className="traceCode">
+          <div className="traceCode" aria-live="polite">
             <small>0{step + 1} / 03</small>
-            <h3>{trace[step][1]}</h3>
-            <p>{trace[step][2]}</p>
+            <h3>{title}</h3>
+            <p>{description}</p>
             <pre>
-              {trace[step].slice(3).map((l, i) => (
+              {lines.map((l, i) => (
                 <div key={l}>
-                  <span>{i + 1}</span>
+                  <span>{i + start}</span>
                   {l}
                 </div>
               ))}
             </pre>
           </div>
           <footer>
-            Choose a file to explore its role.
+            {hosted ? (
+              <button disabled={busy} onClick={() => go(path)}>
+                Open sample source <ArrowUpRight size={16} />
+              </button>
+            ) : (
+              <span>Sample only · Import your own project above.</span>
+            )}
             <button aria-label="Next file" onClick={() => pick((step + 1) % 3)}>
-              <ArrowRight size={18} />
+              {step === 2 ? "Restart" : "Next"} <ArrowRight size={18} />
             </button>
           </footer>
         </div>
       </section>
+      <h2 className="tasks29">
+        {hosted
+          ? "Explore the sample project"
+          : ready
+            ? "Continue in your workspace"
+            : "Import a repository to explore these tools"}
+      </h2>
       <section className="homeTasks">
         {(hosted
           ? [
@@ -146,13 +165,13 @@ export function Landing({
                 Network,
                 "Follow imports",
                 "Find possible Python and JavaScript imports and jump to the source.",
-                "Overview",
+                "Imports",
               ],
               [
                 CheckCheck,
                 "Check setup",
                 "Identify manifests and possible runtime requirements.",
-                "Overview",
+                "Setup",
               ],
               [
                 MonitorPlay,
