@@ -5,7 +5,7 @@ const path = require("node:path");
 (async () => {
   const browser = await chromium.launch({ channel: "msedge", headless: true });
   try {
-    for (const width of [1440, 390]) {
+    for (const width of [1440, 390, 360, 768]) {
       const p = await browser.newPage({
         viewport: { width, height: width > 600 ? 970 : 844 },
       });
@@ -56,6 +56,39 @@ const path = require("node:path");
       await summary.waitFor();
       await p.locator(".mapNode:visible").first().waitFor();
       await check("Dashboard");
+      if (width < 981) {
+        const trigger = button("Open navigation");
+        await trigger.focus();
+        await p.keyboard.press("Enter");
+        const dialog = p.getByRole("dialog", { name: "Workspace menu" });
+        await dialog.waitFor();
+        const close = button("Close navigation");
+        await p.waitForFunction(() =>
+          document.activeElement?.classList.contains("drawerClose31"),
+        );
+        assert.equal(
+          await p.locator(".stage").evaluate((el) => el.inert),
+          true,
+        );
+        await p.keyboard.press("Shift+Tab");
+        assert.equal(
+          await dialog.evaluate((el) => el.contains(document.activeElement)),
+          true,
+        );
+        await p.keyboard.press("Tab");
+        assert.ok(await close.evaluate((el) => el === document.activeElement));
+        await p.keyboard.press("Escape");
+        await p.waitForFunction(() =>
+          document.activeElement?.classList.contains("hamb"),
+        );
+        await trigger.click();
+        await close.waitFor();
+        await p.setViewportSize({ width: 1100, height: 800 });
+        await dialog.waitFor({ state: "hidden" });
+        await p.waitForFunction(() => !document.querySelector(".stage").inert);
+        await p.setViewportSize({ width, height: width > 600 ? 970 : 844 });
+        await check("Keyboard, drawer dismissal and resize");
+      }
       if (process.env.DEVLENS_CAPTURE)
         await p.screenshot({
           path: path.join(

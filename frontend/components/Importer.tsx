@@ -40,6 +40,7 @@ import {
   ChevronsUpDown,
   HardDrive,
   Menu,
+  X,
   ChevronRight,
   Plus,
   ArrowRight,
@@ -129,6 +130,50 @@ export default function Importer({
 
   const [view, show] = useState("Home");
   const [menu, toggle] = useState(false);
+  const rail = useRef<HTMLElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const content = useRef<HTMLElement>(null);
+  const beforeMenu = useRef(view);
+  useEffect(() => {
+    if (!menu) return;
+    const drawer = rail.current!;
+    const old = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    drawer.querySelector<HTMLButtonElement>(".drawerClose31")?.focus();
+    const desktop = matchMedia("(min-width:981px)");
+    function resized() {
+      if (desktop.matches) toggle(false);
+    }
+    function trap(event: KeyboardEvent) {
+      if (event.key !== "Tab") return;
+      const controls = drawer.querySelectorAll<HTMLButtonElement>(
+        "button:not(:disabled)",
+      );
+      const first = controls[0],
+        last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    desktop.addEventListener("change", resized);
+    drawer.addEventListener("keydown", trap);
+    return () => {
+      drawer.removeEventListener("keydown", trap);
+      desktop.removeEventListener("change", resized);
+      document.body.style.overflow = old;
+      const destination =
+        desktop.matches || beforeMenu.current !== latestView.current
+          ? content.current
+          : opener.current;
+      destination?.focus({ preventScroll: true });
+    };
+  }, [menu]);
+  const latestView = useRef(view);
+  latestView.current = view;
   const [filter, find] = useState("");
   const [runtime, configure] = useState<{
     default: string;
@@ -499,11 +544,31 @@ export default function Importer({
       {menu && (
         <button
           className="shade"
+          tabIndex={-1}
+          aria-hidden="true"
           aria-label="Close navigation"
           onClick={() => toggle(false)}
         />
       )}
-      <aside className={menu ? "rail expanded" : "rail"}>
+      {!menu && (
+        <button className="skip31" onClick={() => content.current?.focus()}>
+          Skip to workspace
+        </button>
+      )}
+      <aside
+        id="workspaceMenu"
+        ref={rail}
+        role={menu ? "dialog" : undefined}
+        aria-modal={menu || undefined}
+        aria-label={menu ? "Workspace menu" : undefined}
+        className={menu ? "rail expanded" : "rail"}
+      >
+        {menu && (
+          <button className="drawerClose31" onClick={() => toggle(false)}>
+            <X size={18} />
+            Close navigation
+          </button>
+        )}
         <button className="brand" onClick={() => go("Home")}>
           <span>
             <ScanSearch />
@@ -541,13 +606,18 @@ export default function Importer({
           </span>
         </div>
       </aside>
-      <div className="stage">
+      <div className="stage" inert={menu}>
         <header className="bar">
           <button
             className="hamb"
+            ref={opener}
+            aria-controls="workspaceMenu"
             aria-label="Open navigation"
             aria-expanded={menu}
-            onClick={() => toggle(!menu)}
+            onClick={() => {
+              beforeMenu.current = view;
+              toggle(true);
+            }}
           >
             <Menu />
           </button>
@@ -573,7 +643,12 @@ export default function Importer({
             Import<span>repository</span>
           </button>
         </header>
-        <main className="workspace">
+        <main
+          className="workspace"
+          ref={content}
+          tabIndex={-1}
+          aria-label={view}
+        >
           {view !== "Dashboard" && (
             <div className="hero">
               <div>

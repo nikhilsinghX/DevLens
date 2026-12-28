@@ -16,8 +16,11 @@ const view = (page, name) =>
     .getByRole("link", { name, exact: true })
     .click();
 try {
-  for (const width of [390, 1440]) {
-    const p = await browser.newPage({ viewport: { width, height: 890 } });
+  for (const width of [360, 390, 768, 1440]) {
+    const p = await browser.newPage({
+      viewport: { width, height: 890 },
+      reducedMotion: width === 360 ? "reduce" : "no-preference",
+    });
     const errors = [];
     p.on("pageerror", (e) => {
       console.log(e.message);
@@ -45,6 +48,14 @@ try {
       );
     await p.getByText("Try example").waitFor();
     await fits();
+    if (width === 360) {
+      assert.equal(
+        await p
+          .locator(".landing form button")
+          .evaluate((el) => getComputedStyle(el).transitionDuration),
+        "0s",
+      );
+    }
     await click("routes.py");
     await p.getByText("Follow the import", { exact: true }).waitFor();
     await click("Open sample source");
@@ -52,6 +63,39 @@ try {
     const reader = p.locator(".reader30");
     const find = reader.getByLabel("Find in file");
     await reader.locator(".tok-keyword").first().waitFor();
+    await p.getByText("Skip to active view").focus();
+    await p.keyboard.press("Enter");
+    assert.equal(
+      await p.evaluate(() =>
+        document.activeElement?.getAttribute("aria-label"),
+      ),
+      "Source",
+    );
+    const gutter = reader.locator(".row30 button");
+    assert.equal(
+      await reader.locator('.row30 button[tabindex="0"]').count(),
+      1,
+    );
+    await gutter.first().focus();
+    await p.keyboard.press("ArrowDown");
+    assert.ok(
+      await gutter.nth(1).evaluate((el) => el === document.activeElement),
+    );
+    await p.keyboard.press("Home");
+    assert.ok(
+      await gutter.first().evaluate((el) => el === document.activeElement),
+    );
+    if (width <= 768) {
+      const sizes = await p
+        .locator(".publicApp nav a,.tools30 button,.files30 button")
+        .evaluateAll((nodes) =>
+          nodes.map((n) => n.getBoundingClientRect().height),
+        );
+      assert.ok(
+        sizes.every((h) => h >= 44),
+        JSON.stringify(sizes),
+      );
+    }
     await find.fill("TRAIL");
     await reader.getByText("1 / 2").waitFor();
     await click("Next match");

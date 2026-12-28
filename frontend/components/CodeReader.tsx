@@ -168,7 +168,25 @@ export function CodeReader({
           >
             <button
               aria-label={"Select line " + (i + 1)}
-              title="Select line · Shift-click to extend"
+              tabIndex={i + 1 === (range?.start ?? 1) ? 0 : -1}
+              onKeyDown={(event) => {
+                const target =
+                  event.key === "ArrowDown"
+                    ? i + 1
+                    : event.key === "ArrowUp"
+                      ? i - 1
+                      : event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? lines.length - 1
+                          : undefined;
+                if (target === undefined) return;
+                event.preventDefault();
+                pane.current?.children[target]
+                  ?.querySelector("button")
+                  ?.focus();
+              }}
+              title="Use arrow keys to move · Shift-click to extend"
               onClick={(e) => {
                 const n = i + 1,
                   anchor = (extend || e.shiftKey) && range ? range.start : n;

@@ -1876,3 +1876,122 @@ section.brief29,.publicApp section.brief29{background:linear-gradient(115deg,#19
 .reader30:fullscreen{display:flex;flex-direction:column;width:100%;height:100%;border:0;border-radius:0}
 .reader30:fullscreen pre[data-source-pane]{flex:1;max-height:none}
 @media(max-width:760px){.files30>div{max-height:175px}.reader30 .tools30 label{flex-basis:100%}.reader30 .row30 button{width:3.5em;padding:0 .4em;margin-right:.6em}.reader30 .tools30,.reader30 .range30{padding-inline:6px}}
+
+/* Reflow, keyboard focus and touch controls shared by both editions. */
+:root { --focus31:#ffdb83; }
+.landing { --focus31:#005c50; }
+.landing .trace { --focus31:#ffdb83; }
+:is(.landing,.shell,.publicApp) :is(a,button,summary,input,select,textarea,pre,[role="button"]):focus-visible{
+ outline:3px solid var(--focus31); outline-offset:2px;
+}
+:is(.reader30,.files30,.facts29,.mapCanvas) :is(button,pre,[role="button"]):focus-visible{
+ outline-offset:-3px;
+}
+.mapCanvas g:focus-visible rect{stroke:#ffdb83;stroke-width:3}
+.skip31{position:fixed;top:8px;left:8px;transform:translateY(-160%);z-index:60}
+.shell .skip31,.publicApp .skip31{padding:12px 16px;background:#a9f5dd;color:#102022;border-radius:8px}
+.skip31:focus{transform:none}
+.shell .stage,.shell .workspace,.sources>*{min-width:0}
+.shell .rail{max-width:100vw;overscroll-behavior:contain}
+.shell .rail.expanded{width:min(300px,92vw);padding-bottom:env(safe-area-inset-bottom)}
+.drawerClose31{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:7px;background:#28453f;color:#d3f7ee;margin-top:12px}
+.shell .rail button{flex-shrink:0}
+.shell .bar .crumb{min-width:0;overflow-wrap:anywhere}
+.shell .bar .quick,.shell .bar .hamb,.shell .bar .primary{flex-shrink:0}
+.landing .trace footer{flex-wrap:wrap}
+.landing .traceCode pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.landing .traceNodes button{overflow-wrap:anywhere}
+.landing .traceTitle,.landing .homeFoot,.landing header{flex-wrap:wrap}
+.landing .traceTitle span,.landing .homeNote{font-size:13px}
+.publicApp nav[aria-label="Repository views"] a,.publicApp .returnGuide{
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+}
+.publicApp .returnGuide{color:#b4ebdc}
+.publicApp nav[aria-label="Repository views"] a[aria-current]{box-shadow:inset 0 -3px #83e6cb}
+.publicApp nav[aria-label="Repository views"] a:focus-visible{outline-offset:-3px}
+.reader30 .tools30 button:disabled{opacity:1;color:#95a7aa;cursor:default}
+.reader30 .tools30 label,.files30 label{border-color:#5e827b}
+.reader30 .row30 button{min-height:26px}
+:is(.shell,.publicApp) :is(input,textarea)::placeholder{color:#b1c8c4;opacity:1}
+.landing input::placeholder{color:#516861;opacity:1}
+:is(.shell,.publicApp) summary{cursor:pointer;align-content:center}
+:is(.publicApp,.shell) :is(p,h1,h2,h3,button,summary){overflow-wrap:anywhere}
+:is(.publicApp,.shell) select{max-width:100%;min-width:0}
+.reader30:fullscreen{overflow:auto}
+.reader30:fullscreen pre[data-source-pane]{min-height:8rem}
+@media (max-width:980px),(pointer:coarse){
+ :is(.landing,.shell,.publicApp) :is(button,select,input,summary):not(.row30 button){min-height:44px}
+ :is(.shell,.publicApp) :is(.tools30,.range30,.bar) button{min-width:44px}
+ .shell .bar .hamb{padding:10px}
+ .shell .bar .quick{justify-content:center}
+ .shell .rail nav button{min-height:46px}
+ .reader30 .row30 button{min-height:34px;min-width:44px}
+ .reader30 .row30{line-height:34px}
+ :is(.landing,.shell,.publicApp) :is(input,textarea,select){font-size:16px}
+ .shell .workspace .explorer,.publicApp .sources{grid-template-columns:minmax(0,1fr)}
+ .files30>div{max-height:clamp(136px,24dvh,232px)}
+ .shell .taskStrip{flex-wrap:wrap}
+ .shell .workspace{padding:20px clamp(12px,3vw,24px)}
+ .shell .bar{padding-inline:12px;gap:8px}
+ .shell .bar .quick{width:auto}
+ .shell .bar .quick kbd{display:none}
+ .shell .bar .primary{white-space:nowrap}
+ .landing .traceTitle{padding-block:14px}
+}
+@media (max-width:600px){
+ .landing .landingHero{padding:30px 0;gap:28px}
+ .landing .landingHero>div>p{font-size:16px}
+ .landing .landingHero h1{margin:14px 0 18px}
+ .landing .landingHero form{margin-top:22px}
+ .landing .traceNodes{padding-block:24px}
+ .landing .trace footer{padding-block:14px}
+ .publicApp nav[aria-label="Repository views"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+ .publicApp nav[aria-label="Repository views"] a{grid-column:span 2;background:#1b292b;font-size:14px}
+ .publicApp nav[aria-label="Repository views"] a:nth-last-child(-n+2){grid-column:span 3}
+ .publicApp nav[aria-label="Repository views"] a[aria-current]{background:#234a42;color:#c7f6e7}
+ .shell .bar .crumb span,.shell .bar .crumb svg{display:none}
+ .reader30 .tools30{justify-content:space-between;gap:3px}
+ .reader30 .range30{gap:4px}
+ .reader30 .tools30 label{flex-basis:100%}
+ .reader30 .tools30 button,.reader30 .range30 button{justify-content:center;padding-inline:6px}
+ .publicApp .facts29 button,.shell .facts29 button{padding:11px}
+ .shell .workspace .hero{flex-wrap:wrap}
+ .shell .workspace .hero>div{min-width:0}
+ .shell .bar{height:auto;min-height:64px;flex-wrap:wrap;padding-block:8px}
+ .shell .bar .quick{padding:8px}
+ .publicApp .study,.publicApp section#Source{padding:12px}
+ .landing .traceNodes button{width:30%}
+}
+@media(max-width:410px){
+ .landing .landingHero form{display:grid;grid-template-columns:20px minmax(0,1fr);gap:5px;padding:7px}
+ .landing .landingHero form button{grid-column:1/-1;justify-content:center}
+ .landing .landingHero form input{padding-inline:3px}
+ .landing header{height:auto;min-height:72px;padding-block:10px}
+ .landing .traceTitle span{margin-left:0}
+ .landing .traceTitle{justify-content:space-between}
+}
+@media(max-width:339px){
+ .landing,.shell,.publicApp{overflow-wrap:anywhere}
+ .landing .landingHero h1{font-size:clamp(23px,10vw,34px)}
+ .landing .traceNodes{flex-direction:column;gap:6px}
+ .landing .traceNodes button{width:100%;flex-direction:row;justify-content:center}
+ .landing .traceNodes:before{display:none}
+ .landing .trace footer button{margin-left:0}
+ .landing .trace footer,.landing .traceTitle,.landing .traceNodes{padding-inline:8px}
+ .landing header strong{font-size:18px}
+ .publicApp nav[aria-label="Repository views"] a{grid-column:span 3}
+ .facts29,.shell .stats{grid-template-columns:minmax(0,1fr)}
+ .shell .bar .crumb{display:none}
+ .reader30 .tools30 label{flex-wrap:wrap}
+ .reader30 .tools30 input{flex:1;min-width:50px}
+ .reader30 .tools30 label small{white-space:normal}
+ .shell .workspace .meta,.shell .workspace .legend,.shell .workspace .panelHead{flex-wrap:wrap}
+ .shell .workspace .explorer>div{padding:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+@media(forced-colors:active){
+ :focus-visible{outline-color:Highlight!important}
+ [aria-current=page],[aria-pressed=true],.selected30{outline:2px solid Highlight;outline-offset:-2px}
+}

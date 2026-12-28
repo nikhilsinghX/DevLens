@@ -22,6 +22,7 @@ import { StudyGuide } from "../components/StudyGuide";
 const guideSections = ["walkthrough", "Reading", "Stack", "Setup"];
 function App() {
   const [panel, display] = useState("project");
+  const destination = useRef<HTMLDivElement>(null);
   const [project, set] = useState<Snapshot>();
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
@@ -346,6 +347,9 @@ function App() {
   );
   return (
     <main className="publicApp">
+      <button className="skip31" onClick={() => destination.current?.focus()}>
+        Skip to active view
+      </button>
       <header>
         <button
           disabled={busy}
@@ -389,167 +393,186 @@ function App() {
         {section("Live", "Live preview")}
         {section("Source", "Source")}
       </nav>
-      <div hidden={panel !== "project"}>
-        <Brief
-          key={revision}
-          files={files}
-          partial={project.partial}
-          analysis={analysis}
-          open={show}
-          go={switchPanel}
-        />
-      </div>
-      <div id="Overview" hidden={panel !== "Overview"}>
-        <StudyGuide
-          key={revision}
-          files={files}
-          analysis={analysis}
-          open={show}
-          partial={project.partial}
-        />
-      </div>
-      {project.coverage && (
-        <section className="coverage" hidden={panel !== "project"}>
-          <h2>Import coverage</h2>
-          {project.coverage.fallback && (
-            <p>
-              GitHub limited repository discovery. Only common paths were
-              checked.{" "}
-              {project.coverage.reset &&
-                "Retry after " + project.coverage.reset}
-            </p>
-          )}
-          {project.coverage.truncated && (
-            <p>
-              GitHub returned an incomplete tree. Counts cover only the entries
-              returned.
-            </p>
-          )}
-          <p>
-            {project.coverage.excluded} excluded by type, path or size ·{" "}
-            {project.coverage.limited} skipped by file or byte limit ·{" "}
-            {project.coverage.failed} missing, unreadable or invalid
-          </p>
-          <details>
-            <summary>
-              Coverage by folder · {project.coverage.folders.length}
-            </summary>
-            <p>
-              Loaded /{" "}
-              {project.coverage.fallback ? "common paths" : "eligible files"}{" "}
-              directly in each folder
-            </p>
-            <ul>
-              {project.coverage.folders.map((f) => (
-                <li key={f.path}>
-                  {f.path} · {f.loaded}/{f.total}
-                </li>
-              ))}
-            </ul>
-          </details>
-          {project.partial && (
-            <>
-              <p>
-                Some files may be missing. Setup and import clues are based only
-                on loaded files.
-              </p>
-              <button
-                disabled={busy}
-                onClick={() => load("https://github.com/" + project.name)}
-              >
-                {busy ? "Retrying…" : "Retry import"}
-              </button>
-              {busy && (
-                <button onClick={() => active.current?.abort()}>Cancel</button>
-              )}
-              {error && <p role="alert">{error} Previous results retained.</p>}
-            </>
-          )}
-        </section>
-      )}
-      <section id="Imports" hidden={panel !== "Imports"}>
-        <h2>Setup clues</h2>
-        {!setup.length && "No recognized manifest in this selection."}
-        {setup.map((f) => (
-          <button key={f.id} onClick={() => show(f.id)}>
-            {f.path} ·{" "}
-            {f.path.endsWith("json")
-              ? "Node"
-              : f.path.endsWith("html")
-                ? "HTML"
-                : "Python"}
-          </button>
-        ))}
-        <h2>Import trail</h2>
-        <p>
-          {imports.length} import references in loaded files. Choose a source
-          line to inspect it. File matches are candidates only. Unresolved
-          references may be external, built in or missing from this snapshot.
-        </p>
-        {warnings.length > 0 && (
-          <details>
-            <summary>
-              Syntax warnings in {warnings.length} files · results may be
-              incomplete
-            </summary>
-            {warnings.join(", ")}
-          </details>
-        )}
-        <div className="trail">
-          {!imports.length &&
-            "No imports detected in the loaded files. Dependencies remain unknown."}
-          {imports.slice(0, shown).map((m, i) => (
-            <div key={i}>
-              <button onClick={() => show(m.file.id, m.line)}>
-                {m.file.path}:{m.line} → {m.name}
-              </button>
-              {m.target ? (
-                <button onClick={() => show(m.target!.id)}>
-                  Possible file · {m.target.path}
-                </button>
-              ) : (
-                <span>{m.dynamic ? "Dynamic · unresolved" : "Unresolved"}</span>
-              )}
-            </div>
-          ))}
-          {imports.length > shown && (
-            <button onClick={() => expand((n) => n + 60)}>
-              Show more imports
-            </button>
-          )}
-        </div>
-      </section>
-      <div id="Live" hidden={panel !== "Live"}>
-        <Preview
-          key={revision}
-          files={files}
-          read={async (f) => files.find((a) => a.id === f.id)!.text}
-          open={(n, _, span) => show(n, span.start, span.end)}
-        />
-      </div>
-      <section id="Source" hidden={panel !== "Source"}>
-        <h2>Source explorer</h2>
-        {section("walkthrough", "↑ Back to guided learning")}
-        <div className="sources">
-          <FileTree
+      <div
+        ref={destination}
+        tabIndex={-1}
+        role="group"
+        aria-label={
+          panel === "project"
+            ? "Summary"
+            : panel === "Live"
+              ? "Live preview"
+              : panel
+        }
+      >
+        <div hidden={panel !== "project"}>
+          <Brief
             key={revision}
-            label="Filter paths"
             files={files}
-            active={file.path}
-            filter={query}
-            change={filter}
-            open={(f) => show(f.id)}
-            shown={panel === "Source"}
-          />
-          <CodeReader
-            key={revision + ":" + file.path}
-            path={file.path}
-            source={file.text}
-            range={line ? { start: line, end } : undefined}
-            onRange={(span) => show(file.id, span.start, span.end)}
+            partial={project.partial}
+            analysis={analysis}
+            open={show}
+            go={switchPanel}
           />
         </div>
-      </section>
+        <div id="Overview" hidden={panel !== "Overview"}>
+          <StudyGuide
+            key={revision}
+            files={files}
+            analysis={analysis}
+            open={show}
+            partial={project.partial}
+          />
+        </div>
+        {project.coverage && (
+          <section className="coverage" hidden={panel !== "project"}>
+            <h2>Import coverage</h2>
+            {project.coverage.fallback && (
+              <p>
+                GitHub limited repository discovery. Only common paths were
+                checked.{" "}
+                {project.coverage.reset &&
+                  "Retry after " + project.coverage.reset}
+              </p>
+            )}
+            {project.coverage.truncated && (
+              <p>
+                GitHub returned an incomplete tree. Counts cover only the
+                entries returned.
+              </p>
+            )}
+            <p>
+              {project.coverage.excluded} excluded by type, path or size ·{" "}
+              {project.coverage.limited} skipped by file or byte limit ·{" "}
+              {project.coverage.failed} missing, unreadable or invalid
+            </p>
+            <details>
+              <summary>
+                Coverage by folder · {project.coverage.folders.length}
+              </summary>
+              <p>
+                Loaded /{" "}
+                {project.coverage.fallback ? "common paths" : "eligible files"}{" "}
+                directly in each folder
+              </p>
+              <ul>
+                {project.coverage.folders.map((f) => (
+                  <li key={f.path}>
+                    {f.path} · {f.loaded}/{f.total}
+                  </li>
+                ))}
+              </ul>
+            </details>
+            {project.partial && (
+              <>
+                <p>
+                  Some files may be missing. Setup and import clues are based
+                  only on loaded files.
+                </p>
+                <button
+                  disabled={busy}
+                  onClick={() => load("https://github.com/" + project.name)}
+                >
+                  {busy ? "Retrying…" : "Retry import"}
+                </button>
+                {busy && (
+                  <button onClick={() => active.current?.abort()}>
+                    Cancel
+                  </button>
+                )}
+                {error && (
+                  <p role="alert">{error} Previous results retained.</p>
+                )}
+              </>
+            )}
+          </section>
+        )}
+        <section id="Imports" hidden={panel !== "Imports"}>
+          <h2>Setup clues</h2>
+          {!setup.length && "No recognized manifest in this selection."}
+          {setup.map((f) => (
+            <button key={f.id} onClick={() => show(f.id)}>
+              {f.path} ·{" "}
+              {f.path.endsWith("json")
+                ? "Node"
+                : f.path.endsWith("html")
+                  ? "HTML"
+                  : "Python"}
+            </button>
+          ))}
+          <h2>Import trail</h2>
+          <p>
+            {imports.length} import references in loaded files. Choose a source
+            line to inspect it. File matches are candidates only. Unresolved
+            references may be external, built in or missing from this snapshot.
+          </p>
+          {warnings.length > 0 && (
+            <details>
+              <summary>
+                Syntax warnings in {warnings.length} files · results may be
+                incomplete
+              </summary>
+              {warnings.join(", ")}
+            </details>
+          )}
+          <div className="trail">
+            {!imports.length &&
+              "No imports detected in the loaded files. Dependencies remain unknown."}
+            {imports.slice(0, shown).map((m, i) => (
+              <div key={i}>
+                <button onClick={() => show(m.file.id, m.line)}>
+                  {m.file.path}:{m.line} → {m.name}
+                </button>
+                {m.target ? (
+                  <button onClick={() => show(m.target!.id)}>
+                    Possible file · {m.target.path}
+                  </button>
+                ) : (
+                  <span>
+                    {m.dynamic ? "Dynamic · unresolved" : "Unresolved"}
+                  </span>
+                )}
+              </div>
+            ))}
+            {imports.length > shown && (
+              <button onClick={() => expand((n) => n + 60)}>
+                Show more imports
+              </button>
+            )}
+          </div>
+        </section>
+        <div id="Live" hidden={panel !== "Live"}>
+          <Preview
+            key={revision}
+            files={files}
+            read={async (f) => files.find((a) => a.id === f.id)!.text}
+            open={(n, _, span) => show(n, span.start, span.end)}
+          />
+        </div>
+        <section id="Source" hidden={panel !== "Source"}>
+          <h2>Source explorer</h2>
+          {section("walkthrough", "↑ Back to guided learning")}
+          <div className="sources">
+            <FileTree
+              key={revision}
+              label="Filter paths"
+              files={files}
+              active={file.path}
+              filter={query}
+              change={filter}
+              open={(f) => show(f.id)}
+              shown={panel === "Source"}
+            />
+            <CodeReader
+              key={revision + ":" + file.path}
+              path={file.path}
+              source={file.text}
+              range={line ? { start: line, end } : undefined}
+              onRange={(span) => show(file.id, span.start, span.end)}
+            />
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
