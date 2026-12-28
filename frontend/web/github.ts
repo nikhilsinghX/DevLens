@@ -18,6 +18,7 @@ export type Snapshot = {
 export async function analyze(
   input: string,
   signal: AbortSignal,
+  pinned?: string,
 ): Promise<Snapshot> {
   const match =
     /^https:\/\/github\.com\/([\w-]+)\/([\w.-]+?)(?:\.git)?\/?$/i.exec(
@@ -63,7 +64,7 @@ export async function analyze(
     tree: BlobEntry[],
     truncated: boolean;
   try {
-    sha = (await (await get(base + "/commits/HEAD")).json()).sha;
+    sha = pinned ?? (await (await get(base + "/commits/HEAD")).json()).sha;
     if (!/^[0-9a-f]{40}$/.test(sha)) throw Error("No commit found.");
     ({ tree, truncated } = await (
       await get(base + "/git/trees/" + sha + "?recursive=1")

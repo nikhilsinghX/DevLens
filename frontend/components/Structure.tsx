@@ -38,12 +38,13 @@ function signature(d:Definition) {
     : "("+d.parameters+")"+(d.returns ? " → "+d.returns : ""));
 }
 
-export function Structure({file,initial}:{file:OpenFile;initial?:Span}) {
+export function Structure({file,initial,onRange}:{file:OpenFile;initial?:Span;onRange?:(span:Span)=>void}) {
   const r=file.report;
   const [range,select]=useState<Span>();
   const source=useRef<HTMLPreElement>(null);
-  useEffect(()=>{if(initial) jump(initial); else select(undefined);},[initial]);
-  function jump(span:Span) {
+  useEffect(()=>{if(initial) jump(initial,false); else select(undefined);},[initial]);
+  function jump(span:Span,record=true) {
+    if(record) onRange?.(span);
     select(span);
     source.current?.children[span.start-1]?.scrollIntoView({block:"nearest"});
   }
@@ -72,8 +73,8 @@ export function Structure({file,initial}:{file:OpenFile;initial?:Span}) {
         </div>
       </details>
     </div>}
-    <pre ref={source} className="max-h-80 overflow-auto text-xs leading-6 bg-slate-950 rounded-lg">
-      {file.source ? lines.map((line,i)=><span key={i} className={"block px-2 "+(range && i+1>=range.start && i+1<=range.end ? "bg-teal-900" : "")}>
+    <pre data-source-pane ref={source} className="max-h-80 overflow-auto text-xs leading-6 bg-slate-950 rounded-lg">
+      {file.source ? lines.map((line,i)=><span key={i} id={range?.start===i+1?"localSelection":undefined} className={"block px-2 "+(range && i+1>=range.start && i+1<=range.end ? "bg-teal-900" : "")}>
         <span aria-hidden="true" className="inline-block w-12 select-none text-slate-400">{i+1}</span>{line}
       </span>) : "(Empty file)"}
     </pre>

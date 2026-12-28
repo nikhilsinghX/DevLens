@@ -247,7 +247,8 @@ try {
   await page.unroute("https://raw.githubusercontent.com/**");
   const fixture = {
     "main.py":
-      "import numpy as np\nimport os, sys\nfrom pathlib import Path\nimport re # regex",
+      "import numpy as np\nimport os, sys\nfrom pathlib import Path\nimport re # regex" +
+      "\n# more code".repeat(80),
     "src/view.ts": 'import {a} from "./lib"',
     "src/lib.ts": "export const a=1",
   };
@@ -285,7 +286,87 @@ try {
     .locator("#sourceLine")
     .filter({ hasText: "import os, sys" })
     .waitFor();
+  const exact = page.url();
+  assert.match(
+    exact,
+    /#Source\?repo=example%2Fproject&rev=c{40}&file=main.py&line=2/,
+  );
+  await page.waitForTimeout(150);
+  await page.evaluate(() => {
+    scrollTo(0, 300);
+    document.querySelector("[data-source-pane]").scrollTop = 165;
+  });
+  await page.waitForTimeout(220);
+  await page.reload();
+  await page
+    .locator("#sourceLine")
+    .filter({ hasText: "import os, sys" })
+    .waitFor();
+  await page.waitForFunction(
+    () =>
+      Math.abs(scrollY - 300) < 3 &&
+      Math.abs(document.querySelector("[data-source-pane]").scrollTop - 165) <
+        3,
+  );
+  const tab = await browser.newPage();
+  tab.setDefaultTimeout(8000);
+  await tab.addInitScript(() => {
+    for (const key of ["localStorage", "sessionStorage"])
+      Object.defineProperty(window, key, {
+        get() {
+          throw Error("denied");
+        },
+      });
+  });
+  const requests = [];
+  await tab.route("https://api.github.com/**", (r) => {
+    requests.push(r.request().url());
+    return r.fulfill({ json: { tree: Object.keys(fixture).map(blob) } });
+  });
+  await tab.route("https://raw.githubusercontent.com/**", (r) =>
+    r.fulfill({
+      body: fixture[
+        r
+          .request()
+          .url()
+          .split(sha + "/")[1]
+      ],
+    }),
+  );
+  await tab.goto(exact);
+  await tab
+    .locator("#sourceLine")
+    .filter({ hasText: "import os, sys" })
+    .waitFor();
+  assert.ok(requests.length === 1 && requests[0].includes("/trees/" + sha));
+  await tab.goto(exact.replace("file=main.py", "file=gone.py"));
+  await tab.getByRole("alert").filter({ hasText: "unavailable" }).waitFor();
+  assert.equal(await tab.locator("#sourceLine").count(), 0);
+  await tab.goto(exact.replace(sha, "HEAD"));
+  await tab.getByRole("alert").filter({ hasText: "unpinned" }).waitFor();
+  await tab.route("https://api.github.com/**", (r) =>
+    r.fulfill({ status: 404 }),
+  );
+  await tab.goto(exact);
+  await tab
+    .getByRole("alert")
+    .filter({ hasText: "Could not restore" })
+    .waitFor();
+  await tab.close();
   await button("Possible file · src/lib.ts");
+  await page
+    .locator("#sourceLine")
+    .filter({ hasText: "export const a" })
+    .waitFor();
+  await page.goBack();
+  await page
+    .locator("#sourceLine")
+    .filter({ hasText: "import os, sys" })
+    .waitFor();
+  await page.goForward();
+  console.log(
+    "Pinned source, reload scroll, fresh tab, storage denial, missing file/revision, history passed",
+  );
   await page
     .locator("#sourceLine")
     .filter({ hasText: "export const a" })

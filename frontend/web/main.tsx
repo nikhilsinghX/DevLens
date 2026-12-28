@@ -1,3 +1,10 @@
+import {
+  link,
+  route,
+  navigate,
+  position,
+  listen,
+} from "../components/navigation";
 import React, { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Landing } from "../components/Landing";
@@ -47,7 +54,68 @@ function App() {
     const url = String(new FormData(e.currentTarget).get("url"));
     await load(url);
   }
-  async function load(url: string) {
+  const current = useRef<Snapshot | undefined>(undefined);
+  const [missing, problem] = useState("");
+  function address(item: Snapshot, view: string, path = "", start = 0) {
+    return link(view, {
+      repo: item === demo ? "demo" : item.name,
+      rev: item.sha,
+      file: path,
+      line: start ? String(start) : "",
+    });
+  }
+  function apply(
+    item: Snapshot,
+    view: string,
+    path = "",
+    start = 0,
+    restore = false,
+  ) {
+    const selected = path
+      ? item.files.find((f) => f.path === path)
+      : item.files[0];
+    const valid =
+      selected &&
+      Number.isSafeInteger(start) &&
+      start >= 0 &&
+      start <= selected.text.split("\n").length;
+    if (!valid)
+      problem(
+        "This file or line is unavailable in the loaded snapshot. Check import coverage or select another file.",
+      );
+    if (!restore) navigate(address(item, view, path, start));
+    if (current.current !== item) {
+      refresh((n) => n + 1);
+      expand(60);
+    }
+    current.current = item;
+    set(item);
+    filter("");
+    pick(selected?.id ?? item.files[0].id);
+    highlight(valid ? start : 0);
+    position(
+      valid
+        ? view === "Source" && start
+          ? "sourceLine"
+          : view === "project"
+            ? undefined
+            : view
+        : "missing",
+      restore && !!valid,
+    );
+  }
+  function clear() {
+    current.current = undefined;
+    set(undefined);
+    fail("");
+    problem("");
+    filter("");
+    highlight(0);
+  }
+  async function load(
+    url: string,
+    restore?: { rev: string; view: string; path: string; start: number },
+  ) {
     if (active.current) return;
     const c = new AbortController();
     active.current = c;
@@ -55,27 +123,99 @@ function App() {
     fail("");
     const timer = setTimeout(() => c.abort(), 45000);
     try {
-      const result = await analyze(url, c.signal);
-      pick(result.files[0].id);
-      filter("");
-      highlight(0);
-      refresh((n) => n + 1);
-      expand(60);
-      set(result);
+      const result = await analyze(url, c.signal, restore?.rev);
+      if (active.current !== c) return;
+      if (c.signal.aborted) throw Error();
+      if (restore)
+        apply(result, restore.view, restore.path, restore.start, true);
+      else {
+        problem("");
+        apply(result, "project");
+      }
     } catch (err) {
+      if (active.current !== c) return;
+      const message = c.signal.aborted
+        ? "Import stopped. Try a smaller repository."
+        : err instanceof Error
+          ? err.message
+          : "GitHub unavailable.";
       fail(
-        c.signal.aborted
-          ? "Import stopped. Try a smaller repository."
-          : err instanceof Error
-            ? err.message
-            : "GitHub unavailable.",
+        restore
+          ? "Could not restore " +
+              url +
+              " at " +
+              restore.rev.slice(0, 9) +
+              ". " +
+              message +
+              " Retry the link or analyze the repository again."
+          : message,
       );
+      if (restore) position();
     } finally {
-      active.current = null;
       clearTimeout(timer);
-      wait(false);
+      if (active.current === c) {
+        active.current = null;
+        wait(false);
+      }
     }
   }
+  React.useEffect(
+    () =>
+      listen(() => {
+        active.current?.abort();
+        active.current = null;
+        wait(false);
+        fail("");
+        problem("");
+        const { view, params } = route();
+        const name = params.get("repo"),
+          rev = params.get("rev") || "",
+          path = params.get("file") || "",
+          start = Number(params.get("line") || 0);
+        if (!view || view === "home") {
+          clear();
+          position(undefined, true);
+          return;
+        }
+        const item = current.current;
+        if (
+          ["Overview", "Live", "Source", "walkthrough", "project"].includes(
+            view,
+          ) &&
+          name &&
+          (!start || path)
+        ) {
+          if (name === "demo" && rev === "example") {
+            apply(demo, view, path, start, true);
+            return;
+          }
+          if (
+            item &&
+            item.name === name &&
+            item.sha === rev &&
+            rev !== "HEAD"
+          ) {
+            apply(item, view, path, start, true);
+            return;
+          }
+          if (/^[\w-]+\/[\w.-]+$/.test(name) && /^[a-f0-9]{40}$/.test(rev)) {
+            clear();
+            void load("https://github.com/" + name, { rev, view, path, start });
+            return;
+          }
+        }
+        clear();
+        fail(
+          rev === "HEAD"
+            ? "This unpinned snapshot of " +
+                name +
+                " cannot be restored reliably. Analyze the repository again."
+            : "Incomplete or invalid workspace link. Open a repository to continue.",
+        );
+        position();
+      }),
+    [],
+  );
   const analysis = React.useMemo(
     () => analyzeImports(project?.files ?? []),
     [project],
@@ -89,11 +229,8 @@ function App() {
           hosted
           go={(to) => {
             if (!busy) {
-              pick(0);
-              set(demo);
-              requestAnimationFrame(() =>
-                document.getElementById(to)?.scrollIntoView(),
-              );
+              fail("");
+              apply(demo, ["Live", "Overview"].includes(to) ? to : "project");
             }
           }}
           submit={submit}
@@ -122,12 +259,31 @@ function App() {
         .includes(query.toLowerCase())
     )
       filter("");
+    problem("");
+    navigate(
+      address(project!, "Source", files.find((f) => f.id === n)!.path, start),
+    );
     pick(n);
     highlight(start);
-    requestAnimationFrame(() =>
-      document
-        .getElementById("sourceLine")
-        ?.scrollIntoView({ block: "center" }),
+    position("sourceLine");
+  }
+  function section(view: string, label: string) {
+    const href = address(project!, view, file.path, line);
+    return (
+      <a
+        key={view}
+        className={view === "walkthrough" ? "returnGuide" : undefined}
+        href={href}
+        onClick={(e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          problem("");
+          navigate(href);
+          position(view === "Source" && line ? "sourceLine" : view);
+        }}
+      >
+        {label}
+      </a>
     );
   }
   const setup = files.filter((f) =>
@@ -141,11 +297,9 @@ function App() {
         <button
           disabled={busy}
           onClick={() => {
-            expand(60);
-            set(undefined);
-            filter("");
-            highlight(0);
-            fail("");
+            navigate("#home");
+            clear();
+            position();
           }}
         >
           ← DevLens / New repository
@@ -170,12 +324,15 @@ function App() {
           .toLocaleString()}{" "}
         lines
       </p>
+      {missing && (
+        <p id="missing" role="alert">
+          {missing}
+        </p>
+      )}
       <nav>
-        {["Overview", "Live preview", "Source"].map((s) => (
-          <a key={s} href={"#" + s.split(" ")[0]}>
-            {s}
-          </a>
-        ))}
+        {["Overview", "Live preview", "Source"].map((s) =>
+          section(s.split(" ")[0], s),
+        )}
       </nav>
       <div id="Overview">
         <StudyGuide
@@ -307,9 +464,7 @@ function App() {
       </div>
       <section id="Source">
         <h2>Source explorer</h2>
-        <a className="returnGuide" href="#walkthrough">
-          ↑ Back to guided learning
-        </a>
+        {section("walkthrough", "↑ Back to guided learning")}
         <div className="sources">
           <aside>
             <input
@@ -332,7 +487,7 @@ function App() {
           </aside>
           <div>
             <strong>{file.path}</strong>
-            <pre>
+            <pre data-source-pane>
               {file.text.split("\n").map((s, i) => (
                 <div key={i} id={line === i + 1 ? "sourceLine" : undefined}>
                   <span>{i + 1}</span>

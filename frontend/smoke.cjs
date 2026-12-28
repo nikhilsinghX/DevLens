@@ -60,6 +60,42 @@ const path = require("node:path");
       await p.getByLabel("Chunk explorer").waitFor();
       await p.getByLabel("Filter files").fill(".py");
       await check("Code explorer");
+      const sourceURL = p.url();
+      assert.match(sourceURL, /#code-explorer\?snapshot=.+&file=/);
+      await p.reload();
+      await p.getByLabel("Chunk explorer").waitFor();
+      assert.equal(p.url(), sourceURL);
+      await p.goBack();
+      await p.locator(".mapNode:visible").first().waitFor();
+      await p.goForward();
+      await p.getByLabel("Chunk explorer").waitFor();
+      const fresh = await browser.newPage();
+      fresh.setDefaultTimeout(12000);
+      await fresh.addInitScript(() =>
+        Object.defineProperty(window, "localStorage", {
+          get() {
+            throw new Error("denied");
+          },
+        }),
+      );
+      await fresh.goto(sourceURL);
+      await fresh.getByLabel("Chunk explorer").waitFor();
+      await fresh.goto(sourceURL.replace(/file=[^&]+/, "file=missing.py"));
+      await fresh
+        .getByRole("alert")
+        .filter({ hasText: "selected file is unavailable" })
+        .waitFor();
+      await fresh.getByLabel("Filter files").waitFor();
+      await fresh.goto("http://127.0.0.1:3000/#code-explorer?snapshot=expired");
+      await fresh
+        .getByRole("alert")
+        .filter({ hasText: "Could not restore" })
+        .waitFor();
+      assert.equal(await fresh.getByLabel("Chunk explorer").count(), 0);
+      await fresh.close();
+      await check(
+        "Source restore, history, denied storage and expired snapshot",
+      );
       await goto("Overview");
       await p.getByLabel("Python analysis").waitFor();
       await p.locator(".study .citation").first().waitFor();
@@ -72,6 +108,16 @@ const path = require("node:path");
       const task = await lesson.locator("h3").innerText();
       await lesson.locator(".citation").first().click();
       await p.getByLabel("Chunk explorer").waitFor();
+      await p.locator("#localSelection").waitFor();
+      const selectedLine = await p.locator("#localSelection").innerText();
+      const second = await browser.newPage();
+      await second.goto(p.url());
+      await second.locator("#localSelection").waitFor({ timeout: 12000 });
+      assert.equal(
+        await second.locator("#localSelection").innerText(),
+        selectedLine,
+      );
+      await second.close();
       await goto("Overview");
       await lesson.locator("h3").waitFor();
       assert.equal(await lesson.locator("h3").innerText(), task);

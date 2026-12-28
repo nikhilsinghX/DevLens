@@ -2,6 +2,7 @@
 
 import {
   Fragment,
+  useRef,
   useEffect,
   useMemo,
   useState,
@@ -10,6 +11,7 @@ import {
   type FormEvent,
 } from "react";
 
+import { link, route, navigate, listen, position } from "./navigation";
 import { Landing } from "./Landing";
 import { Setup } from "./Setup";
 import { Architecture } from "./Architecture";
@@ -136,12 +138,41 @@ export default function Importer({
   const [notice, warn] = useState("");
   const [visited, visit] = useState<string[]>([]);
   const [loading, load] = useState(true);
+  const submitting = useRef(false);
+  const generation = useRef(0);
+  const latest = useRef({ run, file });
+  latest.current = { run, file };
+  function address(
+    next: string,
+    snapshot = latest.current.run,
+    selected = latest.current.file,
+  ) {
+    const span = selected?.span;
+    return link(slug(next), {
+      snapshot: snapshot?.status === "ready" ? snapshot.analysis_id : "",
+      file: selected?.path || "",
+      start: span ? String(span.start) : "",
+      end: span ? String(span.end) : "",
+    });
+  }
   function go(next: string) {
+    // Landing submits the import before switching to its progress view.
+    if (next !== "Import" || !submitting.current) {
+      generation.current++;
+      setBusy(false);
+      load(false);
+    }
     toggle(false);
-    if (run?.status === "ready") setError("");
-    if (location.hash !== "#" + slug(next)) location.hash = slug(next);
+    if (latest.current.run?.status === "ready") setError("");
+    navigate(address(next));
     show(next);
-    window.scrollTo(0, 0);
+    position();
+  }
+  function chooseRange(span: { start: number; end: number }) {
+    if (!file) return;
+    const selected = { ...file, span };
+    navigate(address("Code explorer", run, selected));
+    setFile(selected);
   }
   function save(key: string, value: string) {
     try {
@@ -151,20 +182,6 @@ export default function Importer({
     }
   }
   useEffect(() => {
-    function sync() {
-      const next =
-        navigation.find(
-          ([label]) =>
-            slug(label) ===
-            (location.hash === "#dependencies"
-              ? "architecture"
-              : location.hash.slice(1)),
-        )?.[0] || "Home";
-      show(next);
-      toggle(false);
-      window.scrollTo(0, 0);
-    }
-    sync();
     function keyboard(event: KeyboardEvent) {
       if (event.key === "Escape") toggle(false);
       if ((event.ctrlKey || event.metaKey) && event.key === "k") {
@@ -172,7 +189,7 @@ export default function Importer({
         go("Search");
       }
     }
-    window.addEventListener("hashchange", sync);
+
     window.addEventListener("keydown", keyboard);
     let alive = true;
     let saved = "";
@@ -190,29 +207,121 @@ export default function Importer({
         if (alive) configure(data);
       })
       .catch(() => {});
-    request("repositories?limit=100")
-      .then(async (page) => {
-        const ready = page.items.filter((x: Run) => x.status === "ready");
-        const id =
-          ready.find((x: Run) => x.analysis_id === saved)?.analysis_id ||
-          ready[0]?.analysis_id;
-        if (id) {
-          const data = await request("analysis/" + id + "/status");
-          if (alive) setRun(data);
-        }
-      })
-      .catch(() => {
-        if (alive)
-          setError(
-            "Could not load saved snapshots. Check the API and PostgreSQL.",
+    const stop = listen(async () => {
+      const ticket = ++generation.current;
+      const { view: raw, params } = route();
+      const key = raw === "dependencies" ? "architecture" : raw;
+      const next =
+        !key || key === "home"
+          ? "Home"
+          : navigation.find(([label]) => slug(label) === key)?.[0];
+      show(next ?? "History");
+      toggle(false);
+      setError("");
+      setBusy(false);
+      load(true);
+      const previous = latest.current;
+      const explicit = params.get("snapshot");
+      const path = params.get("file");
+      let restored: Run | undefined;
+      if (explicit && explicit !== previous.run?.analysis_id) setRun(undefined);
+      find("");
+      setFile(undefined);
+      try {
+        if (!next)
+          throw Error(
+            "Unknown workspace link. Choose a view or reopen a snapshot.",
           );
-      })
-      .finally(() => {
-        if (alive) load(false);
-      });
+        if (
+          (path && !explicit) ||
+          (!path && (params.has("start") || params.has("end")))
+        )
+          throw Error("Incomplete source link. Select a snapshot and a file.");
+        let id = explicit ?? previous.run?.analysis_id ?? saved;
+        if (explicit !== null && !/^[a-zA-Z0-9_-]{1,128}$/.test(explicit))
+          throw Error(
+            "Invalid snapshot link. Open History to choose a snapshot.",
+          );
+        if (!id) {
+          const page = await request("repositories?limit=100");
+          id = page.items.find((x: Run) => x.status === "ready")?.analysis_id;
+        }
+        if (ticket !== generation.current) return;
+        if (!id) {
+          setRun(undefined);
+          position(undefined, true);
+          return;
+        }
+        if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id))
+          throw Error("Invalid saved snapshot. Choose a snapshot in History.");
+        const data: Run =
+          previous.run?.analysis_id === id && previous.run.status === "ready"
+            ? previous.run
+            : await request("analysis/" + id + "/status");
+        if (ticket !== generation.current) return;
+        if (data.analysis_id !== id || data.status !== "ready")
+          throw Error(
+            "Snapshot unavailable or not ready. Check History or import again.",
+          );
+        restored = data;
+        setRun(data);
+        if (!explicit && raw)
+          navigate(link(slug(next), { snapshot: id }), true);
+        if (path) {
+          const target = data.files.find((f) => f.path === path);
+          if (!target)
+            throw Error(
+              "The selected file is unavailable. Choose another file in Code explorer.",
+            );
+          const result = await request(
+            "analysis/" + id + "/files/" + target.id + "?structure=true",
+          );
+          if (ticket !== generation.current) return;
+          const start = Number(params.get("start")),
+            end = Number(params.get("end"));
+          if (params.has("start") || params.has("end")) {
+            if (
+              !Number.isSafeInteger(start) ||
+              !Number.isSafeInteger(end) ||
+              start < 1 ||
+              end < start ||
+              end > result.source.split("\n").length
+            )
+              throw Error(
+                "The selected lines are unavailable. Reopen the file in Code explorer.",
+              );
+          }
+          setFile({
+            id: target.id,
+            path,
+            source: result.source,
+            report: result.report,
+            span: start ? { start, end } : undefined,
+          });
+        }
+        position(
+          next === "Code explorer" && params.has("start")
+            ? "localSelection"
+            : undefined,
+          true,
+        );
+      } catch (err) {
+        if (ticket !== generation.current) return;
+        setRun(restored);
+        setError(
+          "Could not restore this workspace. " +
+            (err instanceof Error ? err.message : "") +
+            " Open History or import again.",
+        );
+        position();
+      } finally {
+        if (ticket === generation.current) load(false);
+      }
+    });
     return () => {
+      generation.current++;
+      stop();
       alive = false;
-      window.removeEventListener("hashchange", sync);
       window.removeEventListener("keydown", keyboard);
     };
   }, []);
@@ -233,25 +342,35 @@ export default function Importer({
   }, [view, run?.analysis_id, run?.status]);
 
   async function reopen(id: string) {
+    const ticket = ++generation.current;
+    load(false);
     setBusy(true);
     setError("");
     setFile(undefined);
     setRun(undefined);
     try {
-      setRun(await request("analysis/" + id + "/status"));
-      go("Dashboard");
+      const data = await request("analysis/" + id + "/status");
+      if (ticket !== generation.current) return;
+      setRun(data);
+      navigate(link("dashboard", { snapshot: id }));
+      show("Dashboard");
+      position();
     } catch {
+      if (ticket !== generation.current) return;
       setError(
         "Unable to reopen snapshot. Check PostgreSQL and refresh history.",
       );
     } finally {
-      setBusy(false);
+      if (ticket === generation.current) setBusy(false);
     }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    submitting.current = true;
     const url = new FormData(event.currentTarget).get("url");
+    const ticket = ++generation.current;
+    load(false);
     setBusy(true);
     setError("");
     try {
@@ -260,28 +379,36 @@ export default function Importer({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url }),
       });
+      if (ticket !== generation.current) return;
       setFile(undefined);
       setRun(undefined);
       for (;;) {
         const next: Run = await request(
           "analysis/" + job.analysis_id + "/status",
         );
+        if (ticket !== generation.current) return;
         setRun(next);
         if (next.status === "ready" || next.status === "failed") {
-          if (next.status === "ready") go("Dashboard");
+          if (next.status === "ready") {
+            navigate(link("dashboard", { snapshot: next.analysis_id }));
+            show("Dashboard");
+            position();
+          }
           setVersion((v) => v + 1);
           break;
         }
         await new Promise((resolve) => setTimeout(resolve, 1000));
       }
     } catch (e) {
+      if (ticket !== generation.current) return;
       setError(
         e instanceof Error && !(e instanceof SyntaxError)
           ? e.message
           : "Check that the API is running on port 8000.",
       );
     } finally {
-      setBusy(false);
+      submitting.current = false;
+      if (ticket === generation.current) setBusy(false);
     }
   }
 
@@ -291,18 +418,33 @@ export default function Importer({
     span?: { start: number; end: number },
   ) {
     if (!run || busy) return;
+    const ticket = ++generation.current;
+    load(false);
     setBusy(true);
     setError("");
     try {
       const data = await request(
         "analysis/" + run.analysis_id + "/files/" + id + "?structure=true",
       );
-      setFile({ id, path, source: data.source, report: data.report, span });
-      go("Code explorer");
+      if (ticket !== generation.current) return;
+      const selected = {
+        id,
+        path,
+        source: data.source,
+        report: data.report,
+        span,
+      };
+      navigate(address("Code explorer", run, selected));
+      setFile(selected);
+      find("");
+      show("Code explorer");
+      toggle(false);
+      if (!span) position();
     } catch {
+      if (ticket !== generation.current) return;
       setError("Could not load this file. Import the repository again.");
     } finally {
-      setBusy(false);
+      if (ticket === generation.current) setBusy(false);
     }
   }
 
@@ -453,6 +595,7 @@ export default function Importer({
             </p>
           )}
           {status}
+          {notice && view !== "Settings" && <p role="status">{notice}</p>}
           {loading && <p role="status">Loading workspace…</p>}
           {!loading && !ready && repoViews.includes(view) && !busy && (
             <section className="panel pad">
@@ -697,12 +840,13 @@ export default function Importer({
                           key={file.id}
                           run={run.analysis_id}
                           index={file.id}
-                          highlight={(span) => setFile({ ...file, span })}
+                          highlight={chooseRange}
                         />
                         <Structure
                           key={file.path}
                           file={file}
                           initial={file.span}
+                          onRange={chooseRange}
                         />
                       </>
                     ) : (
