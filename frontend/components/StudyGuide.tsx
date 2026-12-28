@@ -1,4 +1,5 @@
 "use client";
+import { Walkthrough, type GuideMemory } from "./Walkthrough";
 import { TracePanel } from "./TracePanel";
 import { useState, useMemo } from "react";
 import type { FileData } from "../web/github";
@@ -6,17 +7,19 @@ import { analyzeImports } from "../web/imports";
 import { folders, overview, type Evidence } from "../web/overview";
 
 export function StudyGuide({
+  memory,
   files,
   analysis,
   open,
   partial,
 }: {
+  memory?: GuideMemory;
   files: FileData[];
   analysis?: ReturnType<typeof analyzeImports>;
   open: (id: number, line: number) => void;
   partial: boolean;
 }) {
-  const [scope, choose] = useState("");
+  const [scope, choose] = useState(memory?.scope ?? "");
   const roots = useMemo(() => folders(files), [files]);
   const data = useMemo(
     () => analysis ?? analyzeImports(files),
@@ -67,6 +70,15 @@ export function StudyGuide({
       {!scope && roots.length > 0 && (
         <p>Select a project folder to narrow the evidence and reading order.</p>
       )}
+      <Walkthrough
+        key={"lesson:" + scope}
+        memory={memory}
+        files={files}
+        scope={scope}
+        report={report}
+        analysis={data}
+        open={open}
+      />
       <div className="studyGrid">
         <div>
           <h3>Project description</h3>

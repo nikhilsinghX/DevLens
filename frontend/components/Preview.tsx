@@ -62,6 +62,7 @@ export async function renderPage(
   const ranges: {
     start: number;
     end: number;
+    offset: number;
     tag: string;
     behavior: string;
   }[] = [];
@@ -134,6 +135,7 @@ export async function renderPage(
     const ref = loc
       ? ' data-ref="' +
         (ranges.push({
+          offset: loc.startOffset,
           start: loc.startLine,
           end: loc.endLine,
           tag: t,
@@ -185,10 +187,12 @@ export async function renderPage(
   };
 }
 export function Preview({
+  practice,
   files,
   read,
   open,
 }: {
+  practice?: (range: { offset: number; tag: string; start: number }) => void;
   files: Entry[];
   open?: (
     id: number,
@@ -218,13 +222,16 @@ export function Preview({
         event.source === frame.current?.contentWindow &&
         event.origin === "null" &&
         event.data?.session === page?.nonce &&
-        Number.isInteger(event.data.index)
-      )
+        Number.isInteger(event.data.index) &&
+        page?.ranges[event.data.index]
+      ) {
         pick(event.data.index);
+        practice?.(page.ranges[event.data.index]);
+      }
     }
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [page]);
+  }, [page, practice]);
   const generation = useRef(0);
   function stop(reason: string) {
     generation.current++;
@@ -288,7 +295,11 @@ export function Preview({
           ))}
         </select>
         <button onClick={launch}>
-          {page ? "Restart preview" : "Start preview"}
+          {page
+            ? "Restart preview"
+            : practice
+              ? "Launch practice preview"
+              : "Start preview"}
         </button>
         {page && (
           <>
@@ -306,7 +317,7 @@ export function Preview({
             Inspect · Click a rendered element to see its original HTML lines.
           </p>
           <iframe
-            title="Static site preview"
+            title={practice ? "Practice preview" : "Static site preview"}
             sandbox="allow-scripts"
             ref={frame}
             referrerPolicy="no-referrer"

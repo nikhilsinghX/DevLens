@@ -1,13 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { FileData } from "../web/github";
+import type { GuideMemory } from "./Walkthrough";
 import { StudyGuide } from "./StudyGuide";
 
 export function LocalGuide({
+  memory,
   id,
   files,
   open,
 }: {
+  memory: GuideMemory;
   id: string;
   files: { id: number; path: string }[];
   open: (
@@ -55,6 +58,7 @@ export function LocalGuide({
   if (!snapshot) return <p role="status">Preparing reading order…</p>;
   return (
     <StudyGuide
+      memory={memory}
       {...snapshot}
       open={(key, line) => {
         const f = files.find((f) => f.id === key);

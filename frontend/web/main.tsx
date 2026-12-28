@@ -307,6 +307,9 @@ function App() {
       </div>
       <section id="Source">
         <h2>Source explorer</h2>
+        <a className="returnGuide" href="#walkthrough">
+          ↑ Back to guided learning
+        </a>
         <div className="sources">
           <aside>
             <input

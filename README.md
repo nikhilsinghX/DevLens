@@ -6,6 +6,8 @@ DevLens helps students explore public GitHub repositories, identify likely start
 
 Start with **Try example → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
 
+[Milestone 27](docs/learning-notes/27-guided-learning.md) adds optional practice in both editions. Choose **Try example → Overview → Start walkthrough** to find a starting file, explain an import and locate a heading in the preview or source.
+
 [Milestone 26](docs/learning-notes/26-architecture-setup-tracing.md) adds interactive file relationships, possible client-to-API matches, source-linked setup guidance and HTML feature tracing. Select **Try example → Overview → Architecture & setup** to explore.
 
 [Milestone 25](docs/learning-notes/25-overview.md) explains the folder selector, evidence links and suggested reading order in both editions.

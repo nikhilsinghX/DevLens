@@ -33,6 +33,55 @@ try {
     await fits();
     await click("Try example");
     const study = p.locator(".study");
+    const tour = p.getByRole("region", { name: "Guided learning" });
+    const choose = (label) =>
+      tour.getByRole("button", { name: label, exact: true }).click();
+    await choose("Skip guide");
+    await choose("Show guided learning");
+    await tour.getByText("Find a starting file").waitFor();
+    assert.equal(await tour.locator(".citation").count(), 0);
+    await choose("routes.py");
+    await tour.getByText(/Try again/).waitFor();
+    await choose("main.py");
+    await choose("Next concept");
+    await choose("Show hint");
+    await choose("View source · routes.py:1");
+    await p.locator("#sourceLine").filter({ hasText: "def trail" }).waitFor();
+    assert.equal(await tour.count(), 1);
+    await p.getByText("Back to guided learning").click();
+    await choose("main.py references routes");
+    await choose("Next concept");
+    await choose("Show practice preview");
+    await choose("Launch practice preview");
+    const practice = tour.frameLocator("iframe");
+    await practice.locator("summary").first().click();
+    await tour.getByText(/Try again/).waitFor();
+    await practice.locator("h1").click();
+    await tour.getByText(/Correct.*h1/).waitFor();
+    await fits();
+    await choose("Review results");
+    await tour
+      .getByText(/3 of 3 checks solved.*2 checks needed a retry/)
+      .waitFor();
+    await tour
+      .getByText(/What could break if the import disappeared/)
+      .waitFor();
+    await choose("Restart walkthrough");
+    await choose("Skip question");
+    await choose("Skip question");
+    await tour
+      .getByRole("button", { name: "Line 5", exact: true })
+      .press("Enter");
+    await choose("Review results");
+    await tour.getByText(/1 of 3 checks solved.*2 skipped/).waitFor();
+    await choose("Review · Explain a dependency");
+    await choose("Previous");
+    await choose("Skip guide");
+    console.log(
+      width,
+      "Guided entry, dependency, HTML click, keyboard choice, review, retry and skip passed",
+    );
+
     await study
       .locator("blockquote")
       .filter({ hasText: "Explore two walking trails" })
@@ -282,7 +331,12 @@ try {
     .locator("#sourceLine")
     .filter({ hasText: "import sqlite3" })
     .waitFor();
+  await guide.getByText("Start walkthrough").click();
+  await guide.getByText("Skip question").click();
+  await guide.getByText("Explain a dependency").waitFor();
   await select.selectOption("ui/");
+  await guide.getByText("Start walkthrough").waitFor();
+  assert.equal(await guide.getByText("Explain a dependency").count(), 0);
   await guide.getByText("Maps the results.").waitFor();
   assert.doesNotMatch(await guide.innerText(), /SQLite|FastAPI/);
   await guide.getByRole("button", { name: /React/ }).click();

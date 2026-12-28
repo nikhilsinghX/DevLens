@@ -3,6 +3,7 @@
 import {
   Fragment,
   useEffect,
+  useMemo,
   useState,
   type CSSProperties,
   type ReactNode,
@@ -114,6 +115,7 @@ export default function Importer({
   connected: boolean;
 }) {
   const [run, setRun] = useState<Run>();
+  const guideMemory = useMemo(() => ({}), [run?.analysis_id]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [file, setFile] = useState<
@@ -597,6 +599,7 @@ export default function Importer({
                   go={go}
                 >
                   <LocalGuide
+                    memory={guideMemory}
                     key={run.analysis_id}
                     id={run.analysis_id}
                     files={run.files}
