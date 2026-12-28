@@ -298,6 +298,12 @@ try {
       .waitFor({ timeout: 50000 });
     if (await p.locator("[role=alert]").count())
       throw Error(await p.locator("[role=alert]").first().innerText());
+    assert.equal(await p.locator(".walk33").count(), 0);
+    if (!live)
+      assert.doesNotMatch(
+        await p.locator(".publicApp").innerText(),
+        /Weekend walks|River trail|walks\.css/,
+      );
     console.log(width, await p.locator(".publicApp>p").innerText());
     await view(p, "Live preview");
     await click("Start preview");

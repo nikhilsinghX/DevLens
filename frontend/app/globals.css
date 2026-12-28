@@ -2012,3 +2012,16 @@ section.brief29,.publicApp section.brief29{background:linear-gradient(115deg,#19
 .compat32 [data-state=Partial]{background:#ffe2a6;color:#523809}
 .compat32 [data-state=Unavailable]{background:#f5c6bd;color:#552317}
 .compat32 p,.publicApp .compat32 p,.check32 p{font-size:14px;color:inherit;margin:5px 0 12px}
+
+.walk33,.local33{margin:18px 0;padding:clamp(12px,2vw,22px);border:1px solid #46665e;border-radius:14px;background:#122b29;color:#eefaf4;overflow-wrap:anywhere}
+.walk33 h2{margin:6px 0;font-size:21px}
+.walk33 small,.local33 .walk33 small{color:#ace4cd;font:14px/1.5 system-ui;letter-spacing:0;text-transform:none}
+.walk33 p,.publicApp .walk33 p,.landing .walk33 p{font:14px/1.5 system-ui;color:#d5e5df;margin:5px 0 10px}
+.walk33 ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;padding:0;margin:14px 0}
+.walk33 li{border-top:1px solid #598379;padding-top:12px;min-width:0}
+.walk33 strong{display:block;font-size:15px}
+.walk33 button,.landing .walk33 button,.publicApp .walk33 button{min-height:44px;padding:6px 10px;margin-top:6px;background:#c7eedc;color:#113f34;font-weight:600;border-radius:7px;white-space:normal}
+.walk33 button:hover{outline:2px solid #facc79}
+.local33 pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.local33 mark{background:#facc79;color:#162c24;scroll-margin:90px}
+.local33{max-width:1100px;margin:16px auto}

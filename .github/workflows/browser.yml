@@ -23,6 +23,7 @@ jobs:
       - run: node lessons.test.mjs
       - run: node preview.test.mjs
       - run: npm run build:web
+      - run: node demo.test.mjs
       - run: node compatibility.test.mjs
       - run: node public.test.mjs
       - run: npm run build

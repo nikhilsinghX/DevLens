@@ -12,12 +12,13 @@ import {
   CheckCheck,
   ArrowUpRight,
 } from "lucide-react";
+import { LocalWalk } from "./WalkMap";
 import { demo } from "../web/example";
 const trace = [
   [
     "main.py",
     "Find the entry",
-    "The Python example imports trail and prints its result.",
+    "The Python example imports trail to generate the HTML page.",
     1,
   ],
   [
@@ -29,7 +30,7 @@ const trace = [
   [
     "index.html",
     "Inspect the heading",
-    "This separate static page can be previewed without running Python.",
+    "This generated static page can be previewed without running Python.",
     4,
   ],
 ] as const;
@@ -49,6 +50,7 @@ export function Landing({
   error: string;
 }) {
   const check = useCompatibility(!hosted, busy);
+  const [walk, toggleWalk] = useState(false);
   const [step, pick] = useState(0);
   const [path, title, description, start] = trace[step];
   const lines = demo.files
@@ -148,7 +150,9 @@ export function Landing({
                 Open sample source <ArrowUpRight size={16} />
               </button>
             ) : (
-              <span>Sample only · Import your own project above.</span>
+              <button aria-expanded={walk} onClick={() => toggleWalk(!walk)}>
+                {walk ? "Close sample" : "Try sample preview"}
+              </button>
             )}
             <button aria-label="Next file" onClick={() => pick((step + 1) % 3)}>
               {step === 2 ? "Restart" : "Next"} <ArrowRight size={18} />
@@ -156,6 +160,7 @@ export function Landing({
           </footer>
         </div>
       </section>
+      {!hosted && walk && <LocalWalk />}
       <h2 className="tasks29">
         {hosted
           ? "Explore the sample project"

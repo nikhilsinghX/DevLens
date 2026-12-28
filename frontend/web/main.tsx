@@ -11,6 +11,7 @@ import React, { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Landing } from "../components/Landing";
 import { Brief } from "../components/Brief";
+import { WalkMap } from "../components/WalkMap";
 import { demo } from "./example";
 import { analyzeImports } from "./imports";
 import { Preview } from "../components/Preview";
@@ -405,6 +406,9 @@ function App() {
               : panel
         }
       >
+        {project === demo && panel === "Source" && (
+          <WalkMap open={show} preview={() => switchPanel("Live")} />
+        )}
         <div hidden={panel !== "project"}>
           <Brief
             limited={project.coverage?.fallback}
@@ -416,6 +420,9 @@ function App() {
             go={switchPanel}
           />
         </div>
+        {project === demo && panel === "project" && (
+          <WalkMap open={show} preview={() => switchPanel("Live")} />
+        )}
         <div id="Overview" hidden={panel !== "Overview"}>
           <StudyGuide
             key={revision}
@@ -550,6 +557,7 @@ function App() {
             open={(n, _, span) => show(n, span.start, span.end)}
           />
         </div>
+        {project === demo && panel === "Live" && <WalkMap open={show} />}
         <section id="Source" hidden={panel !== "Source"}>
           <h2>Source explorer</h2>
           {section("walkthrough", "↑ Back to guided learning")}
