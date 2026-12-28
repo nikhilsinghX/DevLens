@@ -407,6 +407,7 @@ function App() {
       >
         <div hidden={panel !== "project"}>
           <Brief
+            limited={project.coverage?.fallback}
             key={revision}
             files={files}
             partial={project.partial}

@@ -1,4 +1,5 @@
 "use client";
+import { useCompatibility } from "./Compatibility";
 import { useState, type FormEvent } from "react";
 import {
   ScanSearch,
@@ -47,6 +48,7 @@ export function Landing({
   ready: boolean;
   error: string;
 }) {
+  const check = useCompatibility(!hosted, busy);
   const [step, pick] = useState(0);
   const [path, title, description, start] = trace[step];
   const lines = demo.files
@@ -92,6 +94,8 @@ export function Landing({
               type="url"
               required
               name="url"
+              value={check.url}
+              onChange={(e) => check.change(e.target.value)}
               aria-label="Public repository URL"
               placeholder="https://github.com/owner/repo"
             />
@@ -99,6 +103,7 @@ export function Landing({
               Analyze <ArrowRight size={18} />
             </button>
           </form>
+          {check.panel}
           <div className="homeNote">
             Public repositories only ·{" "}
             {hosted

@@ -69,6 +69,7 @@ export async function renderPage(
   const assets: { file: Entry; line: number; kind: string }[] = [];
   const logs: string[] = [];
   let count = 0;
+  let scripts = false;
   const styles: string[] = [];
   const links = new Set<Entry>();
   function walk(n: Node, depth: number): string {
@@ -80,6 +81,8 @@ export async function renderPage(
     if (!("tagName" in n) || ["html", "head", "body"].includes(n.tagName))
       return children();
     const t = n.tagName;
+    if (t === "script" || n.attrs.some((a) => a.name.startsWith("on")))
+      scripts = true;
     if (t === "script" && assets.length < 12) {
       const src = n.attrs.find((a) => a.name === "src")?.value;
       if (src && !/^(?:[a-z]+:|\/\/)/i.test(src)) {
@@ -175,6 +178,7 @@ export async function renderPage(
     "Repository scripts, navigation and external assets disabled.",
   );
   return {
+    scripts,
     logs,
     assets,
     ranges,

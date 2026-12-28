@@ -11,17 +11,19 @@ import { overview } from "../web/overview";
 import { analyzeImports } from "../web/imports";
 import { trace } from "../web/trace";
 import type { FileData } from "../web/github";
-import { renderPage } from "./Preview";
+import { assess, Report, type Compatibility } from "./Compatibility";
 
 export function Brief({
   files,
   partial,
+  limited,
   analysis,
   open,
   go,
 }: {
   files: FileData[];
   partial: boolean;
+  limited?: boolean;
   analysis?: ReturnType<typeof analyzeImports>;
   open: (id: number, line: number) => void;
   go: (view: string) => void;
@@ -40,38 +42,20 @@ export function Brief({
         ),
     };
   }, [files, analysis]);
-  const [preview, status] = useState("Checking HTML…");
+  const [checked, status] = useState<Compatibility>();
   useEffect(() => {
     let stale = false;
-    const page = pages[0];
-    if (!page) {
-      status("No HTML loaded");
-      return;
-    }
-    status("Checking HTML…");
-    // Reuse the preview parser without mounting a frame or starting a session.
-    renderPage(
-      page.text,
-      page.path,
-      files,
-      async (f) => files.find((x) => x.id === f.id)!.text,
-    ).then(
-      () => {
-        if (!stale) status("Static HTML available");
-      },
-      () => {
-        if (!stale)
-          status(
-            pages.length > 1
-              ? "Check other HTML pages"
-              : "Static preview unavailable",
-          );
+    status(undefined);
+    assess({ files, partial, limited, paths: files.map((f) => f.path) }).then(
+      (result) => {
+        if (!stale) status(result);
       },
     );
     return () => {
       stale = true;
     };
-  }, [pages, files]);
+  }, [files, partial, limited]);
+  const preview = checked?.caption ?? "Checking HTML…";
   const entry = report.entries[0],
     purpose = report.purpose;
   const stack = Array.from(
@@ -160,6 +144,9 @@ export function Brief({
           </button>
         )}
       </div>
+      {checked && (
+        <Report result={checked} title="Compatibility · loaded files" />
+      )}
     </section>
   );
 }

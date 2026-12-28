@@ -15,19 +15,27 @@ export type Snapshot = {
     folders: { path: string; loaded: number; total: number }[];
   };
 };
-export async function analyze(
+export class RateLimit extends Error {}
+async function discover(
   input: string,
   signal: AbortSignal,
   pinned?: string,
-): Promise<Snapshot> {
+  estimate?: "public" | "local",
+) {
+  const local = estimate === "local";
   const match =
     /^https:\/\/github\.com\/([\w-]+)\/([\w.-]+?)(?:\.git)?\/?$/i.exec(
       input.trim(),
     );
   if (!match || /^\.+$/.test(match[2]))
     throw Error("Use a public https://github.com/owner/repository link.");
+  if (
+    local &&
+    (!/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(match[1]) || match[2].length > 100)
+  )
+    throw Error("Use https://github.com/owner/repository");
   const name = match[1] + "/" + match[2];
-  class Limit extends Error {}
+
   let reset: string | undefined;
   async function get(url: string) {
     const res = await fetch(url, {
@@ -47,7 +55,11 @@ export async function analyze(
         Number(res.headers.get("x-ratelimit-reset")) * 1000 ||
         Date.now() + Number(retry) * 1000;
       if (time > Date.now()) reset = new Date(time).toLocaleString();
-      throw new Limit();
+      throw new RateLimit(
+        "GitHub rate limit reached. Retry " +
+          (reset ? "after " + reset : "later") +
+          ".",
+      );
     }
     if (res.status === 409)
       throw Error(
@@ -70,7 +82,7 @@ export async function analyze(
       await get(base + "/git/trees/" + sha + "?recursive=1")
     ).json());
   } catch (e) {
-    if (!(e instanceof Limit)) throw e;
+    if (estimate || !(e instanceof RateLimit)) throw e;
     fallback = true;
     truncated = true;
     tree = [
@@ -100,18 +112,32 @@ export async function analyze(
       "runner/package.json",
     ].map((path) => ({ path, type: "blob", mode: "100644", size: 200000 }));
   }
-  const candidates = tree.filter(
-    (f: BlobEntry) =>
-      f.type === "blob" &&
-      f.mode.startsWith("100") &&
-      f.size <= 200000 &&
-      /\.(html|css|py|md|tsx?|jsx?|[cm]js|toml)$|(^|\/)(package\.json|requirements\.txt)$/i.test(
-        f.path,
-      ) &&
-      !/(^|\/)(\.|node_modules\/|vendor\/|venv\/)|secret|credential|\.min\./i.test(
-        f.path,
-      ),
-  ) as BlobEntry[];
+  const candidates = local
+    ? tree.filter(
+        (f) =>
+          f.type === "blob" &&
+          ["100644", "100755"].includes(f.mode) &&
+          f.size >= 0 &&
+          f.size <= 250000 &&
+          /\.(py|md|txt|toml|html|css|jsx?|tsx?|[cm]js)$|(^|\/)(package\.json|\.nvmrc|\.python-version)$/i.test(
+            f.path,
+          ) &&
+          !/(^|\/)(\.git|\.venv|venv|node_modules|__pycache__|dist|build|\.next|\.env[^/]*)(\/|$)/i.test(
+            f.path,
+          ),
+      )
+    : (tree.filter(
+        (f: BlobEntry) =>
+          f.type === "blob" &&
+          f.mode.startsWith("100") &&
+          f.size <= 200000 &&
+          /\.(html|css|py|md|tsx?|jsx?|[cm]js|toml)$|(^|\/)(package\.json|requirements\.txt)$/i.test(
+            f.path,
+          ) &&
+          !/(^|\/)(\.|node_modules\/|vendor\/|venv\/)|secret|credential|\.min\./i.test(
+            f.path,
+          ),
+      ) as BlobEntry[]);
   const score = (path: string) =>
     /(^|\/)(package\.json|pyproject\.toml|requirements\.txt|index\.html)$/i.test(
       path,
@@ -145,14 +171,115 @@ export async function analyze(
       a.index - b.index ||
       a.entry.path.length - b.entry.path.length,
   );
-  let budget = 2000000;
+  let budget = local ? 5000000 : 2000000;
   const batch: BlobEntry[] = [];
   for (const { entry } of ranked) {
-    if (batch.length === 40) break;
+    if (batch.length === (local ? 200 : 40)) break;
     if (!fallback && entry.size > budget) continue;
     if (!fallback) budget -= entry.size;
     batch.push(entry);
   }
+  async function read(path: string, consume: (bytes: number) => boolean) {
+    const res = await get(
+      "https://raw.githubusercontent.com/" +
+        name +
+        "/" +
+        sha +
+        "/" +
+        path.split("/").map(encodeURIComponent).join("/"),
+    );
+    const reader = res.body!.getReader();
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    let size = 0,
+      text = "";
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        size += value.length;
+        const exceedsBudget = !consume(value.length);
+        if (size > (local ? 250000 : 200000) || exceedsBudget)
+          throw Error("File too large");
+        text += decoder.decode(value, { stream: true });
+      }
+      text += decoder.decode();
+    } finally {
+      await reader.cancel();
+    }
+
+    return text;
+  }
+  return {
+    name,
+    sha,
+    batch,
+    candidates,
+    tree,
+    truncated,
+    fallback,
+    reset,
+    folder,
+    buckets,
+    read,
+  };
+}
+
+export async function sampleProject(
+  input: string,
+  signal: AbortSignal,
+  local: boolean,
+) {
+  const { name, sha, batch, candidates, truncated, read } = await discover(
+    input,
+    signal,
+    undefined,
+    local ? "local" : "public",
+  );
+  const paths = batch.map((x) => x.path);
+  const html = paths
+    .filter((path) => /\.html$/i.test(path))
+    .sort(
+      (a, b) =>
+        Number(!a.endsWith("index.html")) - Number(!b.endsWith("index.html")),
+    );
+  const result = {
+    name,
+    sha,
+    paths,
+    partial: !!truncated || batch.length < candidates.length,
+    html,
+  };
+  if (!html.length) return { ...result, sample: undefined };
+  try {
+    const sample = await read(html[0], () => true);
+    if (sample.includes("\0") || sample.split("\n").length > 10000)
+      throw Error();
+    return { ...result, sample };
+  } catch (err) {
+    signal.throwIfAborted();
+    if (err instanceof RateLimit) throw err;
+    return { ...result, sample: undefined };
+  }
+}
+
+export async function analyze(
+  input: string,
+  signal: AbortSignal,
+  pinned?: string,
+): Promise<Snapshot> {
+  const {
+    name,
+    sha,
+    batch,
+    candidates,
+    tree,
+    truncated,
+    fallback,
+    reset,
+    folder,
+    buckets,
+    read,
+  } = await discover(input, signal, pinned);
   let remaining = 2000000;
   const files: FileData[] = [];
   let cursor = 0;
@@ -161,33 +288,11 @@ export async function analyze(
       const id = cursor++,
         { path } = batch[id];
       try {
-        const res = await get(
-          "https://raw.githubusercontent.com/" +
-            name +
-            "/" +
-            sha +
-            "/" +
-            path.split("/").map(encodeURIComponent).join("/"),
-        );
-        const reader = res.body!.getReader();
-        const decoder = new TextDecoder("utf-8", { fatal: true });
-        let size = 0,
-          text = "";
-        try {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            size += value.length;
-            const exceedsBudget = value.length > remaining;
-            remaining = Math.max(0, remaining - value.length);
-            if (size > 200000 || exceedsBudget) throw Error("File too large");
-            text += decoder.decode(value, { stream: true });
-          }
-          text += decoder.decode();
-        } finally {
-          await reader.cancel();
-        }
-
+        const text = await read(path, (bytes) => {
+          const ok = bytes <= remaining;
+          remaining = Math.max(0, remaining - bytes);
+          return ok;
+        });
         if (
           text.split("\n").length <= 10000 &&
           !text.includes("\0") &&

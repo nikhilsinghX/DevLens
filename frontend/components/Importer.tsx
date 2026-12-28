@@ -1,4 +1,5 @@
 "use client";
+import { useCompatibility } from "./Compatibility";
 
 import {
   Fragment,
@@ -496,6 +497,7 @@ export default function Importer({
 
   const ready = run?.status === "ready";
   const locked = busy || loading;
+  const check = useCompatibility(true, locked);
   const repoViews = [
     "Dashboard",
     "Overview",
@@ -695,6 +697,8 @@ export default function Importer({
                     aria-label="GitHub repository URL"
                     placeholder="https://github.com/owner/repository"
                     name="url"
+                    value={check.url}
+                    onChange={(e) => check.change(e.target.value)}
                     type="url"
                     required
                     maxLength={256}
@@ -705,6 +709,7 @@ export default function Importer({
                     <ArrowRight />
                   </button>
                 </form>
+                {check.panel}
                 <p>
                   Python, JS/TS, HTML, package.json, runtime pins, Markdown, TXT
                   and TOML · 200 files maximum · 5 MB total · Saved in local

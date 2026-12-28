@@ -6,6 +6,8 @@ DevLens helps students explore public GitHub repositories, identify likely start
 
 Start with **Try example → Live preview → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
 
+[Milestone 32](docs/learning-notes/32-compatibility.md) adds an optional **Check compatibility** before analysis and checks the loaded files again in the overview. Static previews keep scripts, builds and servers disabled.
+
 [Milestone 31](docs/learning-notes/31-responsive-layouts.md) improves keyboard navigation, touch controls and zoomed layouts. Run `node zoom.test.mjs` from frontend with Edge installed after building the browser edition.
 
 [Milestone 30](docs/learning-notes/30-code-explorer.md) adds a searchable folder tree, syntax highlighting, line ranges, copying and fullscreen reading. [Open lines 5–6 of the bundled HTML example](https://devlens-nikhilsinghx.onrender.com/#Source?repo=demo&rev=example&file=index.html&line=5&end=6).

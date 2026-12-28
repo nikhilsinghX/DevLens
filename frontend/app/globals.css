@@ -1995,3 +1995,20 @@ section.brief29,.publicApp section.brief29{background:linear-gradient(115deg,#19
  :focus-visible{outline-color:Highlight!important}
  [aria-current=page],[aria-pressed=true],.selected30{outline:2px solid Highlight;outline-offset:-2px}
 }
+
+.check32{margin:12px 0;overflow-wrap:anywhere}
+.check32>button,.landing .check32>button{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;min-height:44px;font-weight:600;border:1px solid #5e827b;color:#b5f5de;border-radius:8px;margin:0 12px 4px 0}
+.landing .check32>button{color:#095b49;border-color:#89aca2}
+.check32>button:hover{background:#214039}
+.landing .check32>button:hover{background:#dfede7}
+.check32>small,.compat32 small,.landing .check32 small{display:block;font:13px/1.5 "Segoe UI",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#b3cbc6}
+.landing .check32 small{color:#425e56}
+.compat32{border-top:1px solid #45605c;margin-top:16px;padding-top:14px;color:#e4f5ef;overflow-wrap:anywhere}
+.landing .compat32{border-color:#b3cac1;color:#132f29}
+.compat32 h3{font-size:15px;font-weight:650;margin:0 0 12px}
+.compat32 strong{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:600}
+.compat32 [data-state]{background:#334655;color:#e7f5ff;border-radius:5px;padding:2px 8px;font-size:13px}
+.compat32 [data-state=Supported]{background:#b8efd9;color:#164438}
+.compat32 [data-state=Partial]{background:#ffe2a6;color:#523809}
+.compat32 [data-state=Unavailable]{background:#f5c6bd;color:#552317}
+.compat32 p,.publicApp .compat32 p,.check32 p{font-size:14px;color:inherit;margin:5px 0 12px}
