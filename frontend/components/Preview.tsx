@@ -10,6 +10,47 @@ const tags = new Set(
 );
 const escapeText = (s: string) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+function behavior(node: DefaultTreeAdapterMap["element"]) {
+  const facts: string[] = [];
+  let parent: Node | null = node;
+  while (parent && "tagName" in parent) {
+    const t = parent.tagName;
+    if (
+      t === "summary" &&
+      parent.parentNode &&
+      "tagName" in parent.parentNode &&
+      parent.parentNode.tagName === "details"
+    ) {
+      const first: Node | undefined = parent.parentNode.childNodes.find(
+        (c) => "tagName" in c && c.tagName === "summary",
+      );
+      if (first === parent)
+        facts.push(
+          "This summary normally expands or collapses the surrounding details element through native browser behavior.",
+        );
+    }
+    if (t === "a")
+      facts.push(
+        "This link cannot navigate in the preview. Check the original href in the HTML.",
+      );
+    if (t === "button")
+      facts.push(
+        "This is a button. Its application action cannot be inferred from the label.",
+      );
+    if (parent.attrs.some((a) => a.name.startsWith("on")))
+      facts.push(
+        "The original markup includes an inline event attribute. DevLens removed it from the preview.",
+      );
+    parent = parent.parentNode;
+  }
+  if (!facts.length)
+    facts.push(
+      /^h[1-6]$/.test(node.tagName)
+        ? "This heading labels a section of the page."
+        : "This element contributes static page content or structure.",
+    );
+  return [...new Set(facts)].join(" ");
+}
 export async function renderPage(
   source: string,
   path: string,
@@ -18,7 +59,13 @@ export async function renderPage(
 ) {
   if (source.length > 250000) throw Error("HTML exceeds 250 KB text limit.");
   const nonce = crypto.randomUUID();
-  const ranges: { start: number; end: number; tag: string }[] = [];
+  const ranges: {
+    start: number;
+    end: number;
+    tag: string;
+    behavior: string;
+  }[] = [];
+  const assets: { file: Entry; line: number; kind: string }[] = [];
   const logs: string[] = [];
   let count = 0;
   const styles: string[] = [];
@@ -32,6 +79,28 @@ export async function renderPage(
     if (!("tagName" in n) || ["html", "head", "body"].includes(n.tagName))
       return children();
     const t = n.tagName;
+    if (t === "script" && assets.length < 12) {
+      const src = n.attrs.find((a) => a.name === "src")?.value;
+      if (src && !/^(?:[a-z]+:|\/\/)/i.test(src)) {
+        try {
+          const url = new URL(src, "https://snapshot.invalid/" + path);
+          const asset = files.find(
+            (f) =>
+              url.origin === "https://snapshot.invalid" &&
+              f.path === url.pathname.slice(1) &&
+              /\.([cm]?js|jsx|tsx?)$/i.test(f.path),
+          );
+          if (asset)
+            assets.push({
+              file: asset,
+              line: n.sourceCodeLocation?.startLine ?? 1,
+              kind: "Script · disabled",
+            });
+        } catch {
+          logs.push("Invalid script path skipped.");
+        }
+      }
+    }
     if (t === "style") {
       styles.push(
         n.childNodes.map((c) => ("value" in c ? c.value : "")).join(""),
@@ -50,14 +119,27 @@ export async function renderPage(
           f.path === url.pathname.slice(1) &&
           f.path.endsWith(".css"),
       );
-      if (file && links.size < 4) links.add(file);
-      else logs.push("Stylesheet missing, external or over limit.");
+      if (file && links.size < 4) {
+        if (!links.has(file))
+          assets.push({
+            file,
+            line: n.sourceCodeLocation?.startLine ?? 1,
+            kind: "Stylesheet",
+          });
+        links.add(file);
+      } else logs.push("Stylesheet missing, external or over limit.");
     }
     if (!tags.has(t)) return "";
     const loc = n.sourceCodeLocation;
     const ref = loc
       ? ' data-ref="' +
-        (ranges.push({ start: loc.startLine, end: loc.endLine, tag: t }) - 1) +
+        (ranges.push({
+          start: loc.startLine,
+          end: loc.endLine,
+          tag: t,
+          behavior: behavior(n),
+        }) -
+          1) +
         '" '
       : " ";
     const attrs = n.attrs
@@ -92,6 +174,7 @@ export async function renderPage(
   );
   return {
     logs,
+    assets,
     ranges,
     source,
     nonce,
@@ -235,6 +318,13 @@ export function Preview({
               <strong>
                 {path} · {selected.tag} · lines {selected.start}–{selected.end}
               </strong>
+              <h3>Feature trace</h3>
+              <p>{selected.behavior}</p>
+              <p>
+                Based on the HTML only. Application scripts are disabled, so
+                this selection cannot confirm a JavaScript handler or an API
+                call.
+              </p>
               <pre>
                 {page.source
                   .split("\n")
@@ -245,6 +335,37 @@ export function Preview({
                   .join("\n")
                   .slice(0, 1500)}
               </pre>
+              {open && page.assets.length > 0 && (
+                <details>
+                  <summary>Files referenced by this page</summary>
+                  <p>
+                    Page references alone cannot prove which file controls this
+                    element.
+                  </p>
+                  {page.assets.map((a, i) => (
+                    <div key={i}>
+                      <button
+                        onClick={() =>
+                          open(pages.find((f) => f.path === path)!.id, path, {
+                            start: a.line,
+                            end: a.line,
+                          })
+                        }
+                      >
+                        {path}:{a.line}
+                      </button>{" "}
+                      →{" "}
+                      <button
+                        onClick={() =>
+                          open(a.file.id, a.file.path, { start: 1, end: 1 })
+                        }
+                      >
+                        {a.kind} · {a.file.path}
+                      </button>
+                    </div>
+                  ))}
+                </details>
+              )}
               {open && path && (
                 <button
                   onClick={() =>

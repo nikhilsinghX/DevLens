@@ -7,6 +7,9 @@ const js = javascript.configure({ dialect: "jsx" });
 const ts = javascript.configure({ dialect: "ts" });
 const tsx = javascript.configure({ dialect: "ts jsx" });
 const extensions = [".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"];
+type Location = { file: FileData; line: number };
+type Endpoint = Location & { method: string; route: string };
+type Application = Location & { name: string; framework: "FastAPI" | "Flask" };
 type Relation = {
   file: FileData;
   line: number;
@@ -55,6 +58,10 @@ export function analyzeImports(files: FileData[]) {
   const index = new Map(files.map((f) => [f.path, f]));
   const relations: Relation[] = [];
   const warnings: string[] = [];
+  const requests: Endpoint[] = [],
+    routes: Endpoint[] = [],
+    apps: Application[] = [],
+    guards: Location[] = [];
   for (const file of files) {
     const { path, text } = file;
     const ext = path.slice(path.lastIndexOf(".")).toLowerCase();
@@ -79,8 +86,12 @@ export function analyzeImports(files: FileData[]) {
       line = 1,
       hasErrors = false;
     // Visitors run in source order. Count each newline only once.
-    function add(node: SyntaxNode, name: string, dynamic = false) {
+    function locate(node: SyntaxNode) {
       while (offset < node.from) if (text[offset++] === "\n") line++;
+      return { file, line };
+    }
+    function add(node: SyntaxNode, name: string, dynamic = false) {
+      locate(node);
       relations.push({
         file,
         line,
@@ -124,7 +135,70 @@ export function analyzeImports(files: FileData[]) {
           }
           return false;
         }
-        if (py) return;
+        // Only top-level app declarations and literal routes are candidates.
+        if (py) {
+          if (
+            ref.name === "AssignStatement" &&
+            ref.node.parent?.name === "Script"
+          ) {
+            const node = ref.node;
+            const lhs = node.firstChild;
+            const call = node.getChild("CallExpression");
+            const framework = call?.firstChild && value(call.firstChild);
+            if (
+              lhs?.name === "VariableName" &&
+              (framework === "FastAPI" || framework === "Flask") &&
+              /^[A-Za-z_]\w*$/.test(value(lhs))
+            )
+              apps.push({ ...locate(node), framework, name: value(lhs) });
+          }
+          if (
+            ref.name === "IfStatement" &&
+            ref.node.parent?.name === "Script" &&
+            /^if\s+__name__\s*==\s*["']__main__["']\s*:/.test(
+              text.slice(ref.from, ref.from + 100),
+            )
+          )
+            guards.push(locate(ref.node));
+          if (ref.name === "Decorator") {
+            const node = ref.node;
+            const match = /^@(\w+)\.(get|put|patch|post|delete)\s*\(/.exec(
+              text.slice(ref.from, ref.from + 150),
+            );
+            const arg = node.getChild("ArgList")?.firstChild?.nextSibling;
+            if (
+              match &&
+              arg?.name === "String" &&
+              apps.some((a) => a.file === file && a.name === match[1])
+            ) {
+              const route = value(arg).slice(1, -1);
+              if (/^\/[\w./-]*$/.test(route))
+                routes.push({
+                  ...locate(node),
+                  route,
+                  method: match[2].toUpperCase(),
+                });
+            }
+          }
+          return;
+        }
+        if (ref.name === "CallExpression") {
+          const node = ref.node;
+          const callee = node.firstChild && value(node.firstChild);
+          const args = node.getChild("ArgList");
+          const arg = args?.firstChild?.nextSibling;
+          const method =
+            callee === "fetch" && arg?.nextSibling?.name === ")"
+              ? "GET"
+              : callee
+                  ?.match(/^axios\.(get|post|put|patch|delete)$/)?.[1]
+                  ?.toUpperCase();
+          if (method && arg?.name === "String") {
+            const route = value(arg).slice(1, -1).split("?")[0];
+            if (/^\/(?!\/)[\w./-]*$/.test(route))
+              requests.push({ ...locate(node), route, method });
+          }
+        }
         if (
           ref.name === "ImportDeclaration" ||
           ref.name === "ExportDeclaration"
@@ -151,5 +225,18 @@ export function analyzeImports(files: FileData[]) {
     });
     if (hasErrors) warnings.push(path);
   }
-  return { relations, warnings };
+  const verified = apps.filter((a) =>
+    relations.some(
+      (r) =>
+        r.file === a.file && r.name === a.framework.toLowerCase() && !r.target,
+    ),
+  );
+  return {
+    relations,
+    warnings,
+    apps: verified,
+    guards,
+    requests,
+    routes: routes.filter((r) => verified.some((a) => a.file === r.file)),
+  };
 }

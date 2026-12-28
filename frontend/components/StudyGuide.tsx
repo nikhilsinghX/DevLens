@@ -1,4 +1,5 @@
 "use client";
+import { TracePanel } from "./TracePanel";
 import { useState, useMemo } from "react";
 import type { FileData } from "../web/github";
 import { analyzeImports } from "../web/imports";
@@ -145,6 +146,13 @@ export function StudyGuide({
           )}
         </div>
       </div>
+      <TracePanel
+        key={scope}
+        files={files}
+        scope={scope}
+        analysis={data}
+        open={open}
+      />
     </section>
   );
 }

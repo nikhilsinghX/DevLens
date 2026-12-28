@@ -63,6 +63,8 @@ const path = require("node:path");
       await goto("Overview");
       await p.getByLabel("Python analysis").waitFor();
       await p.locator(".study .citation").first().waitFor();
+      await p.locator(".trace26").getByText("Architecture & setup").waitFor();
+      await p.locator(".trace26 select").waitFor();
       await check("Overview");
       await button("Health Analytics").click();
       await p.getByLabel("Repository health").waitFor();

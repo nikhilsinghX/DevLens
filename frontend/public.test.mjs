@@ -37,6 +37,10 @@ try {
       .locator("blockquote")
       .filter({ hasText: "Explore two walking trails" })
       .waitFor();
+    await study.getByRole("button", { name: "→ routes.py" }).click();
+    await study.getByRole("button", { name: "← main.py" }).click();
+    await study.getByRole("button", { name: "Import at main.py:1" }).click();
+    await p.locator("#sourceLine").filter({ hasText: "from routes" }).waitFor();
     await study.locator("ol").getByText("routes.py:1", { exact: true }).click();
     await p.locator("#sourceLine").filter({ hasText: "def trail" }).waitFor();
     await study
@@ -52,6 +56,10 @@ try {
     await p
       .locator(".viewer article")
       .filter({ hasText: "summary · lines 6" })
+      .waitFor();
+    await p
+      .locator(".viewer article")
+      .getByText(/native browser behavior/)
       .waitFor();
     await click("Restart preview");
     await click("Mobile width");
@@ -288,6 +296,46 @@ try {
     ),
   );
   console.log("Reading order, folder changes and evidence navigation passed");
+  Object.assign(fixture, {
+    "api/main.py":
+      "from fastapi import FastAPI\napp = FastAPI()\n@app.get('/walks')\ndef walks(): return []",
+    "ui/main.tsx": "fetch('/walks')",
+    "ui/package.json": JSON.stringify({
+      engines: { node: ">=20" },
+      scripts: { dev: "EXAMPLE_UNTRUSTED_CONTENT" },
+    }),
+    "ui/index.html":
+      '<button onclick="ignored()">Walks</button>\n<script src="./main.tsx"></script>',
+  });
+  await reopen();
+  const detail = page.locator(".trace26");
+  await detail.getByText("GET /walks", { exact: true }).waitFor();
+  await detail.getByText(/python -m uvicorn main:app/).waitFor();
+  await detail.getByText(/npm run dev/).waitFor();
+  assert.doesNotMatch(await detail.innerText(), /EXAMPLE_UNTRUSTED_CONTENT/);
+  await detail.getByText("Possible handler · api/main.py:3").click();
+  await page.locator("#sourceLine").filter({ hasText: "@app.get" }).waitFor();
+  await detail.getByText("Client · ui/main.tsx:1").click();
+  await page.locator("#sourceLine").filter({ hasText: "fetch(" }).waitFor();
+  await button("Start preview");
+  await page.frameLocator("iframe").getByText("Walks").click();
+  await page
+    .locator(".viewer article")
+    .getByText(/inline event attribute/)
+    .waitFor();
+  await page.getByText("Files referenced by this page").click();
+  await button("Script · disabled · ui/main.tsx");
+  await page.locator("#sourceLine").filter({ hasText: "fetch(" }).waitFor();
+  await button("ui/index.html:2");
+  await page.locator("#sourceLine").filter({ hasText: "script src" }).waitFor();
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  console.log(
+    "Architecture, setup, possible API match, HTML behavior and disabled script links passed",
+  );
   await page.close();
 } finally {
   await browser.close();

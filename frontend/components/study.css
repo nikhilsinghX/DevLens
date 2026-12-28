@@ -104,3 +104,57 @@
     gap: 0;
   }
 }
+.trace26 {
+  border-top: 1px solid #39504d;
+  margin-top: 24px;
+  padding-top: 22px;
+}
+.trace26 label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.links26,
+.steps26 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.links26 > div {
+  overflow: auto;
+  max-height: 280px;
+}
+.links26 > div > div,
+.route26,
+.steps26 > div {
+  background: #112022;
+  border: 1px solid #324747;
+  border-radius: 9px;
+  padding: 14px;
+  margin: 6px 0;
+}
+.steps26 small {
+  display: block;
+  color: #93bdaf;
+  font: 13px monospace;
+  margin: 6px 0;
+}
+.trace26 .hop26,
+.publicApp .trace26 .hop26 {
+  background: none;
+  color: #94efd2;
+  padding: 5px 0;
+  text-align: left;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.trace26 .hop26:hover {
+  text-decoration: underline;
+}
+@media (max-width: 780px) {
+  .links26,
+  .steps26 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
