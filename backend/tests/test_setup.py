@@ -121,3 +121,16 @@ def test_server_preferred_over_helpers():
     )[0]
     assert p["commands"] == ["python -m uvicorn api:app"]
     assert "Uvicorn" in str(p["issues"])
+
+
+def test_overview_files(test_db):
+    def get(key):
+        return client.get(f"/api/v1/analysis/{key}/overview-files")
+
+    files = {"README.md": "# Study", "api/main.py": "import sqlite3"}
+    key = save(uuid4().hex, files)
+    data = get(key).json()
+    assert {row["path"]: row["text"] for row in data["files"]} == files
+    assert data["partial"] is False
+    assert get(uuid4().hex).status_code == 404
+    assert get(save(uuid4().hex, {}, status="failed")).status_code == 409

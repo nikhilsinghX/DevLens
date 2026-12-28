@@ -7,13 +7,20 @@ import { Preview } from "../components/Preview";
 import { analyze, type Snapshot } from "./github";
 import "../app/globals.css";
 import "./style.css";
+import "../components/study.css";
+import { StudyGuide } from "../components/StudyGuide";
 const demo: Snapshot = {
   name: "Example / Weekend walks",
   sha: "example",
-  total: 3,
+  total: 4,
   partial: false,
   files: [
     { id: 0, path: "index.html", text: example },
+    {
+      id: 3,
+      path: "README.md",
+      text: "# Weekend walks\n\nExplore two walking trails on a static page. The separate Python example shows how a script imports a route name.",
+    },
     {
       id: 1,
       path: "main.py",
@@ -69,10 +76,11 @@ function App() {
       wait(false);
     }
   }
-  const { relations: imports, warnings } = React.useMemo(
+  const analysis = React.useMemo(
     () => analyzeImports(project?.files ?? []),
     [project],
   );
+  const { relations: imports, warnings } = analysis;
   const [shown, expand] = useState(60);
   if (!project)
     return (
@@ -106,6 +114,14 @@ function App() {
   const { files } = project;
   const file = files.find((f) => f.id === id)!;
   function show(n: number, start = 1) {
+    if (
+      query &&
+      !files
+        .find((f) => f.id === n)
+        ?.path.toLowerCase()
+        .includes(query.toLowerCase())
+    )
+      filter("");
     pick(n);
     highlight(start);
     requestAnimationFrame(() =>
@@ -154,6 +170,22 @@ function App() {
           .toLocaleString()}{" "}
         lines
       </p>
+      <nav>
+        {["Overview", "Live preview", "Source"].map((s) => (
+          <a key={s} href={"#" + s.split(" ")[0]}>
+            {s}
+          </a>
+        ))}
+      </nav>
+      <div id="Overview">
+        <StudyGuide
+          key={revision}
+          files={files}
+          analysis={analysis}
+          open={show}
+          partial={project.partial}
+        />
+      </div>
       {project.coverage && (
         <section className="coverage">
           <h2>Import coverage</h2>
@@ -213,14 +245,7 @@ function App() {
           )}
         </section>
       )}
-      <nav>
-        {["Overview", "Live preview", "Source"].map((s) => (
-          <a key={s} href={"#" + s.split(" ")[0]}>
-            {s}
-          </a>
-        ))}
-      </nav>
-      <section id="Overview">
+      <section>
         <h2>Setup clues</h2>
         {!setup.length && "No recognized manifest in this selection."}
         {setup.map((f) => (

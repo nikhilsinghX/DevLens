@@ -289,6 +289,22 @@ def architecture(key: str, start: int | None = None):
     return result
 
 
+@router.get("/analysis/{key}/overview-files")
+def overview_files(key: str):
+    """Read the bounded local snapshot once for the shared browser analyzer."""
+    if key in runs:
+        raise HTTPException(409, "Snapshot unavailable.")
+    state, rows, skipped = read_db(snapshots.setup_inputs, key)
+    if state is None:
+        raise HTTPException(404, "Unknown analysis.")
+    if state != "ready":
+        raise HTTPException(409, "Snapshot unavailable.")
+    return {
+        "files": [{"path": path, "text": source} for path, source in rows],
+        "partial": bool(skipped),
+    }
+
+
 @router.get("/analysis/{key}/setup")
 def setup_report(key: str):
     if key in runs:

@@ -32,6 +32,19 @@ try {
     await p.getByText("Try example").waitFor();
     await fits();
     await click("Try example");
+    const study = p.locator(".study");
+    await study
+      .locator("blockquote")
+      .filter({ hasText: "Explore two walking trails" })
+      .waitFor();
+    await study.locator("ol").getByText("routes.py:1", { exact: true }).click();
+    await p.locator("#sourceLine").filter({ hasText: "def trail" }).waitFor();
+    await study
+      .locator("ol button")
+      .filter({ hasText: "Import · main.py:1" })
+      .click();
+    await p.locator("#sourceLine").filter({ hasText: "from routes" }).waitFor();
+    await fits();
     await click("Start preview");
     const frame = p.frameLocator("iframe");
     await frame.locator("summary").first().click();
@@ -154,7 +167,7 @@ try {
   await page.getByText(/24 of 24 common paths/).waitFor();
   assert.match(await page.locator(".publicApp>p").innerText(), /ccccccccc/);
   assert.match(
-    await page.locator("#Overview").innerText(),
+    await page.locator(".trail").locator("..").innerText(),
     /backend\/pyproject.toml/,
   );
   mode = "nested";
@@ -239,6 +252,42 @@ try {
   console.log(
     "Verified source and target links, absent HTML, JS-only entry, real HTML identity and selection reset",
   );
+  for (const key of Object.keys(fixture)) delete fixture[key];
+  Object.assign(fixture, {
+    "api/main.py": "from fastapi import FastAPI\nimport sqlite3",
+    "api/requirements.txt": "fastapi",
+    "api/README.md": "# Walks\n\nProvides trail search for walkers.",
+    "ui/package.json": JSON.stringify({
+      description: "Maps the results.",
+      dependencies: { react: "18" },
+    }),
+    "ui/main.tsx": "import React from 'react'",
+  });
+  await reopen();
+  const guide = page.locator(".study");
+  await guide.getByText(/Several possible starting files/).waitFor();
+  const select = guide.getByLabel("Project folder");
+  await select.selectOption("api/");
+  await guide.getByText(/Provides trail search/).waitFor();
+  await guide.getByRole("button", { name: /SQLite/ }).click();
+  await page
+    .locator("#sourceLine")
+    .filter({ hasText: "import sqlite3" })
+    .waitFor();
+  await select.selectOption("ui/");
+  await guide.getByText("Maps the results.").waitFor();
+  assert.doesNotMatch(await guide.innerText(), /SQLite|FastAPI/);
+  await guide.getByRole("button", { name: /React/ }).click();
+  await page
+    .locator("#sourceLine")
+    .filter({ hasText: "import React" })
+    .waitFor();
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  console.log("Reading order, folder changes and evidence navigation passed");
   await page.close();
 } finally {
   await browser.close();

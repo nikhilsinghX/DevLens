@@ -2,7 +2,11 @@
 
 [Open the free browser edition](https://devlens-nikhilsinghx.onrender.com) · [Project report and viva](docs/REPORT.md) · [Presentation](docs/presentation.html) · [Roadmap](docs/ROADMAP.md)
 
-Explore public GitHub repositories. Start with **Try example → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
+DevLens helps students explore public GitHub repositories, identify likely starting files and trace imports back to their source.
+
+Start with **Try example → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
+
+[Milestone 25](docs/learning-notes/25-overview.md) explains the folder selector, evidence links and suggested reading order in both editions.
 
 **Browser edition** reads selected public files directly from GitHub. [Trace Python and JavaScript/TypeScript imports to source lines](docs/learning-notes/24-imports-and-preview.md), check setup clues and inspect static HTML and CSS. [Limits and deployment](docs/HOSTING.md) · [Preview mechanics](docs/PREVIEW.md) · [Test results](docs/PREVIEW-TESTS.md)
 

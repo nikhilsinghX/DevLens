@@ -1,3 +1,4 @@
+import "../components/study.css";
 import "@xyflow/react/dist/style.css";
 
 import "./globals.css";

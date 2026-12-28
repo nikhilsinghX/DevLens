@@ -40,6 +40,7 @@ import {
   Plus,
   ArrowRight,
 } from "lucide-react";
+import { LocalGuide } from "./LocalGuide";
 import { Overview } from "./Overview";
 import { Review } from "./Review";
 import { Comparison } from "./Comparison";
@@ -595,6 +596,12 @@ export default function Importer({
                   open={open}
                   go={go}
                 >
+                  <LocalGuide
+                    key={run.analysis_id}
+                    id={run.analysis_id}
+                    files={run.files}
+                    open={open}
+                  />
                   <section className="panel pad">
                     <h2>Repository analysis</h2>
                     <p>
