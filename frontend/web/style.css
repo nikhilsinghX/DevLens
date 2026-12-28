@@ -41,7 +41,7 @@
   border-radius: 12px;
   margin: 24px 0;
 }
-.publicApp button,
+.publicApp button:where(:not(.row30 button,.files30 button,.reader30 button)),
 .publicApp input,
 .cancelImport {
   background: #253636;
@@ -53,8 +53,8 @@
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-.publicApp button:hover,
-.publicApp button[aria-pressed="true"],
+.publicApp button:where(:not(.files30 button,.reader30 button)):hover,
+.publicApp button:where(:not(.files30 button,.reader30 button))[aria-pressed="true"],
 .cancelImport {
   background: #8be6c8;
   color: #132422;
@@ -70,29 +70,7 @@
   grid-template-columns: 28% minmax(0, 1fr);
   gap: 18px;
 }
-.sources pre,
-.sources aside,
-.trail {
-  max-height: 480px;
-  overflow: auto;
-}
-.sources pre {
-  background: #0c1416;
-  margin-top: 12px;
-  padding: 12px;
-  font:
-    13px/1.7 Consolas,
-    monospace;
-}
-.sources pre span {
-  display: inline-block;
-  width: 5em;
-  color: #86aeaa;
-}
-.sources aside button {
-  display: block;
-  width: 96%;
-}
+.trail {overflow:auto}
 .trail {
   max-height: 150px;
 }
@@ -103,9 +81,7 @@
   .sources {
     grid-template-columns: minmax(0, 1fr);
   }
-  .sources aside {
-    max-height: 180px;
-  }
+
   .publicApp nav {
     gap: 14px;
   }

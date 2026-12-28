@@ -1,3 +1,5 @@
+import { CodeReader } from "../components/CodeReader";
+import { FileTree } from "../components/FileTree";
 import {
   link,
   route,
@@ -26,6 +28,7 @@ function App() {
   const [id, pick] = useState(0);
   const [revision, refresh] = useState(0);
   const [line, highlight] = useState(0);
+  const [end, finish] = useState(0);
   const [query, filter] = useState("");
   const active = useRef<AbortController | null>(null);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -35,12 +38,19 @@ function App() {
   }
   const current = useRef<Snapshot | undefined>(undefined);
   const [missing, problem] = useState("");
-  function address(item: Snapshot, view: string, path = "", start = 0) {
+  function address(
+    item: Snapshot,
+    view: string,
+    path = "",
+    start = 0,
+    last = start,
+  ) {
     return link(view, {
       repo: item === demo ? "demo" : item.name,
       rev: item.sha,
       file: path,
       line: start ? String(start) : "",
+      end: last > start ? String(last) : "",
     });
   }
   function apply(
@@ -49,6 +59,7 @@ function App() {
     path = "",
     start = 0,
     restore = false,
+    last = start,
   ) {
     const selected = path
       ? item.files.find((f) => f.path === path)
@@ -57,7 +68,10 @@ function App() {
       selected &&
       Number.isSafeInteger(start) &&
       start >= 0 &&
-      start <= selected.text.split("\n").length;
+      Number.isSafeInteger(last) &&
+      last >= start &&
+      (start > 0 || last === 0) &&
+      last <= selected.text.split("\n").length;
     if (!valid)
       problem(
         "This file or line is unavailable in the loaded snapshot. Check import coverage or select another file.",
@@ -73,6 +87,7 @@ function App() {
     filter("");
     pick(selected?.id ?? item.files[0].id);
     highlight(valid ? start : 0);
+    finish(valid ? last : 0);
     position(
       valid
         ? view === "Source" && start
@@ -94,7 +109,13 @@ function App() {
   }
   async function load(
     url: string,
-    restore?: { rev: string; view: string; path: string; start: number },
+    restore?: {
+      rev: string;
+      view: string;
+      path: string;
+      start: number;
+      last: number;
+    },
   ) {
     if (active.current) return;
     const c = new AbortController();
@@ -107,7 +128,14 @@ function App() {
       if (active.current !== c) return;
       if (c.signal.aborted) throw Error();
       if (restore)
-        apply(result, restore.view, restore.path, restore.start, true);
+        apply(
+          result,
+          restore.view,
+          restore.path,
+          restore.start,
+          true,
+          restore.last,
+        );
       else {
         problem("");
         apply(result, "project");
@@ -151,7 +179,8 @@ function App() {
         const name = params.get("repo"),
           rev = params.get("rev") || "",
           path = params.get("file") || "",
-          start = Number(params.get("line") || 0);
+          start = Number(params.get("line") || 0),
+          last = Number(params.get("end") ?? start);
         if (!view || view === "home") {
           clear();
           position(undefined, true);
@@ -171,7 +200,7 @@ function App() {
           (!start || path)
         ) {
           if (name === "demo" && rev === "example") {
-            apply(demo, view, path, start, true);
+            apply(demo, view, path, start, true, last);
             return;
           }
           if (
@@ -180,12 +209,18 @@ function App() {
             item.sha === rev &&
             rev !== "HEAD"
           ) {
-            apply(item, view, path, start, true);
+            apply(item, view, path, start, true, last);
             return;
           }
           if (/^[\w-]+\/[\w.-]+$/.test(name) && /^[a-f0-9]{40}$/.test(rev)) {
             clear();
-            void load("https://github.com/" + name, { rev, view, path, start });
+            void load("https://github.com/" + name, {
+              rev,
+              view,
+              path,
+              start,
+              last,
+            });
             return;
           }
         }
@@ -249,7 +284,7 @@ function App() {
     );
   const { files } = project;
   const file = files.find((f) => f.id === id)!;
-  function show(n: number, start = 1) {
+  function show(n: number, start = 1, last = start) {
     if (
       query &&
       !files
@@ -260,16 +295,23 @@ function App() {
       filter("");
     problem("");
     navigate(
-      address(project!, "Source", files.find((f) => f.id === n)!.path, start),
+      address(
+        project!,
+        "Source",
+        files.find((f) => f.id === n)!.path,
+        start,
+        last,
+      ),
     );
     display("Source");
     pick(n);
     highlight(start);
+    finish(last);
     position("sourceLine");
   }
   function switchPanel(view: string) {
     problem("");
-    navigate(address(project!, view, file.path, line));
+    navigate(address(project!, view, file.path, line, end));
     display(guideSections.includes(view) ? "Overview" : view);
     position(
       view === "Source" && line
@@ -280,7 +322,7 @@ function App() {
     );
   }
   function section(view: string, label: string) {
-    const href = address(project!, view, file.path, line);
+    const href = address(project!, view, file.path, line, end);
     return (
       <a
         key={view}
@@ -482,43 +524,30 @@ function App() {
           key={revision}
           files={files}
           read={async (f) => files.find((a) => a.id === f.id)!.text}
-          open={(n, _, span) => show(n, span.start)}
+          open={(n, _, span) => show(n, span.start, span.end)}
         />
       </div>
       <section id="Source" hidden={panel !== "Source"}>
         <h2>Source explorer</h2>
         {section("walkthrough", "↑ Back to guided learning")}
         <div className="sources">
-          <aside>
-            <input
-              placeholder="Filter paths"
-              aria-label="Filter paths"
-              value={query}
-              onChange={(e) => filter(e.target.value)}
-            />
-            {files
-              .filter((f) => f.path.toLowerCase().includes(query.toLowerCase()))
-              .map((f) => (
-                <button
-                  aria-pressed={id === f.id}
-                  key={f.id}
-                  onClick={() => show(f.id)}
-                >
-                  {f.path}
-                </button>
-              ))}
-          </aside>
-          <div>
-            <strong>{file.path}</strong>
-            <pre data-source-pane>
-              {file.text.split("\n").map((s, i) => (
-                <div key={i} id={line === i + 1 ? "sourceLine" : undefined}>
-                  <span>{i + 1}</span>
-                  {s}
-                </div>
-              ))}
-            </pre>
-          </div>
+          <FileTree
+            key={revision}
+            label="Filter paths"
+            files={files}
+            active={file.path}
+            filter={query}
+            change={filter}
+            open={(f) => show(f.id)}
+            shown={panel === "Source"}
+          />
+          <CodeReader
+            key={revision + ":" + file.path}
+            path={file.path}
+            source={file.text}
+            range={line ? { start: line, end } : undefined}
+            onRange={(span) => show(file.id, span.start, span.end)}
+          />
         </div>
       </section>
     </main>

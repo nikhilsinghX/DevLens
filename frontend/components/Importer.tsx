@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import { link, route, navigate, listen, position } from "./navigation";
+import { FileTree } from "./FileTree";
 import { Landing } from "./Landing";
 import { Setup } from "./Setup";
 import { Architecture } from "./Architecture";
@@ -461,10 +462,6 @@ export default function Importer({
     "AI assistant",
     "Search",
   ];
-  const visible =
-    run?.files.filter((f) =>
-      f.path.toLowerCase().includes(filter.toLowerCase()),
-    ) || [];
   const status = run && !ready && (
     <div role="status" className="progress">
       <b>
@@ -808,31 +805,15 @@ export default function Importer({
               )}
               {view === "Code explorer" && (
                 <section className="panel explorer">
-                  <div className="tree">
-                    <input
-                      aria-label="Filter files"
-                      value={filter}
-                      placeholder="Filter files…"
-                      onChange={(e) => find(e.target.value)}
-                    />
-                    {visible.map((f) => (
-                      <button
-                        key={f.id}
-                        disabled={busy}
-                        aria-pressed={file?.path === f.path}
-                        onClick={() => open(f.id, f.path)}
-                      >
-                        {f.path}
-                        <small>
-                          {f.lines} lines · {f.bytes} bytes
-                          {f.analysis === "error" && " · Analysis error"}
-                        </small>
-                      </button>
-                    ))}
-                    {!visible.length && (
-                      <p className="p-3">No matching files</p>
-                    )}
-                  </div>
+                  <FileTree
+                    label="Filter files"
+                    files={run.files}
+                    active={file?.path}
+                    filter={filter}
+                    change={find}
+                    busy={busy}
+                    open={(f) => open(f.id, f.path)}
+                  />
                   <div className="p-4 min-w-0">
                     {file ? (
                       <>

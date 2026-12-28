@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { CodeReader } from "./CodeReader";
 
 export type Summary = {
   python_files:number; parsed:number; errors:number; classes:number;
@@ -40,16 +41,9 @@ function signature(d:Definition) {
 
 export function Structure({file,initial,onRange}:{file:OpenFile;initial?:Span;onRange?:(span:Span)=>void}) {
   const r=file.report;
-  const [range,select]=useState<Span>();
-  const source=useRef<HTMLPreElement>(null);
-  useEffect(()=>{if(initial) jump(initial,false); else select(undefined);},[initial]);
-  function jump(span:Span,record=true) {
-    if(record) onRange?.(span);
-    select(span);
-    source.current?.children[span.start-1]?.scrollIntoView({block:"nearest"});
-  }
+  const [sampleRange,select]=useState<Span>();
+  const jump=onRange??select;
   const link="block text-left text-teal-200 hover:underline break-all w-full py-1";
-  const lines=file.source.replace(/\r\n?/g,"\n").replace(/\n$/,"").split("\n");
   return <section className="min-w-0">
     <h3 className="break-all font-mono text-emerald-300 mb-3">{file.path}</h3>
     {r?.status==="error" && <div role="alert" className="text-rose-300">Analysis error · {r.message}
@@ -73,10 +67,6 @@ export function Structure({file,initial,onRange}:{file:OpenFile;initial?:Span;on
         </div>
       </details>
     </div>}
-    <pre data-source-pane ref={source} className="max-h-80 overflow-auto text-xs leading-6 bg-slate-950 rounded-lg">
-      {file.source ? lines.map((line,i)=><span key={i} id={range?.start===i+1?"localSelection":undefined} className={"block px-2 "+(range && i+1>=range.start && i+1<=range.end ? "bg-teal-900" : "")}>
-        <span aria-hidden="true" className="inline-block w-12 select-none text-slate-400">{i+1}</span>{line}
-      </span>) : "(Empty file)"}
-    </pre>
+    <CodeReader local path={file.path} source={file.source} range={onRange?initial:sampleRange} onRange={jump}/>
   </section>;
 }

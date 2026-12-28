@@ -24,6 +24,15 @@ try {
       errors.push(e.message);
     });
     p.setDefaultTimeout(10000);
+    await p.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (value) => {
+            window.testCopy = value;
+          },
+        },
+      });
+    });
     await p.clock.install();
     await p.goto(process.env.SITE || "http://127.0.0.1:4177");
     const click = (name) =>
@@ -40,6 +49,34 @@ try {
     await p.getByText("Follow the import", { exact: true }).waitFor();
     await click("Open sample source");
     await p.locator("#sourceLine").filter({ hasText: "def trail" }).waitFor();
+    const reader = p.locator(".reader30");
+    const find = reader.getByLabel("Find in file");
+    await reader.locator(".tok-keyword").first().waitFor();
+    await find.fill("TRAIL");
+    await reader.getByText("1 / 2").waitFor();
+    await click("Next match");
+    await reader.getByText("2 / 2").waitFor();
+    await find.press("Enter");
+    await reader.getByText("1 / 2").waitFor();
+    await find.fill("()");
+    await reader.locator("mark").first().waitFor();
+    await find.fill("");
+    await click("Copy file");
+    assert.equal(
+      await p.evaluate(() => window.testCopy),
+      'def trail():\n    return "River trail"',
+    );
+    await click("Copy selection");
+    assert.equal(await p.evaluate(() => window.testCopy), "def trail():");
+    await click("Extend");
+    await click("Select line 2");
+    assert.match(p.url(), /line=1&end=2/);
+    assert.equal(await reader.locator(".selected30").count(), 2);
+    await click("Fullscreen");
+    await click("Exit fullscreen");
+    await fits();
+    await p.goBack();
+    await reader.getByText("L1", { exact: true }).waitFor();
     await p.goBack();
     await click("Try example");
     const brief = p.getByRole("region", { name: "Project summary" });
@@ -136,6 +173,8 @@ try {
       .click();
     await p.locator("#sourceLine").filter({ hasText: "from routes" }).waitFor();
     await fits();
+    await p.getByLabel("Filter paths").fill("routes");
+    assert.equal(await p.locator(".files30 button[aria-pressed]").count(), 1);
     await view(p, "Live preview");
     await click("Start preview");
     const frame = p.frameLocator("iframe");
@@ -160,6 +199,23 @@ try {
       .locator("#sourceLine")
       .filter({ hasText: "Weekend walks" })
       .waitFor();
+    assert.equal(await p.getByLabel("Filter paths").inputValue(), "");
+    await p
+      .locator('.files30 [aria-pressed=true][aria-label="index.html"]')
+      .waitFor();
+    await reader.locator(".crumb30").getByText("index.html").waitFor();
+    assert.ok((await reader.locator(".tok-tagName").count()) > 0);
+    await click("Extend");
+    await click("Select line 6");
+    await p.goBack();
+    await p
+      .locator("#sourceLine")
+      .filter({ hasText: "Weekend walks" })
+      .waitFor();
+    console.log(
+      width,
+      "Explorer syntax, literal search, copy, fullscreen, ranges and preview reveal passed",
+    );
     await fits();
     await view(p, "Live preview");
     await p.clock.fastForward(301000);
@@ -425,6 +481,22 @@ try {
     .locator("#sourceLine")
     .filter({ hasText: "export const a" })
     .waitFor();
+  const files = page.locator(".files30");
+  await files.getByRole("button", { name: "src", exact: true }).click();
+  assert.equal(await files.locator("[aria-pressed=true]").count(), 0);
+  await view(page, "Imports");
+  await button("Possible file · src/lib.ts");
+  await files.locator('[aria-pressed=true][aria-label="src/lib.ts"]').waitFor();
+  await page
+    .getByRole("button", { name: "Select line 1", exact: true })
+    .click();
+  await files.getByRole("button", { name: "main.py", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Select line 3", exact: true })
+    .click({ modifiers: ["Shift"] });
+  await page.reload();
+  await page.locator("#sourceLine").waitFor();
+  assert.equal(await page.locator(".selected30").count(), 3);
   fixture["index.html"] = '<div id="root"></div><script src="app.js"></script>';
   fixture["docs/help.html"] = "<h1>Project help</h1>";
   await reopen();
