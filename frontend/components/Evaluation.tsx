@@ -12,6 +12,10 @@ export function Evaluation() {
       <section className="panel pad">
         <h2>Retrieval benchmark</h2>
         <p>
+          Recorded evaluation · No live inference or questions from this
+          workspace.
+        </p>
+        <p>
           Saved DevLens benchmark · revision {data.revision.slice(0, 8)} ·{" "}
           {data.passages} passages · 12 labeled questions. These results are
           independent of the open repository.
@@ -57,7 +61,7 @@ export function Evaluation() {
             <summary>
               {c.question} · {c.status}
             </summary>
-            <p>{c.answer}</p>
+            <p>Recorded response · {c.answer}</p>
             <small>
               {c.seconds} s · {c.attempts} attempts · {c.reason || "Generated"}{" "}
               · {c.split} set

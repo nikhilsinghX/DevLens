@@ -2,11 +2,11 @@ import asyncio
 from typing import Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.ai import rag
+from app.ai import evidence, rag
 from app.analyzers import evolution, review, setup
 from app.analyzers.architecture import describe
 from app.analyzers.dependencies import build_graph
@@ -185,12 +185,32 @@ def runtime():
 class Question(BaseModel):
     size: Literal["1.5b", "0.5b"] | None = None
     focus: Focus | None = None
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     query: str = Field(min_length=1, max_length=500)
 
 
+def checked_passages(key, hits):
+    """Match retrieved evidence to stored chunks before generation."""
+    files = {}
+    for hit in hits:
+        pos = hit["position"]
+        if pos not in files:
+            files[pos] = file_chunks(key, pos)
+        file = files[pos]
+        if file["run_id"] != key or file["path"] != hit["path"]:
+            continue
+        item = next((c for c in file["items"] if c["ordinal"] == hit["ordinal"]), None)
+        if (
+            item
+            and not item["blank"]
+            and all(item[field] == hit[field] for field in ("start", "end", "content"))
+        ):
+            yield hit
+
+
 @router.post("/analysis/{key}/ask")
-def ask_repository(key: str, body: Question):
+def ask_repository(key: str, body: Question, response: Response):
+    response.headers["Cache-Control"] = "no-store"
     focus = body.focus
     query = body.query
     if focus:
@@ -218,15 +238,56 @@ def ask_repository(key: str, body: Question):
                 "total": result["total"],
             }
         hits = result["items"]
+    metadata = read_db(snapshots.status, key)
+    if not metadata or metadata["status"] != "ready":
+        raise HTTPException(409, "Choose a ready snapshot.")
+    scope = {
+        "run_id": key,
+        "repository": metadata["repository"],
+        "revision": metadata.get("commit"),
+        "loaded": len(metadata["files"]),
+        "skipped": len(metadata.get("skipped", [])),
+        "inference": "local",
+    }
+    candidates = hits if focus else checked_passages(key, hits)
+    verified = [
+        h for h in candidates if evidence.related(body.query, h, focused=bool(focus))
+    ]
+    if hits and not verified:
+        return dict(rag.validate("", []), reason="unrelated", scope=scope)
     try:
-        if body.size:
-            return rag.answer(query, hits, focused=bool(focus), size=body.size)
-        return rag.answer(query, hits, focused=bool(focus))
+        options = {"size": body.size} if body.size else {}
+        result = rag.answer(query, verified, focused=bool(focus), **options)
     except (ValueError, RuntimeError, OSError, ImportError) as exc:
         raise HTTPException(
             503,
             "Local generation unavailable. Check the runtime and run python -m app.ai.rag in backend.",
         ) from exc
+    if result.get("status") == "answered":
+        sources = result.get("sources", [])
+        if (
+            not sources
+            or any(
+                not any(
+                    all(
+                        s.get(k) == h[k]
+                        for k in (
+                            "path",
+                            "position",
+                            "ordinal",
+                            "content",
+                            "start",
+                            "end",
+                        )
+                    )
+                    for h in verified
+                )
+                for s in sources
+            )
+            or not evidence.supported(result["answer"], sources)
+        ):
+            return dict(rag.validate("", []), reason="unsupported_claim", scope=scope)
+    return dict(result, scope=scope)
 
 
 @router.get("/analysis/{key}/evolution")

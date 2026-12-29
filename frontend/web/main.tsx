@@ -368,7 +368,7 @@ function App() {
           ← DevLens / New repository
         </button>
         <a href="https://github.com/nikhilsinghX/DevLens">
-          AI & history · local only ↗
+          Local AI & snapshot history ↗
         </a>
       </header>
       <h1>{project.name}</h1>

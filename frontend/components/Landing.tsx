@@ -110,7 +110,7 @@ export function Landing({
           <div className="homeNote">
             Public repositories only ·{" "}
             {hosted
-              ? "Your browser reads up to 40 files directly from GitHub. AI and saved history are local only."
+              ? "Your browser reads up to 40 files directly from GitHub. The reading library stays in this browser. Live AI requires the local workspace."
               : "Analysis runs on this computer."}
           </div>
           {error && <p role="alert">{error}</p>}

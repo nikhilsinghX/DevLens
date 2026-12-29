@@ -71,6 +71,11 @@ def test_focus(monkeypatch, test_db):
 
 
 def test_model_choice(monkeypatch):
+    monkeypatch.setattr(
+        snapshots,
+        "status",
+        lambda key: {"repository": "demo/test", "status": "ready", "files": []},
+    )
     from app.api.v1 import repositories
 
     client = TestClient(app)

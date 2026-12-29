@@ -42,7 +42,7 @@ def decode(text, items):
         type(i) is not int or not 1 <= i <= len(items) for i in refs
     ):
         return None, "citation_check"
-    if re.search(r"\[\d+\]", body):
+    if re.search(r"\[\s*\d+[^\]]*\]", body):
         return None, "citation_check"
     sources = [dict(items[i - 1], id=i) for i in dict.fromkeys(refs)]
     evidence = "\n".join(s["path"] + "\n" + s["content"] for s in sources)

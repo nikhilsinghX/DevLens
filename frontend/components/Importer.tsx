@@ -880,6 +880,10 @@ export default function Importer({
                 visited.includes("AI assistant")) && (
                 <div hidden={view !== "AI assistant"}>
                   <AskRepository
+                    repository={run.repository}
+                    revision={run.commit}
+                    files={run.files}
+                    skipped={run.skipped.length}
                     key={run.analysis_id}
                     size={model}
                     id={run.analysis_id}

@@ -99,7 +99,17 @@ def test_progress(monkeypatch):
     }
 
 
-def test_missing(monkeypatch):
+def test_missing(monkeypatch, test_db):
+    key = uuid4().hex
+    snapshots.save(
+        {
+            "analysis_id": key,
+            "status": "ready",
+            "repository": "demo/test",
+            "files": [{"id": 0, "path": hit["path"]}],
+        },
+        [hit["content"]],
+    )
     monkeypatch.setattr(
         repositories, "vector_search", lambda *args: {"remaining": 0, "items": [hit]}
     )
@@ -108,7 +118,7 @@ def test_missing(monkeypatch):
         raise ValueError("private path")
 
     monkeypatch.setattr(rag, "model", fail)
-    response = client.post("/api/v1/analysis/k/ask", json={"query": "why"})
+    response = client.post(f"/api/v1/analysis/{key}/ask", json={"query": "double"})
     assert response.status_code == 503 and "private path" not in response.text
 
 
