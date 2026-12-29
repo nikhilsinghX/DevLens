@@ -1,4 +1,5 @@
 "use client";
+import { Library, resetGuide, resumeGuide } from "./Library";
 import { useCompatibility } from "./Compatibility";
 
 import {
@@ -120,7 +121,17 @@ export default function Importer({
   connected: boolean;
 }) {
   const [run, setRun] = useState<Run>();
-  const guideMemory = useMemo(() => ({}), [run?.analysis_id]);
+  const [epoch, reset] = useState(0);
+  useEffect(() => {
+    const clear = () => reset((n) => n + 1);
+    window.addEventListener(resetGuide, clear);
+    window.addEventListener(resumeGuide, clear);
+    return () => {
+      window.removeEventListener(resetGuide, clear);
+      window.removeEventListener(resumeGuide, clear);
+    };
+  }, []);
+  const guideMemory = useMemo(() => ({}), [run?.analysis_id, epoch]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [file, setFile] = useState<
@@ -668,6 +679,25 @@ export default function Importer({
               {error}
             </p>
           )}
+          {ready && !loading && repoViews.includes(view) && (
+            <Library
+              local
+              current={{
+                repo: run.repository,
+                rev: run.analysis_id,
+                local: true,
+              }}
+              span={
+                view === "Code explorer" && file
+                  ? {
+                      file: file.path,
+                      start: file.span?.start ?? 1,
+                      end: file.span?.end ?? 1,
+                    }
+                  : undefined
+              }
+            />
+          )}
           {status}
           {notice && view !== "Settings" && <p role="status">{notice}</p>}
           {loading && <p role="status">Loading workspace…</p>}
@@ -820,7 +850,8 @@ export default function Importer({
                 >
                   <LocalGuide
                     memory={guideMemory}
-                    key={run.analysis_id}
+                    repository={run.repository}
+                    key={run.analysis_id + ":" + epoch}
                     id={run.analysis_id}
                     files={run.files}
                     open={open}

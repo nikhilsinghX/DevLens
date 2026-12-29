@@ -2025,3 +2025,15 @@ section.brief29,.publicApp section.brief29{background:linear-gradient(115deg,#19
 .local33 pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .local33 mark{background:#facc79;color:#162c24;scroll-margin:90px}
 .local33{max-width:1100px;margin:16px auto}
+
+.library34{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;min-width:0;overflow-wrap:anywhere;color:#d7eee6;font:14px/1.5 system-ui}
+.landing .library34{color:#113f33;max-width:1100px;margin:16px auto;padding:0 16px}
+.library34 details{flex:1 1 190px;min-width:0}
+.library34 details[open]{flex-basis:100%;border:1px solid #658d81;border-radius:12px;padding:12px}
+.library34 summary{cursor:pointer;min-height:44px;padding:10px 4px;font-weight:650}
+.library34 section>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid #638175;padding:6px 0}
+.library34 section a{flex:1 1 200px;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:12px 0}
+.library34 button,.landing .library34 button,.publicApp .library34 button{background:#c9efdf;color:#123c32;border:1px solid #649986;border-radius:8px;padding:8px 12px;min-height:44px;font-size:14px;font-weight:600}
+.library34 button:hover{background:#9be6c6}
+.library34 h3{font-size:16px;margin:16px 0 5px;font-weight:650}
+.library34 p,.publicApp .library34 p,.landing .library34 p,.library34 small,.landing .library34 small{color:inherit;font:14px/1.5 system-ui;letter-spacing:normal;text-transform:none;margin:8px 0}

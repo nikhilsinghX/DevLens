@@ -12,6 +12,7 @@ import {
   CheckCheck,
   ArrowUpRight,
 } from "lucide-react";
+import { Library } from "./Library";
 import { LocalWalk } from "./WalkMap";
 import { demo } from "../web/example";
 const trace = [
@@ -160,6 +161,7 @@ export function Landing({
           </footer>
         </div>
       </section>
+      <Library local={!hosted} />
       {!hosted && walk && <LocalWalk />}
       <h2 className="tasks29">
         {hosted

@@ -7,11 +7,13 @@ import { StudyGuide } from "./StudyGuide";
 
 export function LocalGuide({
   summary,
+  repository,
   memory,
   id,
   files,
   open,
 }: {
+  repository?: string;
   summary?: (s: string) => void;
   memory: GuideMemory;
   id: string;
@@ -74,6 +76,9 @@ export function LocalGuide({
     );
   return (
     <StudyGuide
+      identity={
+        repository ? { repo: repository, rev: id, local: true } : undefined
+      }
       memory={memory}
       {...snapshot}
       open={(key, line) => {

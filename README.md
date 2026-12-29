@@ -6,6 +6,8 @@ DevLens helps students explore public GitHub repositories, identify likely start
 
 Start with **Try example → Live preview → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
 
+[Milestone 34](docs/learning-notes/34-return-visits.md) adds a browser reading library with recent revisions, saved repositories, source ranges and guided learning progress. Run node library.test.mjs from frontend after building the browser edition.
+
 [Milestone 33](docs/learning-notes/33-interactive-demo.md) connects a working trail card to its HTML, CSS and Python generator. Use **Try example** on the public site or **Try sample preview** locally. Run `node demo.test.mjs` from frontend after the browser build.
 
 [Milestone 32](docs/learning-notes/32-compatibility.md) adds an optional **Check compatibility** before analysis and checks the loaded files again in the overview. Static previews keep scripts, builds and servers disabled.

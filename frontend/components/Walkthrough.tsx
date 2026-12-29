@@ -4,9 +4,10 @@ import type { FileData } from "../web/github";
 import type { analyzeImports } from "../web/imports";
 import type { overview } from "../web/overview";
 import { choices, lessons } from "../web/lessons";
+import { learn, lessonFor, resetGuide, type Identity } from "./Library";
 import { Preview } from "./Preview";
 
-type Progress = {
+export type Progress = {
   index: number;
   solved: number[];
   retry: number[];
@@ -22,6 +23,8 @@ const initial: Progress = {
   skipped: [],
 };
 type Props = {
+  selection: string;
+  identity?: Identity;
   files: FileData[];
   scope: string;
   report: ReturnType<typeof overview>;
@@ -30,6 +33,8 @@ type Props = {
   memory?: GuideMemory;
 };
 export function Walkthrough({
+  selection,
+  identity,
   files,
   scope,
   report,
@@ -37,9 +42,32 @@ export function Walkthrough({
   open,
   memory,
 }: Props) {
-  const [progress, set] = useState(() =>
-    memory?.scope === scope && memory.progress ? memory.progress : initial,
+  const steps = useMemo(
+    () => lessons(files, scope, report, analysis),
+    [files, scope, report, analysis],
   );
+  const shape = JSON.stringify(
+    steps.map((s) => [s.title, s.proof.map((p) => [p.file.path, p.line])]),
+  );
+  const [progress, change] = useState<Progress>(() => {
+    const row = lessonFor(identity);
+    if (
+      row?.scope === scope &&
+      row.selection === selection &&
+      row.shape === shape &&
+      row.total === steps.length &&
+      row.progress
+    )
+      return row.progress;
+    return memory?.scope === scope && memory.progress
+      ? memory.progress
+      : initial;
+  });
+  function set(next: Progress) {
+    change(next);
+    if (identity) learn(identity, scope, selection, shape, next, steps.length);
+  }
+
   const [miss, error] = useState(false);
   const [preview, display] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -50,10 +78,15 @@ export function Walkthrough({
       memory.progress = progress;
     }
   }, [memory, progress, scope]);
-  const steps = useMemo(
-    () => (index >= 0 ? lessons(files, scope, report, analysis) : []),
-    [files, scope, report, analysis, index >= 0],
-  );
+  useEffect(() => {
+    function clear() {
+      change(initial);
+      error(false);
+      display(false);
+    }
+    window.addEventListener(resetGuide, clear);
+    return () => window.removeEventListener(resetGuide, clear);
+  }, []);
   const step = steps[index];
   const done = solved.includes(index);
   const moving = useRef(false);
@@ -95,8 +128,10 @@ export function Walkthrough({
           <strong>New to this project?</strong>
           <p>
             Practice reading this repository with short questions and source
-            links. Progress stays in memory for this folder. Changing folders or
-            reloading resets it.
+            links.{" "}
+            {identity
+              ? "This browser remembers the last practiced folder for this revision. Skipping or closing clears its progress."
+              : "Progress is temporary for this unpinned revision."}
           </p>
           <button className="learnPrimary" onClick={() => move(0, true)}>
             Start walkthrough

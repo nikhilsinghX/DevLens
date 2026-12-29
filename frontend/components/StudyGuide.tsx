@@ -1,26 +1,51 @@
 "use client";
+import { resumeGuide, lessonFor, type Identity } from "./Library";
 import { Walkthrough, type GuideMemory } from "./Walkthrough";
 import { TracePanel } from "./TracePanel";
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import type { FileData } from "../web/github";
 import { analyzeImports } from "../web/imports";
 import { folders, overview, type Evidence } from "../web/overview";
 
 export function StudyGuide({
+  identity,
   memory,
   files,
   analysis,
   open,
   partial,
 }: {
+  identity?: Identity;
   memory?: GuideMemory;
   files: FileData[];
   analysis?: ReturnType<typeof analyzeImports>;
   open: (id: number, line: number) => void;
   partial: boolean;
 }) {
-  const [scope, choose] = useState(memory?.scope ?? "");
   const roots = useMemo(() => folders(files), [files]);
+  const selection = useMemo(
+    () => JSON.stringify(files.map((f) => f.path).sort()),
+    [files],
+  );
+  const [scope, choose] = useState(() => {
+    const row = lessonFor(identity);
+    const saved =
+      memory?.scope ?? (row?.selection === selection ? row.scope : "");
+    return saved && roots.includes(saved) ? saved : "";
+  });
+  useEffect(() => {
+    function resume() {
+      const row = lessonFor(identity);
+      if (
+        row?.selection === selection &&
+        row.scope !== undefined &&
+        (!row.scope || roots.includes(row.scope))
+      )
+        choose(row.scope);
+    }
+    window.addEventListener(resumeGuide, resume);
+    return () => window.removeEventListener(resumeGuide, resume);
+  }, [identity, selection, roots]);
   const data = useMemo(
     () => analysis ?? analyzeImports(files),
     [files, analysis],
@@ -71,6 +96,8 @@ export function StudyGuide({
         <p>Select a project folder to narrow the evidence and reading order.</p>
       )}
       <Walkthrough
+        selection={selection}
+        identity={identity}
         key={"lesson:" + scope}
         memory={memory}
         files={files}

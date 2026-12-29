@@ -11,6 +11,7 @@ import React, { useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { Landing } from "../components/Landing";
 import { Brief } from "../components/Brief";
+import { Library } from "../components/Library";
 import { WalkMap } from "../components/WalkMap";
 import { demo } from "./example";
 import { analyzeImports } from "./imports";
@@ -285,6 +286,10 @@ function App() {
       </>
     );
   const { files } = project;
+  const identity = {
+    repo: project === demo ? "demo" : project.name,
+    rev: project.sha,
+  };
   const file = files.find((f) => f.id === id)!;
   function show(n: number, start = 1, last = start) {
     if (
@@ -420,11 +425,20 @@ function App() {
             go={switchPanel}
           />
         </div>
+        <Library
+          current={identity}
+          span={
+            panel === "Source" && !missing
+              ? { file: file.path, start: line || 1, end: end || 1 }
+              : undefined
+          }
+        />
         {project === demo && panel === "project" && (
           <WalkMap open={show} preview={() => switchPanel("Live")} />
         )}
         <div id="Overview" hidden={panel !== "Overview"}>
           <StudyGuide
+            identity={project.sha === "HEAD" ? undefined : identity}
             key={revision}
             files={files}
             analysis={analysis}
