@@ -71,19 +71,18 @@ def review(key, health=False):
         ):
             path = paths[pos]
             score = s.get("complexity", 0)
-            if health:
-                stats["definitions"] += 1
-                stats["docs"] += int(bool(s.get("docstring")))
-                if s["kind"] != "class":
-                    stats["calls"] += 1
-                    if "complexity" in s:
-                        stats[
-                            "simple"
-                            if score < 5
-                            else "moderate"
-                            if score < DECISIONS
-                            else "complex"
-                        ] += 1
+            stats["definitions"] += 1
+            stats["docs"] += int(bool(s.get("docstring")))
+            if s["kind"] != "class":
+                stats["calls"] += 1
+                if "complexity" in s:
+                    stats[
+                        "simple"
+                        if score < 5
+                        else "moderate"
+                        if score < DECISIONS
+                        else "complex"
+                    ] += 1
             if score >= DECISIONS:
                 add(
                     "Complexity",
@@ -153,12 +152,22 @@ def review(key, health=False):
             "counts": Counter(f["priority"] for f in findings),
             "findings": findings,
         }
+        summary = summarize(
+            report,
+            stats,
+            sum(p.lower().endswith(".py") for p in paths.values()),
+            DECISIONS,
+            LENGTH,
+        )
         if health:
-            return summarize(
-                report,
-                stats,
-                sum(p.lower().endswith(".py") for p in paths.values()),
-                DECISIONS,
-                LENGTH,
+            return summary
+        report["python_files"] = summary["python_files"]
+        report["indicators"] = [
+            dict(metric, rule=rule)
+            for metric, rule in zip(
+                summary["metrics"],
+                ("Documentation", "Complexity", "Length", "Import cycle"),
+                strict=True,
             )
+        ]
         return report

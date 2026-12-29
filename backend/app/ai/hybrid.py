@@ -78,14 +78,35 @@ def hybrid(query, items):
     peak = max(lexical) or 1
     ranked = []
     for item, raw, (_, matches, symbol) in zip(items, lexical, stats, strict=True):
-        score = item["score"] + 0.35 * raw / peak + 0.30 * symbol
+        keyword = 0.35 * raw / peak
+        bonus = 0.30 * symbol
+        score = item["score"] + keyword + bonus
         ranked.append(
             dict(
                 item,
                 ranking=score,
+                keyword_gain=keyword,
+                symbol_gain=bonus,
                 bm25=raw,
                 matched=list(matches),
                 symbol_match=symbol,
             )
         )
     return sorted(ranked, key=lambda x: (-x["ranking"], x["position"], x["ordinal"]))
+
+
+def explain(hit):
+    """Locate matching tokens only for the returned hits, after ranking."""
+    wanted = set(hit["matched"])
+    lines = []
+    if wanted:
+        for offset, line in enumerate(hit["content"].split("\n")):
+            found = sorted(wanted.intersection(terms(line)))
+            if found:
+                lines.append({"line": hit["start"] + offset, "terms": found})
+    return dict(
+        hit,
+        path_terms=sorted(wanted.intersection(terms(hit["path"]))),
+        symbol_terms=sorted(wanted.intersection(terms(hit.get("qualified") or ""))),
+        line_matches=lines,
+    )

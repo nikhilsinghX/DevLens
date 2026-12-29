@@ -16,6 +16,8 @@ type Finding = {
   related: string[];
 };
 type Report = {
+  python_files: number;
+  indicators: { rule: string; label: string; passed: number; total: number }[];
   repository: string;
   commit: string | null;
   analyzed: number;
@@ -24,6 +26,7 @@ type Report = {
   findings: Finding[];
 };
 type Props = {
+  files: { path: string; id: number }[];
   id: string;
   size: string;
   open: (
@@ -37,6 +40,9 @@ function download(r: Report, json: boolean) {
     r.repository,
     r.commit,
     "Analyzed: " + r.analyzed + " · Skipped paths: " + r.skipped,
+    ...r.indicators.map(
+      (m) => m.label + " · " + (m.total ? m.passed + "/" + m.total : "No data"),
+    ),
     ...r.findings.map((f) =>
       [
         "",
@@ -46,6 +52,7 @@ function download(r: Report, json: boolean) {
         ...f.related,
         f.evidence,
         f.why,
+        limits[f.rule],
         "Action: " + f.action,
         "Verify: " + f.check,
       ]
@@ -86,7 +93,7 @@ function Insight({ id, size, f }: { id: string; size: string; f: Finding }) {
         (x: { start: number; end: number; blank: boolean }) =>
           !x.blank && x.start <= f.start! && x.end >= f.start!,
       );
-      if (!item) throw Error();
+      if (!item || data.run_id !== id || data.path !== f.path) throw Error();
       const result = await read(base + "/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -96,14 +103,17 @@ function Insight({ id, size, f }: { id: string; size: string; f: Finding }) {
             run_id: id,
             position: f.position,
             ordinal: item.ordinal,
-            previous: f.evidence,
           },
-          query:
-            "Explain what this code does and identify one behavior to preserve when reviewing it. Use only the supplied passage.",
+          query: "What does " + f.name + " do in this passage?",
         }),
       });
       set(
-        result.status === "answered" && result.sources?.length
+        result.scope?.run_id === id &&
+          result.status === "answered" &&
+          result.sources?.length === 1 &&
+          result.sources[0].path === f.path &&
+          result.sources[0].ordinal === item.ordinal &&
+          result.sources[0].content === item.content
           ? "Lines " + item.start + "–" + item.end + " · " + result.answer
           : "Insufficient evidence for a local explanation.",
       );
@@ -127,7 +137,61 @@ function Insight({ id, size, f }: { id: string; size: string; f: Finding }) {
     </>
   );
 }
-export function Review({ id, size, open }: Props) {
+const limits: Record<string, string> = {
+  Documentation:
+    "This rule checks public-looking names for a nonempty docstring. It cannot judge whether existing documentation is accurate.",
+  Complexity:
+    "The score starts at one and counts decision points inside the callable, excluding nested definitions. It cannot measure test coverage.",
+  Length:
+    "Line counts include comments and nested definitions. A long function can still have one responsibility.",
+  "Import cycle":
+    "This finding applies to a group of files. Static links cannot establish runtime import order.",
+  "Analysis gap":
+    "The parser could not produce a complete report. Other findings may be missing.",
+};
+function Indicators({
+  data,
+  rule,
+  choose,
+}: {
+  data: Report;
+  rule: string;
+  choose: (value: string) => void;
+}) {
+  return (
+    <section className="health37" aria-label="Review indicators">
+      <h2>Why these findings?</h2>
+      <p>
+        Parsed {data.analyzed} of {data.python_files} loaded Python files.{" "}
+        {data.skipped} paths skipped. Static checks cannot establish runtime
+        behavior or cover missing code.
+      </p>
+      <div>
+        {data.indicators.map((m) => (
+          <button
+            key={m.rule}
+            aria-pressed={rule === m.rule}
+            onClick={() => choose(rule === m.rule ? "All" : m.rule)}
+          >
+            <span>{m.label}</span>
+            <strong>{m.total ? m.passed + " / " + m.total : "No data"}</strong>
+            <span>
+              {m.rule} · {data.findings.filter((f) => f.rule === m.rule).length}{" "}
+              findings
+            </span>
+          </button>
+        ))}
+      </div>
+      <p>
+        Each fraction counts items meeting the indicator. Select one to filter
+        related findings. Documentation coverage includes private definitions,
+        while suggestions target public-looking names. A cycle can involve
+        multiple files.
+      </p>
+    </section>
+  );
+}
+export function Review({ id, size, open, files }: Props) {
   const [data, set] = useState<Report>();
   const [error, fail] = useState(false);
   const [version, retry] = useState(0);
@@ -181,6 +245,16 @@ export function Review({ id, size, open }: Props) {
           JSON
         </button>
       </div>
+      <Indicators
+        data={data}
+        rule={rule}
+        choose={(v) => {
+          pick(v);
+          filter("All");
+          search("");
+          show(10);
+        }}
+      />
       <div className="stats">
         {["All", "High", "Medium", "Low"].map((p) => (
           <button
@@ -221,7 +295,12 @@ export function Review({ id, size, open }: Props) {
             }}
           >
             <option value="All">All rules</option>
-            {Array.from(new Set(data.findings.map((f) => f.rule))).map((r) => (
+            {Array.from(
+              new Set([
+                ...data.indicators.map((m) => m.rule),
+                ...data.findings.map((f) => f.rule),
+              ]),
+            ).map((r) => (
               <option key={r}>{r}</option>
             ))}
           </select>
@@ -260,10 +339,33 @@ export function Review({ id, size, open }: Props) {
               <ArrowUpRight size={15} />
             </button>
             {f.related.length > 0 && (
-              <p>Cycle members · {f.related.join(" · ")}</p>
+              <div>
+                Cycle members ·{" "}
+                {f.related.map((path) => {
+                  const file = files.find((x) => x.path === path);
+                  return file ? (
+                    <button
+                      key={path}
+                      className="sourceLink"
+                      onClick={() => open(file.id, path)}
+                    >
+                      {path} ↗
+                    </button>
+                  ) : (
+                    <span key={path}>{path}</span>
+                  );
+                })}
+              </div>
             )}
             <p>
-              {f.evidence} {f.why}
+              <strong>Rule evidence</strong> · {f.evidence}
+            </p>
+            <p>
+              <strong>Why it matters</strong> · {f.why}
+            </p>
+            <p className="limit37">
+              {limits[f.rule]}{" "}
+              {!f.start && "File-level finding. No precise line is available."}
             </p>
             <div className="reviewSteps">
               <div>

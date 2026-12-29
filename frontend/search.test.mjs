@@ -43,11 +43,30 @@ try {
     assert.match(await replay.innerText(), /No live AI/);
     assert.equal(await p.getByLabel("Repository question").count(), 0);
     await fits();
+    await replay.locator(".rank37 summary").click();
+    assert.deepEqual(await replay.locator("dd").allTextContents(), [
+      "0.513",
+      "+0.350",
+      "+0.300",
+      "1.163",
+    ]);
+    await fits();
+    await replay.locator(".terms37 button").last().click();
+    await p.locator("#sourceLine").filter({ hasText: "River trail" }).waitFor();
+    assert.equal(await p.locator(".selected30").count(), 1);
+    await p.getByRole("link", { name: "Overview", exact: true }).click();
+    await replay.locator(".example37 summary").click();
+    await replay.locator(".example37 button").click();
+    await p.locator("#sourceLine").filter({ hasText: "def trail" }).waitFor();
+    assert.equal(await p.locator(".selected30").count(), 2);
+    await p.getByRole("link", { name: "Overview", exact: true }).click();
     await click("[1] routes.py · L1–2 ↗", replay);
     await p.locator("#sourceLine").filter({ hasText: "def trail" }).waitFor();
     await p.getByRole("link", { name: "Overview", exact: true }).click();
     await click("Semantic · concept", replay);
     await replay.getByText(/starts at the old bridge/).waitFor();
+    await replay.locator(".rank37 summary").click();
+    assert.deepEqual(await replay.locator("dd").allTextContents(), ["0.637"]);
     await click("[1] index.html · L1–13 ↗", replay);
     await p.locator("#sourceLine").filter({ hasText: "doctype" }).waitFor();
     assert.equal(await p.locator(".selected30").count(), 13);
@@ -69,6 +88,28 @@ try {
       "This integration case needs the saved DevLens cb943a90 snapshot",
     );
     const id = run.analysis_id;
+    await p.goto(base + "/#overview?snapshot=" + id);
+    await p.goto(base + "/#code-review?snapshot=" + id);
+    const metric = p
+      .locator(".health37 button")
+      .filter({ hasText: "Complexity" });
+    await metric.click({ timeout: 15000 });
+    const finding = p.locator(".finding").first();
+    assert.match(await finding.innerText(), /Complexity/);
+    assert.ok(await finding.locator(".reviewSteps").isVisible());
+    await fits();
+    const link = finding.locator(".sourceLink").first();
+    const [, start, end] = (await link.innerText()).match(/:(\d+)–(\d+)/);
+    await link.click();
+    await p.locator("#localSelection").waitFor({ timeout: 15000 });
+    assert.equal(
+      await p.locator(".selected30").count(),
+      Number(end) - Number(start) + 1,
+    );
+    assert.equal(
+      new URLSearchParams(p.url().split("?")[1]).get("start"),
+      start,
+    );
     await p.goto(base + "/#overview?snapshot=" + id);
     const guide = p.locator("#walkthrough");
     await click("Start walkthrough", guide);
@@ -99,6 +140,13 @@ try {
     await find("model");
     const top = search.locator("article").first();
     assert.match(await top.innerText(), /exact symbol/);
+    await fits();
+    await top.locator(".rank37 summary").click();
+    const [cos, keyword, bonus, rank] = (
+      await top.locator("dd").allTextContents()
+    ).map(Number);
+    assert.equal(bonus, 0.3);
+    assert.ok(Math.abs(cos + keyword + bonus - rank) < 0.002);
     await fits();
     await click("Ask about result", top);
     await assistant.getByText(/Focused on backend\/app\/ai\/rag.py/).waitFor();

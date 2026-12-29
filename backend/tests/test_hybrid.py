@@ -3,7 +3,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 
-from app.ai.hybrid import hybrid, terms
+from app.ai.hybrid import explain, hybrid, terms
 from app.ai.rag import rank
 from app.analyzers.structure import analyze
 from app.database import snapshots
@@ -119,3 +119,26 @@ def test_retry(monkeypatch, first_text, attempts, status):
     monkeypatch.setattr(rag, "model", Fake)
     result = rag.answer("definition", [item(0, "one", 0.6), item(1, "two", 0.5)])
     assert result["status"] == status and result["attempts"] == attempts
+
+
+def test_signal_breakdown():
+    sample = dict(
+        item(0, "find_tag", 0.18),
+        path="docs/utils.py",
+        start=16,
+        end=18,
+        content="def find_tag():\n    # docs\n    return 1",
+    )
+    hit = explain(hybrid("docs find_tag", [sample])[0])
+    assert hit["keyword_gain"] == pytest.approx(0.35)
+    assert hit["symbol_gain"] == 0.30
+    assert hit["ranking"] == pytest.approx(
+        hit["score"] + hit["keyword_gain"] + hit["symbol_gain"]
+    )
+    assert hit["path_terms"] == ["docs"] and "find_tag" in hit["symbol_terms"]
+    assert hit["line_matches"] == [
+        {"line": 16, "terms": ["find", "find_tag", "tag"]},
+        {"line": 17, "terms": ["docs"]},
+    ]
+    miss = explain(hybrid("unrelated", [sample])[0])
+    assert miss["line_matches"] == [] and miss["ranking"] == miss["score"]

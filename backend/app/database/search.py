@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.chunking import VERSION
 from app.ai.embeddings import MODEL, embed
-from app.ai.hybrid import hybrid
+from app.ai.hybrid import explain, hybrid
 from app.database import snapshots
 from app.models.snapshot import Chunk, Embedding, File, Run
 
@@ -113,5 +113,7 @@ def search(key, query, limit, mode="semantic"):
                 }
             )
         if mode == "hybrid":
-            result["items"] = hybrid(query, result["items"])[:limit]
+            result["items"] = [
+                explain(h) for h in hybrid(query, result["items"])[:limit]
+            ]
         return state, result

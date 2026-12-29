@@ -58,3 +58,22 @@ def test_clean_and_invalid(test_db):
     assert get(save(repo, {"a.py": "def ok():\n    'Hello'"})).json()["findings"] == []
     assert get(uuid4().hex).status_code == 404
     assert get(save(repo, {}, status="failed")).status_code == 409
+
+
+def test_review_health_trace(test_db):
+    key = save(
+        uuid4().hex, {"a.py": "def hello(): pass", "b.py": "def :"}, ["missing.py"]
+    )
+    report = get(key).json()
+    metrics = client.get(f"/api/v1/analysis/{key}/health").json()["metrics"]
+    assert report["python_files"] == 2 and report["analyzed"] == 1
+    assert report["skipped"] == 1
+    assert report["indicators"][0] == dict(metrics[0], rule="Documentation")
+    assert [r["rule"] for r in report["indicators"]] == [
+        "Documentation",
+        "Complexity",
+        "Length",
+        "Import cycle",
+    ]
+    assert report["indicators"][0]["passed"] == 0
+    assert report["indicators"][0]["total"] == 1

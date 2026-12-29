@@ -2,8 +2,14 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { RankDetails } from "./RankDetails";
 import type { Passage } from "./AskRepository";
 type Hit = {
+  keyword_gain?: number;
+  symbol_gain?: number;
+  line_matches?: { line: number; terms: string[] }[];
+  path_terms?: string[];
+  symbol_terms?: string[];
   path: string;
   position: number;
   ordinal: number;
@@ -17,13 +23,14 @@ type Hit = {
   qualified: string | null;
 };
 type Props = {
+  skipped: number;
   ask: (hit: Passage) => void;
   id: string;
   busy: boolean;
   open: (id: number, path: string, span: Hit) => void;
 };
 
-export function VectorSearch({ id, busy, open, ask }: Props) {
+export function VectorSearch({ skipped, id, busy, open, ask }: Props) {
   const [mode, setMode] = useState("hybrid");
   const [submitted, remember] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
@@ -148,6 +155,12 @@ export function VectorSearch({ id, busy, open, ask }: Props) {
           confidence.
         </p>
       )}
+      {!!hits.length && (
+        <p className="reviewHint">
+          Only indexed passages in this snapshot are ranked. {skipped} paths
+          skipped. The top results may omit other relevant code.
+        </p>
+      )}
       {hits.map((hit) => (
         <article key={hit.position + ":" + hit.ordinal}>
           <button
@@ -174,6 +187,12 @@ export function VectorSearch({ id, busy, open, ask }: Props) {
               {hit.content.trim().slice(0, 180)}
             </code>
           </button>
+          <RankDetails
+            hit={hit}
+            jump={(n) =>
+              open(hit.position, hit.path, { ...hit, start: n, end: n })
+            }
+          />
           <button className="action36" disabled={busy} onClick={() => ask(hit)}>
             Ask about result
           </button>

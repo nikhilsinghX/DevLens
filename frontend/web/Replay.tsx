@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RankDetails } from "../components/RankDetails";
 import { demo } from "./example";
 
 // Captured with backend/record_demo.py. Never use these as a fallback for a live request.
@@ -8,6 +9,14 @@ const runs = [
     query: "trail",
     path: "routes.py",
     end: 2,
+    signals: {
+      score: 0.51327741146,
+      ranking: 1.16327741146,
+      keyword_gain: 0.35,
+      symbol_gain: 0.3,
+      symbol_terms: ["trail"],
+      line_matches: [1, 2].map((line) => ({ line, terms: ["trail"] })),
+    },
     score: "Rank score 1.163",
     question: "What does trail() return?",
     answer: "trail() returns 'River trail' [1]",
@@ -17,6 +26,7 @@ const runs = [
     query: "directions for a walk along the river",
     path: "index.html",
     end: 13,
+    signals: { score: 0.6374219656 },
     score: "Cosine 0.637",
     question: "Where does the river trail start?",
     answer: "The river trail starts at the old bridge. [1]",
@@ -54,6 +64,7 @@ export function Replay({
           <strong>1 · Search</strong>
           <p>{run.query}</p>
           <small>{run.score} · Top passage</small>
+          <RankDetails hit={run.signals} jump={(n) => open(file.id, n, n)} />
         </article>
         <article>
           <strong>2 · Ask about the passage</strong>
@@ -71,6 +82,26 @@ export function Replay({
           </details>
         </article>
       </div>
+      <details className="example37">
+        <summary>Review example · Documentation</summary>
+        <p>
+          Sample only · 0 of 1 Python functions documented. The public function
+          trail() has no docstring. Its name alone does not tell a reader what
+          it returns.
+        </p>
+        <p>
+          Low priority · Add a docstring describing the returned walk name. Run
+          the check again and verify the description against the return value.
+          The rule checks for text, not its accuracy.
+        </p>
+        <button
+          onClick={() =>
+            open(demo.files.find((f) => f.path === "routes.py")!.id, 1, 2)
+          }
+        >
+          Open review evidence · routes.py L1–2 ↗
+        </button>
+      </details>
     </section>
   );
 }

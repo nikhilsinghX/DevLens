@@ -851,6 +851,7 @@ export default function Importer({
               )}
               {view === "Code review" && (
                 <Review
+                  files={run.files}
                   key={run.analysis_id}
                   id={run.analysis_id}
                   size={model}
@@ -922,6 +923,7 @@ export default function Importer({
               {(view === "Search" || visited.includes("Search")) && (
                 <div hidden={view !== "Search"}>
                   <VectorSearch
+                    skipped={run.skipped.length}
                     ask={discuss}
                     key={run.analysis_id}
                     id={run.analysis_id}

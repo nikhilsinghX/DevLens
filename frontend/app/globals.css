@@ -2052,3 +2052,13 @@ section.brief29,.publicApp section.brief29{background:linear-gradient(115deg,#19
 .replay36 summary{padding:10px 0;cursor:pointer}
 .flow36{font-size:14px;color:#cde6df}
 .action36:hover,.flow36 button:hover,.publicApp .replay36 button:hover{outline:2px solid #fad584}
+
+.rank37,.example37,.health37,.limit37{min-width:0;overflow-wrap:anywhere;border-left:3px solid #37ae91;padding:8px 14px;margin:14px 0;background:#42bf9910}
+.rank37 summary,.example37 summary{cursor:pointer;line-height:1.5;padding:11px 0;font-weight:650}
+.rank37 dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:5px 0}
+.rank37 dd{margin:0;font-variant-numeric:tabular-nums;font-weight:700}
+.health37>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px}
+.health37 button,.terms37 button{display:grid;gap:6px;color:inherit;text-align:left;white-space:normal;overflow-wrap:anywhere;background:transparent;border:1px solid #389d8970;border-radius:8px;padding:10px;cursor:pointer;min-height:44px}
+.health37 button[aria-pressed=true],.health37 button:hover,.terms37 button:hover{background:#37ae9126;border-color:#37ae91}
+.health37 button strong{font-size:1.35rem}
+.terms37{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
