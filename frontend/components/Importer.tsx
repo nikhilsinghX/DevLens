@@ -19,7 +19,11 @@ import { Landing } from "./Landing";
 import { Setup } from "./Setup";
 import { Architecture } from "./Architecture";
 import { History } from "./History";
-import { AskRepository } from "./AskRepository";
+import {
+  AskRepository,
+  type PromptTarget,
+  type Passage,
+} from "./AskRepository";
 import { VectorSearch } from "./VectorSearch";
 import { ChunkExplorer } from "./ChunkExplorer";
 import { Metrics, Structure, type OpenFile, type Summary } from "./Structure";
@@ -506,6 +510,13 @@ export default function Importer({
     }
   }
 
+  const [target, send] = useState<PromptTarget>();
+  useEffect(() => send(undefined), [run?.analysis_id]);
+  function discuss(source: Passage) {
+    if (!run || busy) return;
+    send({ run: run.analysis_id, source });
+    go("AI assistant");
+  }
   const ready = run?.status === "ready";
   const locked = busy || loading;
   const check = useCompatibility(true, locked);
@@ -698,6 +709,19 @@ export default function Importer({
               }
             />
           )}
+          {ready &&
+            ["Search", "AI assistant", "Code explorer"].includes(view) && (
+              <div className="flow36">
+                <button onClick={() => go("Overview")}>
+                  Return to guided learning
+                </button>
+                {view !== "Search" && (
+                  <button onClick={() => go("Search")}>
+                    Find related code
+                  </button>
+                )}
+              </div>
+            )}
           {status}
           {notice && view !== "Settings" && <p role="status">{notice}</p>}
           {loading && <p role="status">Loading workspace…</p>}
@@ -849,6 +873,7 @@ export default function Importer({
                   go={go}
                 >
                   <LocalGuide
+                    search={() => go("Search")}
                     memory={guideMemory}
                     repository={run.repository}
                     key={run.analysis_id + ":" + epoch}
@@ -880,6 +905,8 @@ export default function Importer({
                 visited.includes("AI assistant")) && (
                 <div hidden={view !== "AI assistant"}>
                   <AskRepository
+                    target={target}
+                    consume={() => send(undefined)}
                     repository={run.repository}
                     revision={run.commit}
                     files={run.files}
@@ -895,6 +922,7 @@ export default function Importer({
               {(view === "Search" || visited.includes("Search")) && (
                 <div hidden={view !== "Search"}>
                   <VectorSearch
+                    ask={discuss}
                     key={run.analysis_id}
                     id={run.analysis_id}
                     busy={busy}
@@ -933,6 +961,14 @@ export default function Importer({
                     {file ? (
                       <>
                         <ChunkExplorer
+                          initial={file.span}
+                          ask={(c) =>
+                            discuss({
+                              ...c,
+                              path: file.path,
+                              position: file.id,
+                            })
+                          }
                           key={file.id}
                           run={run.analysis_id}
                           index={file.id}

@@ -108,3 +108,27 @@ def test_unrelated_and_wrong_passage(boundary, monkeypatch):
         hit[field] = value
         assert ask(key, "subtotal").json()["sources"] == []
         hit.update(repositories.file_chunks(key, 0)["items"][0], path="main.py")
+
+
+def test_first_passage_question(boundary, monkeypatch):
+    key, hit = boundary
+    focus = {"run_id": key, "position": hit["position"], "ordinal": hit["ordinal"]}
+
+    def generate(query, hits, *, focused):
+        assert focused and len(hits) == 1
+        assert (
+            query.endswith("What does subtotal return?")
+            and "Previous question" not in query
+        )
+        return {
+            "status": "answered",
+            "answer": "subtotal returns amount [1]",
+            "sources": [dict(hits[0], id=1)],
+        }
+
+    monkeypatch.setattr(rag, "answer", generate)
+    assert (
+        ask(key, "What does subtotal return?", focus=focus).json()["status"]
+        == "answered"
+    )
+    assert ask(key, "subtotal", focus=dict(focus, content="fake")).status_code == 422

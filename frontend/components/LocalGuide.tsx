@@ -6,6 +6,7 @@ import type { GuideMemory } from "./Walkthrough";
 import { StudyGuide } from "./StudyGuide";
 
 export function LocalGuide({
+  search,
   summary,
   repository,
   memory,
@@ -13,6 +14,7 @@ export function LocalGuide({
   files,
   open,
 }: {
+  search?: () => void;
   repository?: string;
   summary?: (s: string) => void;
   memory: GuideMemory;
@@ -76,6 +78,7 @@ export function LocalGuide({
     );
   return (
     <StudyGuide
+      search={search}
       identity={
         repository ? { repo: repository, rev: id, local: true } : undefined
       }

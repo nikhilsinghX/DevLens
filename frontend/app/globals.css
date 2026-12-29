@@ -2037,3 +2037,18 @@ section.brief29,.publicApp section.brief29{background:linear-gradient(115deg,#19
 .library34 button:hover{background:#9be6c6}
 .library34 h3{font-size:16px;margin:16px 0 5px;font-weight:650}
 .library34 p,.publicApp .library34 p,.landing .library34 p,.library34 small,.landing .library34 small{color:inherit;font:14px/1.5 system-ui;letter-spacing:normal;text-transform:none;margin:8px 0}
+
+.replay36{margin:18px 0;border-radius:14px;background:#122b29;color:#effcf7;border:1px solid #52766d;padding:clamp(12px,2vw,22px);overflow-wrap:anywhere}
+.replay36 h2{font-size:21px;margin:7px 0}
+.replay36 small{color:#afe6d2;font:14px/1.5 system-ui}
+.publicApp .replay36 p{font:15px/1.5 system-ui;color:#d6ede6;margin:8px 0}
+.replay36>div,.flow36{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.replay36>div[aria-live]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));align-items:start}
+.replay36 article{min-width:0;border-top:1px solid #5a8077;padding:14px 0}
+.replay36 pre{white-space:pre-wrap;max-height:240px;overflow:auto;font-size:13px}
+.publicApp .replay36 button,.action36,.flow36 button{padding:9px 12px;min-height:44px;background:#c5efde;color:#12352a;font-size:14px;border-radius:8px;font-weight:600;white-space:normal}
+.publicApp .replay36 button[aria-pressed=false]{background:#25453e;color:#e5fff5}
+.replay36 article button,.action36{margin:10px 0;display:block}
+.replay36 summary{padding:10px 0;cursor:pointer}
+.flow36{font-size:14px;color:#cde6df}
+.action36:hover,.flow36 button:hover,.publicApp .replay36 button:hover{outline:2px solid #fad584}

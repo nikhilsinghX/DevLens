@@ -13,6 +13,7 @@ import { Landing } from "../components/Landing";
 import { Brief } from "../components/Brief";
 import { Library } from "../components/Library";
 import { WalkMap } from "../components/WalkMap";
+import { Replay } from "./Replay";
 import { demo } from "./example";
 import { analyzeImports } from "./imports";
 import { Preview } from "../components/Preview";
@@ -436,7 +437,9 @@ function App() {
         {project === demo && panel === "project" && (
           <WalkMap open={show} preview={() => switchPanel("Live")} />
         )}
+        {project === demo && panel === "project" && <Replay open={show} />}
         <div id="Overview" hidden={panel !== "Overview"}>
+          {project === demo && panel === "Overview" && <Replay open={show} />}
           <StudyGuide
             identity={project.sha === "HEAD" ? undefined : identity}
             key={revision}

@@ -8,6 +8,7 @@ import { analyzeImports } from "../web/imports";
 import { folders, overview, type Evidence } from "../web/overview";
 
 export function StudyGuide({
+  search,
   identity,
   memory,
   files,
@@ -15,6 +16,7 @@ export function StudyGuide({
   open,
   partial,
 }: {
+  search?: () => void;
   identity?: Identity;
   memory?: GuideMemory;
   files: FileData[];
@@ -94,6 +96,15 @@ export function StudyGuide({
       )}
       {!scope && roots.length > 0 && (
         <p>Select a project folder to narrow the evidence and reading order.</p>
+      )}
+      {search && (
+        <div className="flow36">
+          <button onClick={search}>Search this snapshot</button>
+          <span>
+            Find a symbol or concept, then ask about a passage. Your guide stays
+            here.
+          </span>
+        </div>
       )}
       <Walkthrough
         selection={selection}

@@ -171,7 +171,7 @@ class Focus(BaseModel):
     run_id: str = Field(min_length=1, max_length=100)
     position: int = Field(ge=0, lt=200)
     ordinal: int = Field(ge=0)
-    previous: str = Field(min_length=1, max_length=500)
+    previous: str | None = Field(default=None, min_length=1, max_length=500)
 
 
 @router.get("/runtime")
@@ -228,7 +228,13 @@ def ask_repository(key: str, body: Question, response: Response):
         if passage is None:
             raise HTTPException(404, "Unknown passage.")
         hits = [dict(passage, path=file["path"], position=focus.position)]
-        query = f"Previous question for context only: {focus.previous}\nFollow-up about this passage: {body.query}"
+        if focus.previous:
+            query = f"Previous question for context only: {focus.previous}\nFollow-up about this passage: {body.query}"
+        else:
+            query = (
+                "Use one short direct quote from the passage, including the name and its value. Question: "
+                + body.query
+            )
     else:
         result = vector_search(key, SearchRequest(query=query, limit=8, mode="hybrid"))
         if result["remaining"]:

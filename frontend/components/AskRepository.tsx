@@ -29,8 +29,12 @@ type Turn = {
   reason?: string;
   model?: string;
 };
-type Focus = { source: Source; previous: string };
+export type Passage = Omit<Source, "id">;
+export type PromptTarget = { run: string; source: Passage };
+type Focus = { source: Passage; previous?: string };
 type Props = {
+  target?: PromptTarget;
+  consume: () => void;
   repository: string;
   revision?: string;
   skipped: number;
@@ -184,6 +188,17 @@ export function AskRepository(props: Props) {
     };
   }, [key]);
 
+  useEffect(() => {
+    const target = props.target;
+    if (!target || target.run !== id || progress) return;
+    setFocus(target);
+    setError("");
+    if (input.current) {
+      input.current.value = "";
+      input.current.focus();
+    }
+    props.consume();
+  }, [props.target, progress, id]);
   function save(next: Turn[]) {
     setTurns(next);
     setFocus(undefined);
@@ -321,6 +336,12 @@ export function AskRepository(props: Props) {
           >
             Use whole snapshot
           </button>
+          <details>
+            <summary>Inspect selected passage</summary>
+            <pre className="overflow-auto max-h-48 text-xs">
+              {focus.source.content}
+            </pre>
+          </details>
         </div>
       )}
       <form onSubmit={ask} className="flex gap-3 my-4 flex-wrap">

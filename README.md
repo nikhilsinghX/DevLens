@@ -6,6 +6,8 @@ DevLens helps students explore public GitHub repositories, identify likely start
 
 Start with **Try example → Live preview → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
 
+[Milestone 36](docs/learning-notes/36-search-assistant.md) connects guided learning to local hybrid and semantic search, code-aware chunks and cited Q&A. Try the two labeled recordings in the public example. Run `node search.test.mjs` after the browser build.
+
 [Milestone 35](docs/learning-notes/35-evidence-privacy.md) verifies passages against the local snapshot and labels stored replies and recorded benchmarks. Local inference uses Qwen. This browser keeps up to eight questions, responses and excerpts per snapshot until you clear conversation history. Check source lines before relying on a claim.
 
 [Milestone 34](docs/learning-notes/34-return-visits.md) adds a browser reading library with recent revisions, saved repositories, source ranges and guided learning progress. Run node library.test.mjs from frontend after building the browser edition.
@@ -166,4 +168,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 171 passing tests, clean lint and type checks, and a successful build.
+Expected results are 172 passing tests, clean lint and type checks, and a successful build.
