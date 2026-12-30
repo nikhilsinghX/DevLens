@@ -219,10 +219,12 @@ export function Preview({
   const frame = useRef<HTMLIFrameElement>(null);
   const [index, pick] = useState(-1);
   const selected = page?.ranges[index];
+  const deadline = useRef(0);
   useEffect(() => {
     if (!page) return;
     function receive(event: MessageEvent) {
       if (
+        Date.now() < deadline.current &&
         event.source === frame.current?.contentWindow &&
         event.origin === "null" &&
         event.data?.session === page?.nonce &&
@@ -239,14 +241,30 @@ export function Preview({
   const generation = useRef(0);
   function stop(reason: string) {
     generation.current++;
+    deadline.current = 0;
     pick(-1);
     set(undefined);
     status(reason);
   }
   useEffect(() => {
     if (!page) return;
-    const timer = setTimeout(() => stop("Expired after five minutes."), 300000);
-    return () => clearTimeout(timer);
+    const ticket = generation.current;
+    function expire() {
+      if (ticket === generation.current && Date.now() >= deadline.current)
+        stop("Expired after five minutes.");
+    }
+    // Background tabs can suspend timers. Recheck when the document resumes.
+    const timer = setTimeout(
+      expire,
+      Math.max(0, deadline.current - Date.now()),
+    );
+    document.addEventListener("visibilitychange", expire);
+    window.addEventListener("pageshow", expire);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", expire);
+      window.removeEventListener("pageshow", expire);
+    };
   }, [page]);
   async function launch() {
     stop("Preparing preview…");
@@ -259,6 +277,7 @@ export function Preview({
         );
       const result = await renderPage(await read(entry), path, files, read);
       if (current === generation.current) {
+        deadline.current = Date.now() + 300000;
         set(result);
         status("Running · " + path + " · five-minute session");
       }
@@ -321,6 +340,7 @@ export function Preview({
             Inspect · Click a rendered element to see its original HTML lines.
           </p>
           <iframe
+            key={page.nonce}
             title={practice ? "Practice preview" : "Static site preview"}
             sandbox="allow-scripts"
             ref={frame}

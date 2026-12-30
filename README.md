@@ -6,6 +6,8 @@ DevLens helps students explore public GitHub repositories, identify likely start
 
 Start with **Try example → Live preview → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
 
+[Milestone 40](docs/learning-notes/40-state-isolation.md) checks stale requests, selection history, expired snapshots and two independent browser sessions. Run `node isolation.test.mjs` after the public build.
+
 [Milestone 39](docs/learning-notes/39-import-regression.md) tests pinned retries, partial files, throttling, cancellation, import uncertainty and preview isolation. Run `node ingestion.test.mjs` from frontend with Node 24.
 
 [Milestone 38](docs/learning-notes/38-evaluation.md) compares semantic and hybrid retrieval on 12 labeled questions and audits six separate answer cases. [Inspect the raw results](docs/learning-notes/38-results.json) or open the public example.

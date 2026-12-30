@@ -316,10 +316,8 @@ export default function Importer({
         }
         if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id))
           throw Error("Invalid saved snapshot. Choose a snapshot in History.");
-        const data: Run =
-          previous.run?.analysis_id === id && previous.run.status === "ready"
-            ? previous.run
-            : await request("analysis/" + id + "/status");
+        // A history entry can outlive the server-side snapshot.
+        const data: Run = await request("analysis/" + id + "/status");
         if (ticket !== generation.current) return;
         if (data.analysis_id !== id || data.status !== "ready")
           throw Error(
@@ -413,6 +411,8 @@ export default function Importer({
     try {
       const data = await request("analysis/" + id + "/status");
       if (ticket !== generation.current) return;
+      if (data.analysis_id !== id || data.status !== "ready")
+        throw Error("Snapshot unavailable.");
       setRun(data);
       navigate(link("dashboard", { snapshot: id }));
       show("Dashboard");
@@ -449,6 +449,8 @@ export default function Importer({
           "analysis/" + job.analysis_id + "/status",
         );
         if (ticket !== generation.current) return;
+        if (next.analysis_id !== job.analysis_id)
+          throw Error("Snapshot identity changed. Retry the import.");
         setRun(next);
         if (next.status === "ready" || next.status === "failed") {
           if (next.status === "ready") {
@@ -479,7 +481,13 @@ export default function Importer({
     path: string,
     span?: { start: number; end: number },
   ) {
-    if (!run || busy) return;
+    if (
+      !run ||
+      busy ||
+      loading ||
+      !run.files.some((f) => f.id === id && f.path === path)
+    )
+      return;
     const ticket = ++generation.current;
     load(false);
     setBusy(true);
@@ -489,6 +497,15 @@ export default function Importer({
         "analysis/" + run.analysis_id + "/files/" + id + "?structure=true",
       );
       if (ticket !== generation.current) return;
+      if (
+        span &&
+        (!Number.isSafeInteger(span.start) ||
+          !Number.isSafeInteger(span.end) ||
+          span.start < 1 ||
+          span.end < span.start ||
+          span.end > data.source.split("\n").length)
+      )
+        throw Error("Invalid range");
       const selected = {
         id,
         path,
@@ -971,13 +988,13 @@ export default function Importer({
                               position: file.id,
                             })
                           }
-                          key={file.id}
+                          key={run.analysis_id + ":" + file.id}
                           run={run.analysis_id}
                           index={file.id}
                           highlight={chooseRange}
                         />
                         <Structure
-                          key={file.path}
+                          key={run.analysis_id + ":" + file.path}
                           file={file}
                           initial={file.span}
                           onRange={chooseRange}

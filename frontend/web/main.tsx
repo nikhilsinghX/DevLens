@@ -89,7 +89,7 @@ function App() {
     current.current = item;
     set(item);
     filter("");
-    pick(selected?.id ?? item.files[0].id);
+    pick(valid ? selected.id : -1);
     highlight(valid ? start : 0);
     finish(valid ? last : 0);
     position(
@@ -176,12 +176,17 @@ function App() {
       }
     }
   }
+  function abandonRequest() {
+    const pending = active.current;
+    if (!pending) return;
+    active.current = null;
+    pending.abort();
+    wait(false);
+  }
   React.useEffect(
     () =>
       listen(() => {
-        active.current?.abort();
-        active.current = null;
-        wait(false);
+        abandonRequest();
         fail("");
         problem("");
         const { view, params } = route();
@@ -206,7 +211,8 @@ function App() {
             "project",
           ].includes(view) &&
           name &&
-          (!start || path)
+          (!params.has("line") || (path && start > 0)) &&
+          (!params.has("end") || params.has("line"))
         ) {
           if (name === "demo" && rev === "example") {
             apply(demo, view, path, start, true, last);
@@ -296,8 +302,9 @@ function App() {
     repo: project === demo ? "demo" : project.name,
     rev: project.sha,
   };
-  const file = files.find((f) => f.id === id)!;
+  const file = files.find((f) => f.id === id);
   function show(n: number, start = 1, last = start) {
+    abandonRequest();
     if (
       query &&
       !files
@@ -323,8 +330,9 @@ function App() {
     position("sourceLine");
   }
   function switchPanel(view: string) {
+    abandonRequest();
     problem("");
-    navigate(address(project!, view, file.path, line, end));
+    navigate(address(project!, view, file?.path, line, end));
     display(guideSections.includes(view) ? "Overview" : view);
     position(
       view === "Source" && line
@@ -335,7 +343,7 @@ function App() {
     );
   }
   function section(view: string, label: string) {
-    const href = address(project!, view, file.path, line, end);
+    const href = address(project!, view, file?.path, line, end);
     return (
       <a
         key={view}
@@ -434,7 +442,7 @@ function App() {
         <Library
           current={identity}
           span={
-            panel === "Source" && !missing
+            panel === "Source" && file && !missing
               ? { file: file.path, start: line || 1, end: end || 1 }
               : undefined
           }
@@ -603,19 +611,23 @@ function App() {
               key={revision}
               label="Filter paths"
               files={files}
-              active={file.path}
+              active={file?.path}
               filter={query}
               change={filter}
               open={(f) => show(f.id)}
               shown={panel === "Source"}
             />
-            <CodeReader
-              key={revision + ":" + file.path}
-              path={file.path}
-              source={file.text}
-              range={line ? { start: line, end } : undefined}
-              onRange={(span) => show(file.id, span.start, span.end)}
-            />
+            {file ? (
+              <CodeReader
+                key={revision + ":" + file.path}
+                path={file.path}
+                source={file.text}
+                range={line ? { start: line, end } : undefined}
+                onRange={(span) => show(file.id, span.start, span.end)}
+              />
+            ) : (
+              <p>Select a file from this snapshot.</p>
+            )}
           </div>
         </section>
       </div>
