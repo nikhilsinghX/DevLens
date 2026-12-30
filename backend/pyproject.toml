@@ -16,7 +16,7 @@ dependencies = [
     "onnxruntime>=1.32.0",
     "tokenizers>=0.22,<1",
     "numpy>=2.5.5",
-    "llama-cpp-python ; (platform_machine == 'AMD64' and sys_platform == 'win32') or (platform_machine == 'x86_64' and sys_platform == 'linux')",
+    "llama-cpp-python==0.3.19 ; (platform_machine == 'AMD64' and sys_platform == 'win32') or (platform_machine == 'x86_64' and sys_platform == 'linux')",
 ]
 
 [dependency-groups]
@@ -28,5 +28,4 @@ testpaths = ["tests"]
 [tool.uv.sources]
 llama-cpp-python = [
     { marker = "sys_platform == 'win32'", url = "https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.19/llama_cpp_python-0.3.19-cp313-cp313-win_amd64.whl" },
-    { marker = "sys_platform == 'linux'", url = "https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.19/llama_cpp_python-0.3.19-cp313-cp313-linux_x86_64.whl" },
 ]
