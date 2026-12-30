@@ -6,6 +6,8 @@ DevLens helps students explore public GitHub repositories, identify likely start
 
 Start with **Try example → Live preview → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
 
+[Milestone 38](docs/learning-notes/38-evaluation.md) compares semantic and hybrid retrieval on 12 labeled questions and audits six separate answer cases. [Inspect the raw results](docs/learning-notes/38-results.json) or open the public example.
+
 [Milestone 37](docs/learning-notes/37-explainable-review.md) explains search scores, links matched terms to source lines and connects health indicators to actionable review findings. The public example includes a worked review.
 
 [Milestone 36](docs/learning-notes/36-search-assistant.md) connects guided learning to local hybrid and semantic search, code-aware chunks and cited Q&A. Try the two labeled recordings in the public example. Run `node search.test.mjs` after the browser build.
@@ -170,4 +172,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 174 passing tests, clean lint and type checks, and a successful build.
+Expected results are 176 passing tests, clean lint and type checks, and a successful build.

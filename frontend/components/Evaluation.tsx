@@ -1,3 +1,4 @@
+import { Benchmark } from "./Benchmark";
 import { useState } from "react";
 import large from "../../docs/learning-notes/10-large.json";
 import small from "../../docs/learning-notes/10-small.json";
@@ -9,41 +10,10 @@ export function Evaluation() {
   const positive = live.filter((c) => c.path);
   return (
     <>
+      <Benchmark />
       <section className="panel pad">
-        <h2>Retrieval benchmark</h2>
-        <p>
-          Recorded evaluation · No live inference or questions from this
-          workspace.
-        </p>
-        <p>
-          Saved DevLens benchmark · revision {data.revision.slice(0, 8)} ·{" "}
-          {data.passages} passages · 12 labeled questions. These results are
-          independent of the open repository.
-        </p>
-        {(["hit@1", "hit@5", "mrr@5"] as const).map((key) => (
-          <div className="meter" key={key}>
-            <b>{key.toUpperCase()}</b>
-            {(["semantic", "hybrid"] as const).map((mode) => {
-              const n = data.summary[mode][key];
-              return (
-                <div key={mode}>
-                  {mode}
-                  <div>
-                    <div
-                      style={{
-                        width: n * 100 + "%",
-                        background: mode === "hybrid" ? "#53d5bc" : "#e2aeae",
-                      }}
-                    />
-                  </div>
-                  {key === "mrr@5" ? n.toFixed(3) : (n * 100).toFixed(1) + "%"}
-                </div>
-              );
-            })}
-          </div>
-        ))}
-      </section>
-      <section className="panel pad">
+        <h2>Earlier generation comparison · M10</h2>
+        <p>Separate recorded sample from the same pinned revision.</p>
         <label className="setting">
           Generation report
           <select value={size} onChange={(e) => set(e.target.value)}>

@@ -2062,3 +2062,14 @@ section.brief29,.publicApp section.brief29{background:linear-gradient(115deg,#19
 .health37 button[aria-pressed=true],.health37 button:hover,.terms37 button:hover{background:#37ae9126;border-color:#37ae91}
 .health37 button strong{font-size:1.35rem}
 .terms37{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+.bench38{min-width:0;overflow-wrap:anywhere;padding:clamp(12px,3vw,28px);background:#142122;color:#e7f2f0;border:1px solid #304746;border-radius:14px;margin:18px 0;line-height:1.55}
+.bench38 :is(p,h2,h3){margin:12px 0}
+.bench38 :is(a,small){color:#82e3ce}
+.bench38 a{text-decoration:underline;text-underline-offset:3px}
+.bench38 summary{cursor:pointer;font-weight:650;padding:12px 0}
+.bench38 article{border-top:1px solid #385351;padding:14px 0}
+.scores38{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-variant-numeric:tabular-nums}
+.scores38>div{display:contents}
+.scores38 :is(strong,b,span){padding:9px 0;border-bottom:1px solid #385351}
+.scores38 :is(strong,b):last-child{color:#82e3ce}

@@ -40,6 +40,25 @@ try {
       name: "Recorded search and assistant",
     });
     await replay.getByText(/Recorded replay/).waitFor();
+    const evidence = p.getByRole("region", { name: "Benchmark evidence" });
+    await evidence.getByText(/Inspect ranks and misses/).click();
+    assert.equal(
+      await evidence.locator("details").first().locator("article").count(),
+      12,
+    );
+    assert.match(await evidence.innerText(), /Semantic #37 · Hybrid #5/);
+    await evidence.getByText(/Inspect answers and refusals/).click();
+    assert.equal(
+      await evidence.locator("details").last().locator("article").count(),
+      6,
+    );
+    assert.match(await evidence.innerText(), /1 of 2 answers/);
+    assert.match(await evidence.innerText(), /Failed value or citation check/);
+    assert.match(
+      await evidence.getByText(/Expected utf-8-sig/).getAttribute("href"),
+      /93bcea9b.*ingestion.py#L152$/,
+    );
+    await fits();
     assert.match(await replay.innerText(), /No live AI/);
     assert.equal(await p.getByLabel("Repository question").count(), 0);
     await fits();

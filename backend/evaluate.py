@@ -54,6 +54,27 @@ CASES = [
 ]
 
 
+# Frozen separately from the legacy questions. Never tune retrieval on these.
+HOLDOUT = [
+    ("What value does model pass to n_gpu_layers?", "ai/rag.py", 57, "0"),
+    ("What temperature does answer pass to create_completion?", "ai/rag.py", 143, "0"),
+    (
+        "Which encoding does ingest use to decode data?",
+        "services/ingestion.py",
+        152,
+        "utf-8-sig",
+    ),
+    (
+        "What timeout does execute pass to asyncio.timeout?",
+        "services/ingestion.py",
+        183,
+        "300",
+    ),
+    ("Which SMTP host sends password reset emails?", None, None, None),
+    ("Which Redis port stores shopping carts?", None, None, None),
+]
+
+
 def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT).decode("utf-8-sig")
 
@@ -98,12 +119,33 @@ def metrics(ranks):
     }
 
 
-def run(generate=False):
+def portfolio_report(rows, passages):
+    retrieval = [r for r in rows if r["split"] == "retrieval"]
+    held = [r for r in rows if r["split"] == "holdout"]
+    summary = {}
+    for mode in ("semantic", "hybrid"):
+        ranks = [r[mode] for r in retrieval]
+        summary[mode] = metrics(ranks)
+        summary[mode]["mrr"] = sum(1 / r for r in ranks if r) / len(ranks)
+    return {
+        "revision": REV,
+        "model": MODEL,
+        "generator": rag.weights("1.5b").name,
+        "passages": passages,
+        "retrieval": retrieval,
+        "holdout": held,
+        "summary": summary,
+    }
+
+
+def run(generate=False, portfolio=False):
+    generate = generate or portfolio
     items = corpus()
     texts = [f"{x['path']} {x['qualified'] or ''}\n{x['content']}" for x in items]
     matrix = np.vstack([embed(texts[i : i + 32]) for i in range(0, len(items), 32)])
     rows = []
-    for index, (query, file, line) in enumerate(CASES):
+    cases = CASES[:12] + [case[:3] for case in HOLDOUT] if portfolio else CASES
+    for index, (query, file, line) in enumerate(cases):
         path = "backend/app/" + file if file else None
         if path and not first(items, path, line):
             raise ValueError(f"Missing label {path} {line}")
@@ -119,14 +161,20 @@ def run(generate=False):
             "path": path,
             "line": line,
         }
+        if portfolio:
+            row["split"] = "holdout" if index >= 12 else "retrieval"
         for name, hits in (("semantic", dense), ("hybrid", combined)):
             ranked = rag.rank(query, hits[:8])
-            row[name] = first(hits[:5], path, line) if path else None
+            row[name] = (
+                first(hits if portfolio else hits[:5], path, line) if path else None
+            )
             row[name + "_gate"] = bool(ranked)
             row[name + "_context"] = first(ranked[:3], path, line) if path else None
-        if generate and index in (0, 6, 9, 12, 13, 14, 15, 16):
+        if generate and (
+            index >= 12 if portfolio else index in (0, 6, 9, 12, 13, 14, 15, 16)
+        ):
             start = perf_counter()
-            result = rag.answer(query, combined[:8])
+            result = rag.answer(query, combined[:8], size="1.5b" if portfolio else None)
             row.update(
                 status=result["status"],
                 reason=result.get("reason"),
@@ -138,8 +186,13 @@ def run(generate=False):
                 else None,
                 seconds=round(perf_counter() - start, 2),
             )
+            if portfolio:
+                row.pop("seconds")
+                row["expected"] = HOLDOUT[index - 12][3]
         rows.append(row)
         print(index + 1, row.get("status", ""), flush=True)
+    if portfolio:
+        return portfolio_report(rows, len(items))
     positives = [r for r in rows[:15] if r["path"]]
     summary = {
         mode: metrics([r[mode] for r in positives]) for mode in ("semantic", "hybrid")
@@ -163,11 +216,12 @@ def run(generate=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--portfolio", action="store_true")
     parser.add_argument("--generate", action="store_true")
     parser.add_argument(
         "--output", type=Path, default=ROOT / ".local" / "evaluation.json"
     )
     args = parser.parse_args()
-    report = run(args.generate)
+    report = run(args.generate, args.portfolio)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(report["summary"])
