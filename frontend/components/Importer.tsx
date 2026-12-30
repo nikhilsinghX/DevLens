@@ -16,6 +16,7 @@ import {
 import { link, route, navigate, listen, position } from "./navigation";
 import { FileTree } from "./FileTree";
 import { Landing } from "./Landing";
+import { lineLabel } from "./Preview";
 import { Setup } from "./Setup";
 import { Architecture } from "./Architecture";
 import { History } from "./History";
@@ -198,6 +199,15 @@ export default function Importer({
   const [model, choose] = useState("");
   const [font, resize] = useState("13");
   const [notice, warn] = useState("");
+  const [previewRun, rememberPreview] = useState("");
+  useEffect(() => {
+    if (
+      view === "Code explorer" &&
+      previewRun &&
+      previewRun === run?.analysis_id
+    )
+      document.getElementById("return42")?.focus();
+  }, [view, previewRun, run?.analysis_id]);
   const [visited, visit] = useState<string[]>([]);
   const [loading, load] = useState(true);
   const submitting = useRef(false);
@@ -389,6 +399,7 @@ export default function Importer({
     if (run?.status === "ready") save("snapshot", run.analysis_id);
     find("");
     visit([]);
+    rememberPreview("");
   }, [run?.analysis_id, run?.status]);
   useEffect(() => {
     if (view === "Search" || view === "AI assistant")
@@ -514,6 +525,8 @@ export default function Importer({
         report: data.report,
         span,
       };
+      rememberPreview(view === "Live Preview" ? run.analysis_id : "");
+
       navigate(address("Code explorer", run, selected));
       setFile(selected);
       find("");
@@ -561,7 +574,7 @@ export default function Importer({
     }
   }
   const status = run && !ready && (
-    <div role="status" className="progress">
+    <div role="status" aria-atomic="true" className="progress">
       <b>
         {run.repository} · {run.status}
       </b>
@@ -976,13 +989,18 @@ export default function Importer({
                   />
                 </div>
               )}
-              {view === "Live Preview" && (
-                <Setup
-                  key={run.analysis_id}
-                  id={run.analysis_id}
-                  files={run.files}
-                  open={open}
-                />
+              {(view === "Live Preview" ||
+                (view === "Code explorer" &&
+                  previewRun === run.analysis_id)) && (
+                <div hidden={view !== "Live Preview"}>
+                  <Setup
+                    inactive={view !== "Live Preview"}
+                    key={run.analysis_id}
+                    id={run.analysis_id}
+                    files={run.files}
+                    open={open}
+                  />
+                </div>
               )}
               {view === "Architecture" && (
                 <Architecture
@@ -994,6 +1012,41 @@ export default function Importer({
               )}
               {view === "Code explorer" && (
                 <section className="panel explorer">
+                  {previewRun === run.analysis_id && file && (
+                    <div className="back42">
+                      <button
+                        className="secondary"
+                        id="return42"
+                        aria-describedby="where42"
+                        onClick={() => {
+                          go("Live Preview");
+                          requestAnimationFrame(() =>
+                            requestAnimationFrame(() => {
+                              const target =
+                                document.querySelector<HTMLElement>(
+                                  ".setup16 .inspect42 select",
+                                ) ??
+                                document.querySelector<HTMLElement>(
+                                  ".setup16 .viewer button",
+                                );
+                              target?.focus();
+                              target?.scrollIntoView({ block: "center" });
+                            }),
+                          );
+                        }}
+                      >
+                        Return to preview
+                      </button>
+                      <span id="where42">
+                        {file.path}{" "}
+                        {file.span &&
+                          " · lines " +
+                            file.span.start +
+                            " to " +
+                            file.span.end}
+                      </span>
+                    </div>
+                  )}
                   <FileTree
                     label="Filter files"
                     files={run.files}

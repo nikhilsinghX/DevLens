@@ -28,6 +28,7 @@ jobs:
       - run: node library.test.mjs
       - run: node demo.test.mjs
       - run: node compatibility.test.mjs
+      - run: node accessibility.test.mjs
       - run: node recovery.test.mjs
       - run: node isolation.test.mjs
       - run: node public.test.mjs

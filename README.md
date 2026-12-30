@@ -6,6 +6,8 @@ DevLens helps students explore public GitHub repositories, identify likely start
 
 Start with **Try example → Live preview → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
 
+[Milestone 42](docs/learning-notes/42-accessibility.md) adds keyboard inspection of static HTML, source return focus and virtual screen-reader checks. Run `node accessibility.test.mjs` from frontend after the public build.
+
 [Milestone 41](docs/learning-notes/41-performance-recovery.md) adds import progress, cancellation and retry. The report includes measured Summary latency and retained JavaScript heap for two fixtures. Run `node performance.mjs --check` from frontend after building the public edition.
 
 [Milestone 40](docs/learning-notes/40-state-isolation.md) checks stale requests, selection history, expired snapshots and two independent browser sessions. Run `node isolation.test.mjs` after the public build.

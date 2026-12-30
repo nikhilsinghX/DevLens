@@ -308,7 +308,10 @@ try {
     await view(p, "Live preview");
     await click("Start preview");
     await p.frameLocator("iframe").locator("body").waitFor();
-    assert.equal(await p.locator(".viewer option").count(), 1);
+    assert.equal(
+      await p.locator('select[aria-label="HTML entry"] option').count(),
+      1,
+    );
     if (!live)
       assert.equal(await frame.locator("h1").innerText(), "Imported fixture");
     else {
@@ -636,7 +639,7 @@ try {
   await button("Start preview");
   await page.getByText(/Preview unavailable.*static content/).waitFor();
   assert.equal(await page.locator("iframe").count(), 0);
-  await page.locator(".viewer select").selectOption("docs/help.html");
+  await page.getByLabel("HTML entry").selectOption("docs/help.html");
   await button("Start preview");
   await page.frameLocator("iframe").getByText("Project help").click();
   await button("Open in Code explorer");
@@ -645,7 +648,7 @@ try {
     .filter({ hasText: "Project help" })
     .waitFor();
   await view(page, "Live preview");
-  await page.locator(".viewer select").selectOption("index.html");
+  await page.getByLabel("HTML entry").selectOption("index.html");
   assert.equal(await page.locator("iframe,.viewer article").count(), 0);
   console.log(
     "Verified source and target links, absent HTML, JS-only entry, real HTML identity and selection reset",

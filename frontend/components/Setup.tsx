@@ -19,6 +19,7 @@ type Project = {
   candidate: string;
 };
 type Props = {
+  inactive?: boolean;
   id: string;
   files: { id: number; path: string }[];
   open: (
@@ -27,7 +28,7 @@ type Props = {
     span?: { start: number; end: number },
   ) => void;
 };
-export function Setup({ id, files, open }: Props) {
+export function Setup({ id, files, open, inactive }: Props) {
   const [data, save] = useState<{ projects: Project[]; skipped: number }>();
   const [error, fail] = useState(false);
   const [version, retry] = useState(0);
@@ -69,7 +70,7 @@ export function Setup({ id, files, open }: Props) {
           return (await res.json()).source;
         }}
       />
-      <Sandbox key={id} id={id} files={files} />
+      {!inactive && <Sandbox key={id} id={id} files={files} />}
       <section className="panel pad">
         <h2>
           <PackageSearch />

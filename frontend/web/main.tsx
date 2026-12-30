@@ -16,7 +16,7 @@ import { WalkMap } from "../components/WalkMap";
 import { Replay } from "./Replay";
 import { demo } from "./example";
 import { analyzeImports } from "./imports";
-import { Preview } from "../components/Preview";
+import { Preview, lineLabel } from "../components/Preview";
 import { analyze, type Snapshot, type ImportProgress } from "./github";
 import "../app/globals.css";
 import "./style.css";
@@ -24,6 +24,7 @@ import "../components/study.css";
 import { StudyGuide } from "../components/StudyGuide";
 const guideSections = ["walkthrough", "Reading", "Stack", "Setup"];
 function App() {
+  const [fromPreview, rememberPreview] = useState(false);
   const [panel, display] = useState("project");
   const destination = useRef<HTMLDivElement>(null);
   const [project, set] = useState<Snapshot>();
@@ -33,6 +34,16 @@ function App() {
   const [retry, offer] = useState<() => void>();
   const [guideReady, mountGuide] = useState(false);
   const [readerReady, mountReader] = useState(false);
+  const headingRequested = useRef(false);
+  React.useLayoutEffect(() => {
+    if (headingRequested.current)
+      document.getElementById("repo42")?.focus({ preventScroll: true });
+    headingRequested.current = false;
+  }, [project]);
+  React.useLayoutEffect(() => {
+    if (fromPreview && panel === "Source")
+      document.getElementById("return42")?.focus();
+  }, [fromPreview, panel]);
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
   const [id, pick] = useState(0);
@@ -71,6 +82,7 @@ function App() {
     restore = false,
     last = start,
   ) {
+    rememberPreview(false);
     const selected = path
       ? item.files.find((f) => f.path === path)
       : item.files[0];
@@ -98,6 +110,7 @@ function App() {
     display(guideSections.includes(view) ? "Overview" : view);
     current.current = item;
     set(item);
+    headingRequested.current = !restore && view === "project";
     filter("");
     pick(valid ? selected.id : -1);
     highlight(valid ? start : 0);
@@ -292,7 +305,7 @@ function App() {
   const [shown, expand] = useState(60);
   const recovery = busy ? (
     <div className="progress41">
-      <div role="status">
+      <div role="status" aria-live="polite" aria-atomic="true">
         <strong>{progress.stage}</strong>
         {progress.total !== undefined && (
           <span>
@@ -372,6 +385,7 @@ function App() {
         .includes(query.toLowerCase())
     )
       filter("");
+    rememberPreview(panel === "Live");
     problem("");
     navigate(
       address(
@@ -387,10 +401,11 @@ function App() {
     pick(n);
     highlight(start);
     finish(last);
-    position("sourceLine");
+    position(panel === "Live" ? "return42" : "sourceLine");
   }
   function switchPanel(view: string) {
     abandonRequest();
+    rememberPreview(false);
     problem("");
     if (view === "Source") mountReader(true);
     if (view === "Overview" || guideSections.includes(view)) mountGuide(true);
@@ -447,8 +462,10 @@ function App() {
           Local AI & snapshot history ↗
         </a>
       </header>
-      <h1>{project.name}</h1>
-      <p>
+      <h1 id="repo42" tabIndex={-1} aria-describedby="coverage42">
+        {project.name}
+      </h1>
+      <p id="coverage42">
         {project.coverage?.fallback ? "GitHub API limit · " : ""}
         {project.sha === "HEAD"
           ? "Unpinned default branch"
@@ -665,6 +682,35 @@ function App() {
         {project === demo && panel === "Live" && <WalkMap open={show} />}
         <section id="Source" hidden={panel !== "Source"}>
           <h2>Source explorer</h2>
+          {fromPreview && file && (
+            <button
+              id="return42"
+              aria-describedby="where42"
+              onClick={() => {
+                switchPanel("Live");
+                requestAnimationFrame(() =>
+                  requestAnimationFrame(() => {
+                    const target =
+                      document.querySelector<HTMLElement>(
+                        "#Live .inspect42 select",
+                      ) ??
+                      document.querySelector<HTMLElement>(
+                        "#Live .viewer button",
+                      );
+                    target?.focus();
+                    target?.scrollIntoView({ block: "center" });
+                  }),
+                );
+              }}
+            >
+              Return to preview
+            </button>
+          )}
+          {fromPreview && file && (
+            <p id="where42">
+              {file.path} · {lineLabel(line, end)}
+            </p>
+          )}
           {section("walkthrough", "↑ Back to guided learning")}
           {readerReady && (
             <div className="sources">

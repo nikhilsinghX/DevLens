@@ -2073,3 +2073,16 @@ section.brief29,.publicApp section.brief29{background:linear-gradient(115deg,#19
 .scores38>div{display:contents}
 .scores38 :is(strong,b,span){padding:9px 0;border-bottom:1px solid #385351}
 .scores38 :is(strong,b):last-child{color:#82e3ce}
+
+/* Keep the preview controls reachable at narrow widths and high zoom. */
+.viewer .inspect42,.back42{display:flex;flex-wrap:wrap;gap:10px;align-items:end;min-width:0;margin:16px 0;grid-column:1/-1}
+.viewer .inspect42 label{display:grid;gap:6px;min-width:0;flex:1 1 240px;font-weight:600}
+.viewer .inspect42 select{width:100%;min-width:0;text-overflow:ellipsis}
+.viewer :is(select,button),#return42{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.viewer .inspect42 button:disabled{opacity:.65}
+.viewer .inspect42 button:not(:disabled),.publicApp #return42{background:#98ebcf;color:#102923;font-weight:600}
+#where42{overflow-wrap:anywhere}
+:is(#repo42,#return42,.viewer select,.viewer button):focus-visible{outline:3px solid var(--focus31);outline-offset:3px;scroll-margin:90px}
+@media(forced-colors:active){:is(#repo42,#return42,.viewer select,.viewer button):focus-visible{outline-color:Highlight}}
+
+.skip31:not(:focus){clip-path:inset(50%);pointer-events:none}

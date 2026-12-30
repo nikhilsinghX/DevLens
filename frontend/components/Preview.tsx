@@ -1,6 +1,9 @@
 "use client";
 import { parse, type DefaultTreeAdapterMap } from "parse5";
 import { useEffect, useRef, useState } from "react";
+export function lineLabel(start: number, end: number) {
+  return start === end ? "line " + start : "lines " + start + " to " + end;
+}
 export type Entry = { id: number; path: string };
 type Node = DefaultTreeAdapterMap["node"];
 const tags = new Set(
@@ -63,6 +66,7 @@ export async function renderPage(
     start: number;
     end: number;
     offset: number;
+    caption: string;
     tag: string;
     behavior: string;
   }[] = [];
@@ -139,6 +143,13 @@ export async function renderPage(
       ? ' data-ref="' +
         (ranges.push({
           offset: loc.startOffset,
+          caption: n.childNodes
+            .filter((c) => c.nodeName === "#text")
+            .map((c) => ("value" in c ? c.value : ""))
+            .join(" ")
+            .trim()
+            .replace(/\s+/g, " ")
+            .slice(0, 60),
           start: loc.startLine,
           end: loc.endLine,
           tag: t,
@@ -187,7 +198,18 @@ export async function renderPage(
     doc: `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>${styles.join("\n").replaceAll("<", "\\3c ")}</style><body><script nonce="${nonce}">document.addEventListener('click',event=>{
  const node=event.target.closest('[data-ref]')
  if(node)parent.postMessage({session:'${nonce}',index:Number(node.dataset.ref)},'*')
-},true)</script>${html}`,
+},true)
+let mark
+window.addEventListener('message',event=>{
+ if(event.source!==parent || event.data?.session!=='${nonce}' || !Number.isInteger(event.data.index))return
+ mark?.removeAttribute('data-inspected')
+ mark=document.querySelector('[data-ref="'+event.data.index+'"]')
+ if(mark){
+   mark.setAttribute('data-inspected','')
+   if(event.data.reveal)mark.scrollIntoView({block:'center'})
+ }
+})
+</script><style>[data-inspected],:focus-visible{outline:3px solid #006b5c!important;outline-offset:-3px!important;box-shadow:inset 0 0 0 6px #fff!important}@media(forced-colors:active){[data-inspected],:focus-visible{outline-color:Highlight!important}}</style>${html}`,
   };
 }
 export function Preview({
@@ -220,6 +242,18 @@ export function Preview({
   const [index, pick] = useState(-1);
   const selected = page?.ranges[index];
   const deadline = useRef(0);
+  const launchButton = useRef<HTMLButtonElement>(null);
+  const [choice, choose] = useState(-1);
+  function inspect(n: number, reveal: boolean) {
+    if (!page?.ranges[n] || Date.now() >= deadline.current) return;
+    choose(n);
+    pick(n);
+    frame.current?.contentWindow?.postMessage(
+      { session: page.nonce, index: n, reveal },
+      "*",
+    );
+    practice?.(page.ranges[n]);
+  }
   useEffect(() => {
     if (!page) return;
     function receive(event: MessageEvent) {
@@ -231,8 +265,7 @@ export function Preview({
         Number.isInteger(event.data.index) &&
         page?.ranges[event.data.index]
       ) {
-        pick(event.data.index);
-        practice?.(page.ranges[event.data.index]);
+        inspect(event.data.index, false);
       }
     }
     window.addEventListener("message", receive);
@@ -243,6 +276,7 @@ export function Preview({
     generation.current++;
     deadline.current = 0;
     pick(-1);
+    choose(-1);
     set(undefined);
     status(reason);
   }
@@ -317,7 +351,7 @@ export function Preview({
             <option key={f.id}>{f.path}</option>
           ))}
         </select>
-        <button onClick={launch}>
+        <button ref={launchButton} onClick={launch}>
           {page
             ? "Restart preview"
             : practice
@@ -329,15 +363,70 @@ export function Preview({
             <button onClick={() => toggle(!mobile)}>
               {mobile ? "Desktop width" : "Mobile width"}
             </button>
-            <button onClick={() => stop("Stopped")}>Stop preview</button>
+            <button
+              onClick={() => {
+                stop("Stopped");
+                launchButton.current?.focus();
+              }}
+            >
+              Stop preview
+            </button>
           </>
         )}
       </div>
       <p role="status">{message}</p>
       {page && (
         <>
-          <p>
-            Inspect · Click a rendered element to see its original HTML lines.
+          <div className="inspect42">
+            <label>
+              Inspect element
+              <select
+                value={choice}
+                onChange={(e) => {
+                  choose(Number(e.target.value));
+                  pick(-1);
+                  frame.current?.contentWindow?.postMessage(
+                    { session: page.nonce, index: -1 },
+                    "*",
+                  );
+                }}
+                aria-label="Inspect element"
+              >
+                <option value={-1} disabled>
+                  Choose an HTML element
+                </option>
+                {page.ranges.map((r, n) => (
+                  <option key={n} value={n}>
+                    {n + 1}. {r.tag}
+                    {r.caption ? " · " + r.caption : ""} ·{" "}
+                    {lineLabel(r.start, r.end)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button disabled={choice < 0} onClick={() => inspect(choice, true)}>
+              Inspect
+            </button>
+            {open && selected && (
+              <button
+                onClick={() =>
+                  open(pages.find((f) => f.path === path)!.id, path, selected)
+                }
+              >
+                Open in Code explorer
+              </button>
+            )}
+          </div>
+          <p>Choose an element and press Inspect, or tap it in the preview.</p>
+          <p role="status" aria-atomic="true">
+            {selected &&
+              "Inspecting " +
+                selected.tag +
+                " in " +
+                path +
+                ", " +
+                lineLabel(selected.start, selected.end) +
+                "."}
           </p>
           <iframe
             key={page.nonce}
@@ -400,15 +489,6 @@ export function Preview({
                     </div>
                   ))}
                 </details>
-              )}
-              {open && path && (
-                <button
-                  onClick={() =>
-                    open(pages.find((f) => f.path === path)!.id, path, selected)
-                  }
-                >
-                  Open in Code explorer
-                </button>
               )}
             </article>
           )}
