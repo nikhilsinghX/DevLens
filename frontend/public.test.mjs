@@ -278,7 +278,7 @@ try {
                     path: "index.html",
                     mode: "100644",
                     type: "blob",
-                    size: 26,
+                    size: 25,
                   },
                 ],
               },
@@ -311,6 +311,11 @@ try {
     assert.equal(await p.locator(".viewer option").count(), 1);
     if (!live)
       assert.equal(await frame.locator("h1").innerText(), "Imported fixture");
+    else {
+      const body = await frame.locator("body").innerText();
+      assert.match(body, /octocat/i);
+      assert.doesNotMatch(body, /Weekend walks|Imported fixture/);
+    }
     assert.equal(await p.getByText("Built-in example").count(), 0);
     await fits();
     assert.deepEqual(errors, []);
@@ -320,14 +325,42 @@ try {
   page.setDefaultTimeout(8000);
   let mode = "empty";
   const sha = "c".repeat(40);
-  const blob = (path) => ({ path, size: 100, mode: "100644", type: "blob" });
+  let heads = 0;
+  let release;
+  const blocked = new Promise((resolve) => {
+    release = resolve;
+  });
+  let started;
+  const waiting = new Promise((resolve) => {
+    started = resolve;
+  });
+  const blob = (path) => ({ path, size: 7, mode: "100644", type: "blob" });
   await page.route("https://api.github.com/**", (r) => {
+    if (r.request().url().includes("/commits/")) heads++;
+    if (mode === "slow") {
+      started();
+      return blocked.then(() => r.fulfill({ status: 500 })).catch(() => {});
+    }
+    if (mode === "partial" && !r.request().url().includes("/commits/"))
+      return r.fulfill({
+        json: {
+          tree: ["main.py", "missing.py", "index.html", "bad.py"].map(
+            (path) => ({
+              ...blob(path),
+              size: Buffer.byteLength(
+                path === "main.py" ? "import missing" : "from ... import (",
+              ),
+            }),
+          ),
+        },
+      });
     if (mode === "empty") return r.fulfill({ status: 409 });
     if (mode === "denied") return r.fulfill({ status: 403 });
     if (mode === "limited") return r.fulfill({ status: 429 });
     if (r.request().url().includes("/commits/"))
       return r.fulfill({ json: { sha } });
-    if (mode === "treeLimit") return r.fulfill({ status: 429 });
+    if (mode === "treeLimit" || mode === "readme")
+      return r.fulfill({ status: 429 });
     return r.fulfill({
       json: {
         truncated: true,
@@ -345,7 +378,17 @@ try {
   });
   await page.route("https://raw.githubusercontent.com/**", (r) => {
     const path = new URL(r.request().url()).pathname;
-    if (mode === "limited" && !path.endsWith("/README.md"))
+    if (mode === "partial") {
+      if (path.endsWith("missing.py")) return r.fulfill({ status: 404 });
+      return r.fulfill({
+        body: path.endsWith("main.py")
+          ? "import missing"
+          : path.endsWith("bad.py")
+            ? "from ... import ("
+            : "<p>short</p>",
+      });
+    }
+    if (mode === "readme" && !path.endsWith("/README.md"))
       return r.fulfill({ status: 404 });
     return r.fulfill({ body: "fixture" });
   });
@@ -359,6 +402,12 @@ try {
   await page.getByText(/no commits yet/).waitFor();
   mode = "limited";
   await button("Analyze");
+  await page
+    .getByText(/rate limit reached/)
+    .first()
+    .waitFor();
+  mode = "readme";
+  await button("Analyze");
   await page.getByText(/1 of 24 common paths/).waitFor();
   await view(page, "Imports");
   await page.getByText(/Dependencies remain unknown/).waitFor();
@@ -366,6 +415,14 @@ try {
   await page.getByText("Preview unavailable", { exact: true }).waitFor();
   assert.equal(await page.getByText("Start preview").count(), 0);
   await view(page, "Summary");
+  const before = heads;
+  mode = "slow";
+  await button("Retry import");
+  await waiting;
+  await button("Cancel");
+  release();
+  await page.getByText(/Import stopped/).waitFor();
+  await page.getByText(/1 of 24 common paths/).waitFor();
   mode = "denied";
   await button("Retry import");
   await page.getByText(/Previous results retained/).waitFor();
@@ -377,9 +434,21 @@ try {
     await page.locator(".trail").locator("..").innerText(),
     /backend\/pyproject.toml/,
   );
+  mode = "partial";
+  await button("Retry import");
+  await page.getByText(/2 of 4 eligible/).waitFor();
+  await view(page, "Imports");
+  await page.getByText(/Syntax warnings in 1/).waitFor();
+  await page.getByText("Unresolved", { exact: true }).first().waitFor();
+  assert.equal(await page.getByText(/Possible file · missing.py/).count(), 0);
+  await view(page, "Live preview");
+  await page.getByText("Preview unavailable", { exact: true }).waitFor();
+  assert.equal(await page.locator("iframe").count(), 0);
+  await view(page, "Summary");
   mode = "nested";
   await button("Retry import");
   await page.getByText(/40 of 54 eligible/).waitFor();
+  assert.equal(heads, before, "Retry must keep the original revision");
   await page.getByText(/incomplete tree/).waitFor();
   await page.getByText(/2 excluded.*14 skipped/).waitFor();
   await page.locator(".coverage summary").click();
@@ -406,7 +475,12 @@ try {
     r.fulfill({
       json: r.request().url().includes("/commits/")
         ? { sha }
-        : { tree: Object.keys(fixture).map(blob) },
+        : {
+            tree: Object.keys(fixture).map((path) => ({
+              ...blob(path),
+              size: Buffer.byteLength(fixture[path]),
+            })),
+          },
     }),
   );
   await page.route("https://raw.githubusercontent.com/**", (r) =>
@@ -473,7 +547,14 @@ try {
   const requests = [];
   await tab.route("https://api.github.com/**", (r) => {
     requests.push(r.request().url());
-    return r.fulfill({ json: { tree: Object.keys(fixture).map(blob) } });
+    return r.fulfill({
+      json: {
+        tree: Object.keys(fixture).map((path) => ({
+          ...blob(path),
+          size: Buffer.byteLength(fixture[path]),
+        })),
+      },
+    });
   });
   await tab.route("https://raw.githubusercontent.com/**", (r) =>
     r.fulfill({

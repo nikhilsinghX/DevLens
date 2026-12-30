@@ -45,7 +45,7 @@ try {
             tree: [
               {
                 type: "blob",
-                size: 66,
+                size: 46,
                 path: missing ? "other.py" : "main.py",
                 mode: "100644",
               },

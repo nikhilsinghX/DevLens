@@ -10,6 +10,7 @@ export type Snapshot = {
     truncated: boolean;
     limited: number;
     failed: number;
+    throttled?: boolean;
     excluded: number;
     reset?: string;
     folders: { path: string; loaded: number; total: number }[];
@@ -72,7 +73,7 @@ async function discover(
   const base = "https://api.github.com/repos/" + name;
   type BlobEntry = { path: string; type: string; size: number; mode: string };
   let fallback = false;
-  let sha = "HEAD",
+  let sha = "",
     tree: BlobEntry[],
     truncated: boolean;
   try {
@@ -82,7 +83,8 @@ async function discover(
       await get(base + "/git/trees/" + sha + "?recursive=1")
     ).json());
   } catch (e) {
-    if (estimate || !(e instanceof RateLimit)) throw e;
+    // Never fan out raw requests against a moving branch.
+    if (!sha || estimate || !(e instanceof RateLimit)) throw e;
     fallback = true;
     truncated = true;
     tree = [
@@ -129,7 +131,9 @@ async function discover(
     : (tree.filter(
         (f: BlobEntry) =>
           f.type === "blob" &&
-          f.mode.startsWith("100") &&
+          ["100644", "100755"].includes(f.mode) &&
+          Number.isSafeInteger(f.size) &&
+          f.size >= 0 &&
           f.size <= 200000 &&
           /\.(html|css|py|md|tsx?|jsx?|[cm]js|toml)$|(^|\/)(package\.json|requirements\.txt)$/i.test(
             f.path,
@@ -180,6 +184,7 @@ async function discover(
     batch.push(entry);
   }
   async function read(path: string, consume: (bytes: number) => boolean) {
+    signal.throwIfAborted();
     const res = await get(
       "https://raw.githubusercontent.com/" +
         name +
@@ -202,6 +207,11 @@ async function discover(
           throw Error("File too large");
         text += decoder.decode(value, { stream: true });
       }
+      if (
+        !fallback &&
+        size !== batch.find((entry) => entry.path === path)?.size
+      )
+        throw Error("Incomplete download");
       text += decoder.decode();
     } finally {
       await reader.cancel();
@@ -217,7 +227,9 @@ async function discover(
     tree,
     truncated,
     fallback,
-    reset,
+    get reset() {
+      return reset;
+    },
     folder,
     buckets,
     read,
@@ -267,6 +279,7 @@ export async function analyze(
   signal: AbortSignal,
   pinned?: string,
 ): Promise<Snapshot> {
+  const plan = await discover(input, signal, pinned);
   const {
     name,
     sha,
@@ -275,16 +288,21 @@ export async function analyze(
     tree,
     truncated,
     fallback,
-    reset,
     folder,
     buckets,
     read,
-  } = await discover(input, signal, pinned);
+  } = plan;
+  let throttle: RateLimit | undefined;
   let remaining = 2000000;
   const files: FileData[] = [];
   let cursor = 0;
   async function worker() {
-    while (cursor < batch.length && !signal.aborted && remaining > 0) {
+    while (
+      !throttle &&
+      cursor < batch.length &&
+      !signal.aborted &&
+      remaining > 0
+    ) {
       const id = cursor++,
         { path } = batch[id];
       try {
@@ -299,13 +317,16 @@ export async function analyze(
           text.length <= 200000
         )
           files.push({ id, path, text });
-      } catch {
+      } catch (err) {
         signal.throwIfAborted();
+        if (err instanceof RateLimit) throttle = err;
       }
     }
   }
   await Promise.all(Array.from({ length: 5 }, worker));
   signal.throwIfAborted();
+  const { reset } = plan;
+  if (!files.length && throttle) throw throttle;
   if (!files.length && fallback)
     throw Error(
       "GitHub rate limit reached. No common paths could be read. Retry " +
@@ -327,6 +348,7 @@ export async function analyze(
       reset,
       excluded:
         tree.filter((e) => e.type === "blob").length - candidates.length,
+      throttled: !!throttle,
       limited: candidates.length - cursor,
       failed: cursor - files.length,
       folders: Array.from(buckets, ([path, entries]) => ({

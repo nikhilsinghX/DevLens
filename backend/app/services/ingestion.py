@@ -202,6 +202,12 @@ async def execute(run, sources, transport=None):
         async with asyncio.timeout(300):
             await ingest(run, sources, transport)
         return
+    except asyncio.CancelledError:
+        # Never expose a half-downloaded snapshot, even when the task is cancelled.
+        run.pop("_reports", None)
+        sources.clear()
+        run.update(status="failed", error="Import cancelled.", files=[])
+        raise
     except ImportFailure as exc:
         message = str(exc)
     except (httpx.TimeoutException, TimeoutError):

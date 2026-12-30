@@ -48,7 +48,10 @@ try {
     let requests = 0;
     await p.route("https://api.github.com/**", (r) => {
       requests++;
-      if (name === "limited")
+      if (
+        name === "limited" &&
+        (requests === 1 || !r.request().url().includes("/commits/"))
+      )
         return r.fulfill({ status: 429, headers: { "retry-after": "60" } });
       return r.fulfill({
         json: r.request().url().includes("/commits/")
@@ -58,7 +61,7 @@ try {
                 path,
                 type: "blob",
                 mode: "100644",
-                size: 100,
+                size: Buffer.byteLength(files[path]),
               })),
               truncated: false,
             },

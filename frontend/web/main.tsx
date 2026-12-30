@@ -120,6 +120,7 @@ function App() {
       start: number;
       last: number;
     },
+    retryRevision?: string,
   ) {
     if (active.current) return;
     const c = new AbortController();
@@ -128,7 +129,11 @@ function App() {
     fail("");
     const timer = setTimeout(() => c.abort(), 45000);
     try {
-      const result = await analyze(url, c.signal, restore?.rev);
+      const result = await analyze(
+        url,
+        c.signal,
+        restore?.rev ?? retryRevision,
+      );
       if (active.current !== c) return;
       if (c.signal.aborted) throw Error();
       if (restore)
@@ -460,6 +465,15 @@ function App() {
                   "Retry after " + project.coverage.reset}
               </p>
             )}
+            {project.coverage.throttled && (
+              <p>
+                GitHub limited file downloads. Retry this revision{" "}
+                {project.coverage.reset
+                  ? "after " + project.coverage.reset
+                  : "later"}
+                .
+              </p>
+            )}
             {project.coverage.truncated && (
               <p>
                 GitHub returned an incomplete tree. Counts cover only the
@@ -468,8 +482,8 @@ function App() {
             )}
             <p>
               {project.coverage.excluded} excluded by type, path or size ·{" "}
-              {project.coverage.limited} skipped by file or byte limit ·{" "}
-              {project.coverage.failed} missing, unreadable or invalid
+              {project.coverage.limited} skipped by file, byte or request limits
+              · {project.coverage.failed} missing, unreadable or invalid
             </p>
             <details>
               <summary>
@@ -496,7 +510,13 @@ function App() {
                 </p>
                 <button
                   disabled={busy}
-                  onClick={() => load("https://github.com/" + project.name)}
+                  onClick={() =>
+                    load(
+                      "https://github.com/" + project.name,
+                      undefined,
+                      project.sha,
+                    )
+                  }
                 >
                   {busy ? "Retrying…" : "Retry import"}
                 </button>
