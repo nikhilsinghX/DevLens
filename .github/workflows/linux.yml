@@ -1,0 +1,56 @@
+name: Linux staging
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - backend/**
+      - .github/workflows/linux.yml
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build trial container
+        run: docker build --target runtime -t trial backend
+      - name: Rehearse isolated PostgreSQL and API startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker network create --internal rehearsal
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          export DB_KEY="$(openssl rand -hex 32)"
+          export DEVLENS_INVITE="$(openssl rand -hex 32)"
+          docker run -d --network rehearsal --name db -e POSTGRES_PASSWORD postgres:17
+          for i in {1..30}; do
+            docker exec db pg_isready -h 127.0.0.1 -U postgres && break
+            sleep 1
+          done
+          docker exec db psql -U postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE dl_app LOGIN PASSWORD '$DB_KEY'"
+          export MIGRATION_DATABASE_URL="postgresql+psycopg://postgres:$POSTGRES_PASSWORD@db/postgres"
+          docker run --rm --network rehearsal -e MIGRATION_DATABASE_URL trial alembic upgrade head
+          export DATABASE_URL="postgresql+psycopg://dl_app:$DB_KEY@db/postgres"
+          docker run -d --network rehearsal --name api -e DATABASE_URL -e DEVLENS_INVITE trial
+          docker exec -i api python - <<'PY'
+          import httpx, os, time
+          with httpx.Client(base_url="http://127.0.0.1:7860") as client:
+              for _ in range(45):
+                  try:
+                      client.get("/health").raise_for_status()
+                      break
+                  except httpx.ConnectError:
+                      time.sleep(1)
+              assert client.get("/api/v1/repositories").status_code == 401
+              client.headers["Authorization"] = "Bearer " + os.environ["DEVLENS_INVITE"]
+              assert client.get("/api/v1/repositories").raise_for_status().json()["items"] == []
+          PY
+      - name: Show startup logs on failure
+        if: failure()
+        run: docker logs api || true
+      - name: Verify model loading with network disabled after build
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          docker build -t inference backend
+          docker run --rm --network none inference python -c "from app.ai import embeddings, rag; assert embeddings.embed(['test']).shape == (1, 384); rag.model().close()"
