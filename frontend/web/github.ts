@@ -16,12 +16,22 @@ export type Snapshot = {
     folders: { path: string; loaded: number; total: number }[];
   };
 };
+export type ImportProgress = {
+  stage: string;
+  checked?: number;
+  loaded?: number;
+  total?: number;
+  sha?: string;
+};
+type Notify = (progress: ImportProgress) => void;
+class DownloadFailure extends Error {}
 export class RateLimit extends Error {}
 async function discover(
   input: string,
   signal: AbortSignal,
   pinned?: string,
   estimate?: "public" | "local",
+  notify?: Notify,
 ) {
   const local = estimate === "local";
   const match =
@@ -44,6 +54,11 @@ async function discover(
       credentials: "omit",
       referrerPolicy: "no-referrer",
       redirect: "error",
+    }).catch(() => {
+      signal.throwIfAborted();
+      throw new DownloadFailure(
+        "Could not reach GitHub. Check your connection and retry.",
+      );
     });
     if (res.ok) return res;
     const retry = res.headers.get("retry-after");
@@ -79,6 +94,7 @@ async function discover(
   try {
     sha = pinned ?? (await (await get(base + "/commits/HEAD")).json()).sha;
     if (!/^[0-9a-f]{40}$/.test(sha)) throw Error("No commit found.");
+    notify?.({ stage: "Reading file list", sha });
     ({ tree, truncated } = await (
       await get(base + "/git/trees/" + sha + "?recursive=1")
     ).json());
@@ -278,8 +294,10 @@ export async function analyze(
   input: string,
   signal: AbortSignal,
   pinned?: string,
+  notify?: Notify,
 ): Promise<Snapshot> {
-  const plan = await discover(input, signal, pinned);
+  notify?.({ stage: pinned ? "Opening pinned revision" : "Resolving commit" });
+  const plan = await discover(input, signal, pinned, undefined, notify);
   const {
     name,
     sha,
@@ -295,7 +313,19 @@ export async function analyze(
   let throttle: RateLimit | undefined;
   let remaining = 2000000;
   const files: FileData[] = [];
-  let cursor = 0;
+  let cursor = 0,
+    checked = 0,
+    networkFailures = 0;
+  function report() {
+    notify?.({
+      stage: "Downloading files",
+      checked,
+      loaded: files.length,
+      total: batch.length,
+      sha,
+    });
+  }
+  report();
   async function worker() {
     while (
       !throttle &&
@@ -320,12 +350,19 @@ export async function analyze(
       } catch (err) {
         signal.throwIfAborted();
         if (err instanceof RateLimit) throttle = err;
+        if (err instanceof DownloadFailure) networkFailures++;
       }
+      checked++;
+      report();
     }
   }
   await Promise.all(Array.from({ length: 5 }, worker));
   signal.throwIfAborted();
   const { reset } = plan;
+  if (!files.length && networkFailures && !throttle)
+    throw new DownloadFailure(
+      "Downloads interrupted. Check your connection and retry.",
+    );
   if (!files.length && throttle) throw throttle;
   if (!files.length && fallback)
     throw Error(

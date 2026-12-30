@@ -6,6 +6,8 @@ DevLens helps students explore public GitHub repositories, identify likely start
 
 Start with **Try example → Live preview → Start preview → Weekend walks → Open in Code explorer**. Download the HTML presentation and open it in a browser for keyboard navigation or printing.
 
+[Milestone 41](docs/learning-notes/41-performance-recovery.md) adds import progress, cancellation and retry. The report includes measured Summary latency and retained JavaScript heap for two fixtures. Run `node performance.mjs --check` from frontend after building the public edition.
+
 [Milestone 40](docs/learning-notes/40-state-isolation.md) checks stale requests, selection history, expired snapshots and two independent browser sessions. Run `node isolation.test.mjs` after the public build.
 
 [Milestone 39](docs/learning-notes/39-import-regression.md) tests pinned retries, partial files, throttling, cancellation, import uncertainty and preview isolation. Run `node ingestion.test.mjs` from frontend with Node 24.
@@ -176,4 +178,4 @@ npm.cmd run check
 npm.cmd run build
 ```
 
-Expected results are 180 passing tests, clean lint and type checks, and a successful build.
+Expected results are 182 passing tests, clean lint and type checks, and a successful build.

@@ -37,6 +37,8 @@ const trace = [
 ] as const;
 export function Landing({
   hosted = false,
+  recovery,
+  edited,
   go,
   submit,
   busy,
@@ -44,6 +46,8 @@ export function Landing({
   error,
 }: {
   hosted?: boolean;
+  recovery?: React.ReactNode;
+  edited?: () => void;
   go: (s: string) => void;
   submit: (e: FormEvent<HTMLFormElement>) => void;
   busy: boolean;
@@ -98,7 +102,11 @@ export function Landing({
               required
               name="url"
               value={check.url}
-              onChange={(e) => check.change(e.target.value)}
+              readOnly={hosted && busy}
+              onChange={(e) => {
+                check.change(e.target.value);
+                edited?.();
+              }}
               aria-label="Public repository URL"
               placeholder="https://github.com/owner/repo"
             />
@@ -114,6 +122,7 @@ export function Landing({
               : "Analysis runs on this computer."}
           </div>
           {error && <p role="alert">{error}</p>}
+          {recovery}
         </div>
         <div className="trace">
           <div className="traceTitle">

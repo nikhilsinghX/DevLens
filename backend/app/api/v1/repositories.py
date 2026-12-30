@@ -17,6 +17,7 @@ from app.services.ingestion import Submission, execute
 
 router = APIRouter(prefix="/api/v1")
 # Progress is process-local. On commit, reads move to PostgreSQL.
+active_imports: dict[str, asyncio.Task] = {}
 runs: dict[str, tuple[dict, list[str]]] = {}
 
 
@@ -30,8 +31,21 @@ def read_db(operation, *args):
 
 
 async def process(run, sources):
-    await execute(run, sources)
     key = run["analysis_id"]
+    task = asyncio.current_task()
+    assert task is not None
+    active_imports[key] = task
+    try:
+        await execute(run, sources)
+    except asyncio.CancelledError as exc:
+        if exc.args != ("user-cancel",):
+            raise
+        sources.clear()
+        run.pop("_reports", None)
+        run.update(status="failed", error="Import cancelled.", files=[])
+        return
+    finally:
+        active_imports.pop(key, None)
     final = run.copy()
     run["status"] = "saving"
     try:
@@ -72,6 +86,19 @@ async def submit(body: Submission, tasks: BackgroundTasks):
     runs[key] = run, sources
     tasks.add_task(process, run, sources)
     return {"analysis_id": key, "status": "queued"}
+
+
+@router.post("/analysis/{key}/cancel", status_code=202)
+async def cancel_import(key: str):
+    task = active_imports.get(key)
+    if not task or key not in runs:
+        raise HTTPException(409, "Import is no longer cancellable. Check History.")
+    run = runs[key][0]
+    if run["status"] not in ("resolving", "listing", "downloading", "analyzing"):
+        raise HTTPException(409, "This stage cannot be cancelled.")
+    run["status"] = "cancelling"
+    task.cancel("user-cancel")
+    return {"analysis_id": key, "status": "cancelling"}
 
 
 @router.get("/database")

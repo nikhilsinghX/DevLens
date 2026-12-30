@@ -17,7 +17,7 @@ import { Replay } from "./Replay";
 import { demo } from "./example";
 import { analyzeImports } from "./imports";
 import { Preview } from "../components/Preview";
-import { analyze, type Snapshot } from "./github";
+import { analyze, type Snapshot, type ImportProgress } from "./github";
 import "../app/globals.css";
 import "./style.css";
 import "../components/study.css";
@@ -27,6 +27,12 @@ function App() {
   const [panel, display] = useState("project");
   const destination = useRef<HTMLDivElement>(null);
   const [project, set] = useState<Snapshot>();
+  const [progress, report] = useState<ImportProgress>({
+    stage: "Preparing import",
+  });
+  const [retry, offer] = useState<() => void>();
+  const [guideReady, mountGuide] = useState(false);
+  const [readerReady, mountReader] = useState(false);
   const [busy, wait] = useState(false);
   const [error, fail] = useState("");
   const [id, pick] = useState(0);
@@ -82,9 +88,13 @@ function App() {
       );
     if (!restore) navigate(address(item, view, path, start));
     if (current.current !== item) {
+      mountReader(view === "Source");
+      mountGuide(false);
       refresh((n) => n + 1);
       expand(60);
     }
+    if (view === "Source") mountReader(true);
+    if (view === "Overview" || guideSections.includes(view)) mountGuide(true);
     display(guideSections.includes(view) ? "Overview" : view);
     current.current = item;
     set(item);
@@ -126,14 +136,30 @@ function App() {
     const c = new AbortController();
     active.current = c;
     wait(true);
+    offer(undefined);
     fail("");
-    const timer = setTimeout(() => c.abort(), 45000);
+    let pin = restore?.rev ?? retryRevision;
+    let frame = 0;
+    const offline = () => c.abort("offline");
+    window.addEventListener("offline", offline);
+    const timer = setTimeout(() => c.abort("timeout"), 45000);
     try {
-      const result = await analyze(
-        url,
-        c.signal,
-        restore?.rev ?? retryRevision,
-      );
+      if (!navigator.onLine) {
+        offline();
+        c.signal.throwIfAborted();
+      }
+      const result = await analyze(url, c.signal, pin, (update) => {
+        if (active.current === c) {
+          pin = update.sha ?? pin;
+          // Several downloads can finish within one frame. Paint only the latest count.
+          cancelAnimationFrame(frame);
+          if (update.checked === undefined) report(update);
+          else
+            frame = requestAnimationFrame(() => {
+              if (active.current === c) report(update);
+            });
+        }
+      });
       if (active.current !== c) return;
       if (c.signal.aborted) throw Error();
       if (restore)
@@ -151,8 +177,13 @@ function App() {
       }
     } catch (err) {
       if (active.current !== c) return;
+      offer(() => () => void load(url, restore, pin));
       const message = c.signal.aborted
-        ? "Import stopped. Try a smaller repository."
+        ? c.signal.reason === "offline"
+          ? "You are offline. Reconnect and retry."
+          : c.signal.reason === "timeout"
+            ? "Import timed out after 45 seconds. Retry or choose a smaller repository."
+            : "Import stopped. Retry when ready."
         : err instanceof Error
           ? err.message
           : "GitHub unavailable.";
@@ -169,6 +200,8 @@ function App() {
       );
       if (restore) position();
     } finally {
+      window.removeEventListener("offline", offline);
+      cancelAnimationFrame(frame);
       clearTimeout(timer);
       if (active.current === c) {
         active.current = null;
@@ -257,11 +290,45 @@ function App() {
   );
   const { relations: imports, warnings } = analysis;
   const [shown, expand] = useState(60);
+  const recovery = busy ? (
+    <div className="progress41">
+      <div role="status">
+        <strong>{progress.stage}</strong>
+        {progress.total !== undefined && (
+          <span>
+            {" "}
+            · {progress.checked} of {progress.total} checked · {progress.loaded}{" "}
+            loaded
+          </span>
+        )}
+      </div>
+      <progress
+        aria-label="Import progress"
+        max={progress.total || 1}
+        value={progress.checked}
+      />
+      <button type="button" onClick={() => active.current?.abort()}>
+        Cancel
+      </button>
+    </div>
+  ) : null;
   if (!project)
     return (
       <>
         <Landing
           hosted
+          edited={() => {
+            offer(undefined);
+            fail("");
+          }}
+          recovery={
+            recovery ??
+            (error && retry ? (
+              <button className="retry41" onClick={retry}>
+                Retry import
+              </button>
+            ) : null)
+          }
           go={(to) => {
             if (!busy) {
               fail("");
@@ -287,14 +354,6 @@ function App() {
           ready={false}
           error={error}
         />
-        {busy && (
-          <button
-            className="cancelImport"
-            onClick={() => active.current?.abort()}
-          >
-            Reading GitHub… Cancel
-          </button>
-        )}
       </>
     );
   const { files } = project;
@@ -323,6 +382,7 @@ function App() {
         last,
       ),
     );
+    mountReader(true);
     display("Source");
     pick(n);
     highlight(start);
@@ -332,6 +392,8 @@ function App() {
   function switchPanel(view: string) {
     abandonRequest();
     problem("");
+    if (view === "Source") mountReader(true);
+    if (view === "Overview" || guideSections.includes(view)) mountGuide(true);
     navigate(address(project!, view, file?.path, line, end));
     display(guideSections.includes(view) ? "Overview" : view);
     position(
@@ -453,14 +515,16 @@ function App() {
         {project === demo && panel === "project" && <Replay open={show} />}
         <div id="Overview" hidden={panel !== "Overview"}>
           {project === demo && panel === "Overview" && <Replay open={show} />}
-          <StudyGuide
-            identity={project.sha === "HEAD" ? undefined : identity}
-            key={revision}
-            files={files}
-            analysis={analysis}
-            open={show}
-            partial={project.partial}
-          />
+          {guideReady && (
+            <StudyGuide
+              identity={project.sha === "HEAD" ? undefined : identity}
+              key={revision}
+              files={files}
+              analysis={analysis}
+              open={show}
+              partial={project.partial}
+            />
+          )}
         </div>
         {project.coverage && (
           <section className="coverage" hidden={panel !== "project"}>
@@ -528,11 +592,7 @@ function App() {
                 >
                   {busy ? "Retrying…" : "Retry import"}
                 </button>
-                {busy && (
-                  <button onClick={() => active.current?.abort()}>
-                    Cancel
-                  </button>
-                )}
+                {recovery}
                 {error && (
                   <p role="alert">{error} Previous results retained.</p>
                 )}
@@ -606,29 +666,31 @@ function App() {
         <section id="Source" hidden={panel !== "Source"}>
           <h2>Source explorer</h2>
           {section("walkthrough", "↑ Back to guided learning")}
-          <div className="sources">
-            <FileTree
-              key={revision}
-              label="Filter paths"
-              files={files}
-              active={file?.path}
-              filter={query}
-              change={filter}
-              open={(f) => show(f.id)}
-              shown={panel === "Source"}
-            />
-            {file ? (
-              <CodeReader
-                key={revision + ":" + file.path}
-                path={file.path}
-                source={file.text}
-                range={line ? { start: line, end } : undefined}
-                onRange={(span) => show(file.id, span.start, span.end)}
+          {readerReady && (
+            <div className="sources">
+              <FileTree
+                key={revision}
+                label="Filter paths"
+                files={files}
+                active={file?.path}
+                filter={query}
+                change={filter}
+                open={(f) => show(f.id)}
+                shown={panel === "Source"}
               />
-            ) : (
-              <p>Select a file from this snapshot.</p>
-            )}
-          </div>
+              {file ? (
+                <CodeReader
+                  key={revision + ":" + file.path}
+                  path={file.path}
+                  source={file.text}
+                  range={line ? { start: line, end } : undefined}
+                  onRange={(span) => show(file.id, span.start, span.end)}
+                />
+              ) : (
+                <p>Select a file from this snapshot.</p>
+              )}
+            </div>
+          )}
         </section>
       </div>
     </main>

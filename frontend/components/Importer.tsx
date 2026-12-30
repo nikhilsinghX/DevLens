@@ -430,7 +430,8 @@ export default function Importer({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     submitting.current = true;
-    const url = new FormData(event.currentTarget).get("url");
+    const url = String(new FormData(event.currentTarget).get("url"));
+    check.change(url);
     const ticket = ++generation.current;
     load(false);
     setBusy(true);
@@ -548,6 +549,17 @@ export default function Importer({
     "AI assistant",
     "Search",
   ];
+  async function cancelImport(id: string) {
+    const ticket = generation.current;
+    try {
+      await request("analysis/" + id + "/cancel", { method: "POST" });
+    } catch (e) {
+      if (ticket === generation.current)
+        setError(
+          e instanceof Error ? e.message : "Check import status in History.",
+        );
+    }
+  }
   const status = run && !ready && (
     <div role="status" className="progress">
       <b>
@@ -564,6 +576,17 @@ export default function Importer({
           {run.processed} / {run.selected} files checked
         </p>
       )}
+      {busy &&
+        ["resolving", "listing", "downloading", "analyzing"].includes(
+          run.status,
+        ) && (
+          <button
+            className="secondary"
+            onClick={() => cancelImport(run.analysis_id)}
+          >
+            Cancel import
+          </button>
+        )}
       {run.error && <p role="alert">{run.error}</p>}
     </div>
   );
@@ -776,7 +799,11 @@ export default function Importer({
                     className="grow min-w-0"
                   />
                   <button className="primary" disabled={locked}>
-                    {busy ? "Working…" : "Start analysis"}
+                    {busy
+                      ? "Working…"
+                      : run?.status === "failed"
+                        ? "Retry analysis"
+                        : "Start analysis"}
                     <ArrowRight />
                   </button>
                 </form>
