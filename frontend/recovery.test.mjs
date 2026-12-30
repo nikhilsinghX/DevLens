@@ -13,7 +13,9 @@ const browser = await chromium.launch(
   process.env.CI ? {} : { channel: "msedge" },
 );
 try {
-  const p = await browser.newPage({ viewport: { width: 390, height: 900 } });
+  const p = await browser.newPage({
+    viewport: { width: Number(process.env.AUDIT_WIDTH || 390), height: 900 },
+  });
   p.setDefaultTimeout(20000);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   const status = (text) =>

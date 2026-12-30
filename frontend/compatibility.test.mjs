@@ -41,7 +41,9 @@ try {
     ],
     ["limited", { "README.md": "# Read me" }, "Unknown"],
   ]) {
-    const p = await browser.newPage({ viewport: { width: 360, height: 850 } });
+    const p = await browser.newPage({
+      viewport: { width: Number(process.env.AUDIT_WIDTH || 360), height: 850 },
+    });
     p.setDefaultTimeout(15000);
     p.setDefaultNavigationTimeout(60000);
     const raw = [];

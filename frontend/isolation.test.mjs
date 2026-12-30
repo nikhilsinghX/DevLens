@@ -41,9 +41,10 @@ const gate = () => {
 };
 try {
   const errors = [];
+  const width = Number(process.env.AUDIT_WIDTH || 1440);
   const contexts = await Promise.all([
-    browser.newContext(),
-    browser.newContext(),
+    browser.newContext({ viewport: { width, height: 900 } }),
+    browser.newContext({ viewport: { width, height: 900 } }),
   ]);
   const [a, b] = await Promise.all(contexts.map((c) => c.newPage()));
   let pending,

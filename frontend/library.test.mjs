@@ -16,7 +16,9 @@ const site = local
   ? "http://127.0.0.1:3000"
   : process.env.SITE || "http://127.0.0.1:4194";
 try {
-  const p = await browser.newPage({ viewport: { width: 360, height: 840 } });
+  const p = await browser.newPage({
+    viewport: { width: Number(process.env.AUDIT_WIDTH || 360), height: 840 },
+  });
   p.setDefaultTimeout(16000);
   p.setDefaultNavigationTimeout(60000);
   const key = "devlens:library:v1";

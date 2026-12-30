@@ -13,7 +13,9 @@ const browser = await chromium.launch(
   process.env.CI ? {} : { channel: "msedge" },
 );
 try {
-  const p = await browser.newPage({ viewport: { width: 390, height: 880 } });
+  const p = await browser.newPage({
+    viewport: { width: Number(process.env.AUDIT_WIDTH || 390), height: 880 },
+  });
   p.setDefaultTimeout(local ? 120000 : 30000);
   p.setDefaultNavigationTimeout(60000);
   const button = (name, el = p) =>
