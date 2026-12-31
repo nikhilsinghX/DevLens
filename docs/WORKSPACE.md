@@ -128,7 +128,7 @@ Local single-worker prototype. Stores completed imports and failure records in P
 
 ## Run locally in Windows PowerShell
 
-Open this DevLens folder in VS Code. Use Terminal > New Terminal twice. Both terminals start in the folder containing this README. Install dependencies first on a fresh checkout.
+Open this DevLens folder in VS Code. Use Terminal > New Terminal twice. Both terminals start in the repository root. Install dependencies first on a fresh checkout.
 
 On a fresh checkout, complete the dependency and database setup below first. The database uses local port 55432.
 

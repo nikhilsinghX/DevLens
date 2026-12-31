@@ -2,7 +2,7 @@
 
 **Find the file behind a feature.** DevLens turns a public GitHub repository into a reading guide. Start with an entry point, follow an import, or select an element in a static preview to see the HTML that produced it.
 
-[Try DevLens](https://devlens-nikhilsinghx.onrender.com/) · [Open the sample repository](https://devlens-nikhilsinghx.onrender.com/#project?repo=demo&rev=example) · [Local setup](docs/WORKSPACE.md#run-locally-in-windows-powershell) · [Security and privacy](SECURITY.md)
+[Try DevLens](https://devlens-nikhilsinghx.onrender.com/) · [Open the sample repository](https://devlens-nikhilsinghx.onrender.com/#project?repo=demo&rev=example) · [Technical guide](docs/TECHNICAL.md) · [Local setup](docs/WORKSPACE.md#run-locally-in-windows-powershell) · [Security and privacy](SECURITY.md)
 
 ![DevLens homepage with the repository input and an interactive example of an import chain](docs/screens/home.png)
 
