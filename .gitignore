@@ -21,3 +21,11 @@ research/results/*
 /.local/
 
 /frontend/web/dist/
+
+# Local credentials, model weights and database exports
+*.pem
+*.key
+*.gguf
+*.dump
+*.pgpass
+roles.json

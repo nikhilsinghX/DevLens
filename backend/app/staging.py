@@ -16,6 +16,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.ai import embeddings, rag
 from app.api.v1.repositories import router
 from app.database import snapshots
+from app.privacy import protect_responses
 
 
 @lru_cache(maxsize=8)
@@ -91,8 +92,7 @@ def create_app():
                 )
         for queue, _ in limits:
             queue.append(now)
-        response = await call_next(request)
-        response.headers["Cache-Control"] = "no-store"
-        return response
+        return await call_next(request)
 
+    protect_responses(app)
     return app

@@ -5,10 +5,12 @@ from pydantic import BaseModel
 
 from app.analyzers.python_source import describe
 from app.api.v1.repositories import router
+from app.privacy import protect_responses
 from app.services.analysis import parse_file
 
 app = FastAPI(title="DevLens", version="1.0.0")
 app.include_router(router)
+protect_responses(app)
 SAMPLE = Path(__file__).parent / "samples" / "features.py"
 
 
