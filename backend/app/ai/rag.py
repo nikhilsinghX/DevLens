@@ -10,6 +10,7 @@ from threading import Lock
 
 import httpx
 
+from app.ai.facts import lookup
 from app.ai.structured import decode, grammar
 
 MODELS = {
@@ -164,6 +165,9 @@ def rank(query, hits):
 
 
 def answer(query, hits, *, focused=False, size=None):
+    literal = lookup(query, hits)
+    if literal:
+        return literal
     candidates = hits if focused else rank(query, hits)
     if not candidates:
         return dict(validate("", []), reason="no_candidates")
