@@ -1,5 +1,7 @@
 """Index missing chunks incrementally and rank a single snapshot by cosine."""
 
+import os
+from hashlib import sha256
 from threading import Lock
 
 import numpy as np
@@ -14,6 +16,22 @@ from app.database import snapshots
 from app.models.snapshot import Chunk, Embedding, File, Run
 
 worker = Lock()
+_vectors = {}
+
+
+def query_vector(key, query):
+    """Called under worker lock. Keep at most 64 vectors, no raw questions."""
+    if os.getenv("DEVLENS_QUERY_CACHE", "on") != "on":
+        return embed([query])[0]
+    token = (key, MODEL, sha256(query.encode()).digest())
+    if token in _vectors:
+        vector = _vectors.pop(token)
+    else:
+        vector = embed([query])[0]
+        if len(_vectors) >= 64:
+            del _vectors[next(iter(_vectors))]
+    _vectors[token] = vector
+    return vector
 
 
 def scope(table, key):
@@ -86,7 +104,7 @@ def search(key, query, limit, mode="semantic"):
         }
         if remaining or not chunks:
             return state, result
-        target = embed([query])[0]
+        target = query_vector(key, query)
         scores = []
         stmt = select(Embedding).where(scope(Embedding, key), Embedding.model == MODEL)
         for group in db.scalars(stmt.execution_options(yield_per=256)).partitions():
