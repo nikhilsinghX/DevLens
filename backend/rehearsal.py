@@ -6,6 +6,7 @@ import re
 import secrets
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from psycopg import sql
 from sqlalchemy import URL
 from sqlalchemy.engine import make_url
 
-from local_db import CREDS, DATA, PORT
+from local_db import BIN, CREDS, DATA, PORT
 
 HOST = "127.0.0.1"
 
@@ -31,8 +32,35 @@ def url(name, user, password):
     ).render_as_string(hide_password=False)
 
 
+def archive_tool(name, program, *options, data=None):
+    """Only handle synthetic trial data, never pass passwords in argv."""
+    if not re.fullmatch("dl_trial_[a-f0-9]{16}", name):
+        raise ValueError("Expected trial database")
+    owner = json.loads(CREDS.read_text())["dl_owner"]
+    return subprocess.run(
+        [
+            str(BIN / program),
+            "-h",
+            HOST,
+            "-p",
+            str(PORT),
+            "-U",
+            "dl_owner",
+            "-w",
+            "-d",
+            name,
+            *options,
+        ],
+        env={**os.environ, "PGPASSWORD": owner},
+        check=True,
+        timeout=90,
+        input=data,
+        stdout=subprocess.PIPE,
+    ).stdout
+
+
 @contextmanager
-def database():
+def database(archive=None):
     roles = json.loads(CREDS.read_text())
     name = "dl_trial_" + secrets.token_hex(8)
     ident = sql.Identifier(name)
@@ -60,12 +88,22 @@ def database():
             try:
                 command("REVOKE ALL ON DATABASE {} FROM PUBLIC")
                 command("GRANT CONNECT ON DATABASE {} TO {}", ident)
-                owner = url(name, "dl_owner", roles["dl_owner"])
-                subprocess.run(
-                    [sys.executable, "-m", "alembic", "upgrade", "head"],
-                    env=dict(os.environ, MIGRATION_DATABASE_URL=owner),
-                    check=True,
-                )
+                if archive is None:
+                    owner = url(name, "dl_owner", roles["dl_owner"])
+                    subprocess.run(
+                        [sys.executable, "-m", "alembic", "upgrade", "head"],
+                        env=dict(os.environ, MIGRATION_DATABASE_URL=owner),
+                        check=True,
+                    )
+                else:
+                    archive_tool(
+                        name,
+                        "pg_restore",
+                        "--single-transaction",
+                        "--no-owner",
+                        "--no-acl",
+                        data=archive,
+                    )
                 with psycopg.connect(dbname=name, **admin) as grant:
                     grant.execute(
                         sql.SQL(
@@ -243,9 +281,21 @@ if __name__ == "__main__":
                         (target,),
                     ).fetchone() == (False,)
             print("Cross-database CONNECT denied", flush=True)
-            first = worker(a, "seed")
-            second = worker(b, "seed")
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                jobs = [pool.submit(worker, profile, "seed") for profile in (a, b)]
+                first, second = [job.result() for job in jobs]
+            print("Concurrent fixture imports committed", flush=True)
             for profile, ids in ((a, [first, second]), (b, [second, first])):
                 print(worker(profile, "verify", ids), flush=True)
                 print(worker(profile, "legacy", ids), flush=True)
+            archive = archive_tool(
+                make_url(a["DATABASE_URL"]).database,
+                "pg_dump",
+                "--format=custom",
+                "--no-acl",
+            )
+        # Original trial databases no longer exist. Reopen using a new role.
+        with database(archive) as restored:
+            print("Restored:", worker(restored, "verify", [first, second]), flush=True)
+            print(worker(restored, "legacy", [first, second]), flush=True)
         print("Trial databases and roles removed")
